@@ -24,11 +24,18 @@
 BINS	= mkimage
 OBJS	= mkimage.o 
 
+SHDIR = $(ROOTDIR)/user/shared
+
+include $(SHDIR)/boards.mk
+
 #
 # Use native tools and options
 #
 CPPFLAGS   = -idirafter ./include -DUSE_HOSTCC
 CFLAGS     = $(HOST_CFLAGS) $(CPPFLAGS) -O
+
+CFLAGS += $(if $(BOARD_UIMAGE_MAGIC),-DBOARD_UIMAGE_MAGIC=$(BOARD_UIMAGE_MAGIC),)
+
 AFLAGS	   = -D__ASSEMBLY__ $(CPPFLAGS)
 MAKEDEPEND = makedepend
 CC	   = gcc

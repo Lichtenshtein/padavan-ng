@@ -125,7 +125,11 @@
 #define IH_COMP_BZIP2		2	/* bzip2 Compression Used	*/
 #define IH_COMP_LZMA		3	/* lzma  Compression Used	*/
 
+#ifndef BOARD_UIMAGE_MAGIC
 #define IH_MAGIC	0x27051956	/* Image Magic Number		*/
+#else
+#define IH_MAGIC BOARD_UIMAGE_MAGIC
+#endif
 #define IH_NMLEN	(32-4)		/* Image Name Length		*/
 
 /*
