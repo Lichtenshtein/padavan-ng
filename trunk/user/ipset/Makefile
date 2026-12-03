@@ -1,21 +1,23 @@
-SRC_NAME=ipset-7.11
-SRC_URL=https://ipset.netfilter.org/$(SRC_NAME).tar.bz2
-THISDIR = $(shell pwd)
+# https://ipset.netfilter.org
 
-#all: download_test extract_test config_test
-all: config_test
+SRC_NAME=ipset-7.24
+SRC_URL=https://ipset.netfilter.org/$(SRC_NAME).tar.bz2
+
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 	$(MAKE) modules -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.bz2 ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL); \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL) || rm -f $(SRC_NAME).tar.bz2; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xjf $(SRC_NAME).tar.bz2; \
-		patch -d $(SRC_NAME) -p1 -i ../ipset-compat.patch; \
+		cat patches/*.patch | patch -d $(SRC_NAME) -r - -N -p1; \
 	fi )
 
 config_test:
@@ -49,5 +51,5 @@ clean:
 	rm -f config_done
 
 romfs:
-	$(ROMFSINST) $(THISDIR)/$(SRC_NAME)/src/ipset /sbin/ipset
-
+	$(ROMFSINST) $(SRC_NAME)/src/ipset /sbin/ipset
+	$(ROMFSINST) -p +x /usr/bin/ipset.sh
