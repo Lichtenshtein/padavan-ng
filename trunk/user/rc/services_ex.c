@@ -385,6 +385,8 @@ start_dns_dhcpd(int is_ap_mode)
 		is_dns_used = 1;
 		fprintf(fp, "min-port=%d\n", 4096);
 		fprintf(fp, "cache-size=%d\n", DNS_RELAY_CACHE_MAX);
+		fprintf(fp, "min-cache-ttl=%d\n", 600);
+		fprintf(fp, "max-cache-ttl=%d\n", 86400);
 		fprintf(fp, "dns-forward-max=%d\n", DNS_RELAY_QUERIES_MAX);
 		fprintf(fp, "addn-hosts=%s/hosts\n", storage_dir);
 		fprintf(fp, "servers-file=%s\n", DNS_SERVERS_FILE);

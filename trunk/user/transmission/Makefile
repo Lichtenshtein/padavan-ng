@@ -52,6 +52,8 @@ configure:
 		-DINSTALL_DOC=OFF \
 		-DCMAKE_BUILD_TYPE=Release \
 		-DCMAKE_INSTALL_LIBDIR=$(SRC_NAME)/build/lib \
+		ZLIB_CFLAGS="-I$(STAGEDIR)/include" \
+		ZLIB_LIBS="-L$(STAGEDIR)/lib -lz" \
 		-DCMAKE_INSTALL_INCLUDEDIR=$(SRC_NAME)/build/lib/inc \
 		-DCMAKE_TOOLCHAIN_FILE=$(ROOTDIR)/include/cross-mipsel-linux.cmake .. \
 	)

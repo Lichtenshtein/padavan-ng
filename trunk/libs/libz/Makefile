@@ -1,19 +1,22 @@
-SRC_NAME=zlib-1.3.1
-SRC_URL=https://www.zlib.net/$(SRC_NAME).tar.gz
+# https://www.zlib.net
+
+SRC_NAME = zlib-1.3.2
+SRC_URL  = https://www.zlib.net/$(SRC_NAME).tar.xz
 
 #all: download_test extract_test config_test
 all: config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL); \
+	( if [ ! -f $(SRC_NAME).tar.xz ]; then \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.xz $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.xz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar zxf $(SRC_NAME).tar.gz; \
-		patch -d $(SRC_NAME) -p1 -i ../101-pass-ldflags-to-link-tests.patch; \
+		tar xJf $(SRC_NAME).tar.xz; \
+		cat patches/*.patch | patch -d $(SRC_NAME) -r - -N -p1; \
 	fi )
 
 config_test:
@@ -31,7 +34,9 @@ configure:
 	)
 
 clean:
-	rm -rf $(SRC_NAME)/build
+	if [ -d $(SRC_NAME) ]; then \
+		rm -rf $(SRC_NAME)/build; \
+	fi; \
 	rm -f config_done
 
 install:

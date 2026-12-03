@@ -153,8 +153,12 @@ static inline u32 __compat_get_random_u32(void)
 #else
 	get_random_once(&key, sizeof(key));
 #endif
+#if defined(ISPADAVAN)
 	get_random_bytes(&r, sizeof(r));
 	return siphash_2u32(counter++, r, &key);
+#else
+	return siphash_2u32(counter++, get_random_int(), &key);
+#endif
 }
 #define get_random_u32 __compat_get_random_u32
 #endif
@@ -1137,10 +1141,12 @@ static inline __be16 ip_tunnel_parse_protocol(const struct sk_buff *skb)
 	    (skb_network_header(skb) + sizeof(struct iphdr)) <= skb_tail_pointer(skb) &&
 	    ip_hdr(skb)->version == 4)
 		return htons(ETH_P_IP);
+#if IS_ENABLED(CONFIG_IPV6)
 	if (skb_network_header(skb) >= skb->head &&
 	    (skb_network_header(skb) + sizeof(struct ipv6hdr)) <= skb_tail_pointer(skb) &&
 	    ipv6_hdr(skb)->version == 6)
 		return htons(ETH_P_IPV6);
+#endif
 	return 0;
 }
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(5, 1, 0) || defined(ISRHEL8)
@@ -1300,8 +1306,10 @@ static inline int IP_ECN_decapsulate(const struct iphdr *oiph,
 
 	if (skb->protocol == htons(ETH_P_IP))
 		inner = ip_hdr(skb)->tos;
+#if IS_ENABLED(CONFIG_IPV6)
 	else if (skb->protocol == htons(ETH_P_IPV6))
 		inner = ipv6_get_dsfield(ipv6_hdr(skb));
+#endif
 	else
 		return 0;
 
