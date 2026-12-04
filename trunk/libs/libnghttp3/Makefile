@@ -1,11 +1,13 @@
-SRC_NAME=nghttp3-1.12.0
-SRC_URL=https://github.com/ngtcp2/nghttp3/releases/download/v1.12.0/$(SRC_NAME).tar.xz
+# https://github.com/ngtcp2/nghttp3
+
+SRC_VER = 1.16.0
+SRC_NAME = nghttp3-$(SRC_VER)
+SRC_URL = https://github.com/ngtcp2/nghttp3/releases/download/v$(SRC_VER)/$(SRC_NAME).tar.xz
 
 CFLAGS += -fPIC
 CXXFLAGS += -fPIC
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 
 download_test:
