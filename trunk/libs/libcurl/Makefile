@@ -1,29 +1,38 @@
-SRC_NAME = curl-8.16.0
-SRC_URL = https://github.com/curl/curl/releases/download/curl-8_16_0/$(SRC_NAME).tar.xz
+# https://curl.se
+
+SRC_NAME = curl-8.20.0
+SRC_URL = https://github.com/curl/curl/releases/download/curl-8_20_0/$(SRC_NAME).tar.xz
+
+ifeq ($(shell LC_ALL=C [ $(SSL_VER) '<' 3.0 ] && echo 1), 1)
+SRC_NAME = curl-8.17.0
+SRC_URL = https://github.com/curl/curl/releases/download/curl-8_17_0/$(SRC_NAME).tar.xz
+endif
+
+QUIC = --without-nghttp3 --without-ngtcp2
+ifeq ($(CONFIG_FIRMWARE_INCLUDE_QUIC),y)
+QUIC = --with-nghttp3 --without-ngtcp2
+endif
+ifeq ($(CONFIG_FIRMWARE_INCLUDE_QUIC_NGTCP2),y)
+QUIC = --with-nghttp3 --with-ngtcp2
+endif
 
 CPPFLAGS += $(CFLAGS)
 
-QUIC = --without-nghttp3 --without-ngtcp2 --without-openssl-quic
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_QUIC),y)
-QUIC = --with-nghttp3 --without-ngtcp2 --with-openssl-quic
-endif
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_QUIC_NGTCP2),y)
-QUIC = --with-nghttp3 --with-ngtcp2 --without-openssl-quic
-endif
-
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.xz ]; then \
-		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.xz $(SRC_URL) || rm -f $(SRC_NAME).tar.xz; \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.xz $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.xz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar xJf $(SRC_NAME).tar.xz; \
-		patch -d $(SRC_NAME) -p1 -i ../no_docs_tests.patch; \
+		tar --xz -xf $(SRC_NAME).tar.xz; \
+		find "$(shell pwd)"/patches -type f -name '*.patch' -print0 \
+		  | sort -z \
+		  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
 	fi )
 
 config_test:
@@ -90,6 +99,7 @@ configure:
 		--without-wolfssl \
 		--without-winidn \
 		--without-zsh-functions-dir \
+		--without-openssl-quic \
 		--with-zlib=$(STAGEDIR) \
 		--with-ssl=$(STAGEDIR) \
 		--with-ca-bundle=/etc/ssl/cert.pem \

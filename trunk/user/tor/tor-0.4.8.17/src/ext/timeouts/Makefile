@@ -14,7 +14,7 @@ all:
 top_srcdir = .
 top_builddir = .
 
-CFLAGS = -O2 -march=native -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-function
+CFLAGS = $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2) -g -Wall -Wextra -Wno-unused-parameter -Wno-unused-function -ffunction-sections -fdata-sections
 SOFLAGS = $$(auto_soflags)
 LIBS = $$(auto_libs)
 

@@ -1,13 +1,13 @@
-SRC_NAME=libcap-ng-0.8.5
-SRC_URL=https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v0.8.5.tar.gz
+SRC_VER = 0.9.3
+SRC_NAME = libcap-ng-$(SRC_VER)
+SRC_URL = https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v$(SRC_VER).tar.gz
 
-#all: download_test extract_test config_test
-all: config_test
-	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+all: download_test extract_test config_test
+	$(MAKE) -C $(SRC_NAME)
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL); \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) || rm -f $(SRC_NAME).tar.gz; \
 	fi )
 
 extract_test:
@@ -29,6 +29,8 @@ configure:
 		--prefix=/ \
 		--enable-static \
 		--disable-shared \
+		ac_cv_prog_swig_found=no \
+		--without-python3 \
 		--host=$(HOST_TARGET) \
 		--build=$(HOST_BUILD) ; \
 	)

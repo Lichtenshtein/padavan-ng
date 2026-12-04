@@ -3,7 +3,7 @@ SRC_NAME=https_dns_proxy
 #SRC_URL=https://github.com/aarond10/https_dns_proxy/archive/refs/heads/master.tar.gz
 #SRC_URL=https://github.com/baranyaib90/https_dns_proxy/archive/refs/heads/master.tar.gz
 
-CFLAGS  += -O2 -ffunction-sections -fdata-sections -fvisibility=hidden -fPIC
+CFLAGS  += -Os -ffunction-sections -fdata-sections -fvisibility=hidden -fPIC
 LDFLAGS += -Wl,--gc-sections,-rpath-link,$(STAGEDIR)/lib -lcurl -lssl -lcrypto -lz
 
 #all: download_test extract_test config_test

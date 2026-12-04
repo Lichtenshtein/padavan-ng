@@ -14,7 +14,7 @@
 # $ CONFIG_OPTIONS="--ipv6 --igd2" make
 #
 
-CFLAGS = -pipe -Os
+CFLAGS = -pipe -Os -ffunction-sections -fdata-sections
 #CFLAGS = -pipe -O -g -DDEBUG
 #CFLAGS += -ansi
 CFLAGS += -Wall

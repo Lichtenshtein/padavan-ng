@@ -1,4 +1,6 @@
-SRC_NAME = ffmpeg-5.0.1
+SRC_NAME = ffmpeg-5.0.3
+SRC_URL = https://www.ffmpeg.org/releases/$(SRC_NAME).tar.gz
+THISDIR = $(shell pwd)
 
 ifeq ($(CONFIG_RALINK_MT7621),y)
 FFMPEG_CPU = 1004kc
@@ -31,8 +33,22 @@ PROTOCOLS_CONFIG=--enable-protocol=file
 
 CFLAGS += -D_LARGEFILE64_SOURCE -D_LFS64_LARGEFILE
 
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+
+download_test:
+	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
+		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL); \
+	fi )
+
+extract_test:
+	( if [ ! -d $(SRC_NAME) ]; then \
+		tar zxf $(SRC_NAME).tar.gz; \
+		[ ! -d $(THISDIR)/patches ] || \
+		find $(THISDIR)/patches -type f -name '*.patch' -print0 \
+		  | sort -z \
+		  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \

@@ -1,7 +1,7 @@
 SRC_NAME=ntfs-3g_ntfsprogs-2022.10.3
 SRC_URL=https://tuxera.com/opensource/$(SRC_NAME).tgz
 
-CFLAGS += -O2 -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += -Os -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 #all: download_test extract_test config_test

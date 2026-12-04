@@ -1,4 +1,4 @@
-CFLAGS?= -O2 -Wall -W
+CFLAGS?= -Os -Wall -W
 
 all: dhcp_release dhcp_release6 dhcp_lease_time
 

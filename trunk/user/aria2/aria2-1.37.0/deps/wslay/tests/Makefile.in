@@ -562,7 +562,7 @@ top_srcdir = @top_srcdir@
 @HAVE_CUNIT_TRUE@main_SOURCES = $(HFILES) $(OBJECTS)
 @HAVE_CUNIT_TRUE@main_LDADD = ${top_builddir}/lib/libwslay.la -lcunit
 @HAVE_CUNIT_TRUE@main_LDFLAGS = -static
-@HAVE_CUNIT_TRUE@AM_CFLAGS = -Wall -g -O2 -I${top_srcdir}/lib -I${top_srcdir}/lib/includes\
+@HAVE_CUNIT_TRUE@AM_CFLAGS = -Wall -g -Os -I${top_srcdir}/lib -I${top_srcdir}/lib/includes\
 @HAVE_CUNIT_TRUE@	@DEFS@
 
 all: all-am

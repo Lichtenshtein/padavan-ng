@@ -1,4 +1,4 @@
-COPTS	= -O2 -g
+COPTS	= -Os -g -ffunction-sections -fdata-sections
 CFLAGS	= $(COPTS) -I. -I../.. -I../../../include -fPIC
 LDFLAGS	+= -shared
 INSTALL	= install

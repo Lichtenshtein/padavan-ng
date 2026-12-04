@@ -3,7 +3,7 @@
 SRC_NAME = wireguard-tools-1.0.20260223
 SRC_URL = https://git.zx2c4.com/wireguard-tools/snapshot/$(SRC_NAME).tar.gz
 
-CFLAGS += -O2 -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += -Os -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test
@@ -33,7 +33,7 @@ clean:
 	if [ -f $(SRC_NAME)/Makefile ] ; then \
 		$(MAKE) -C $(SRC_NAME)/src clean ; \
 	fi ; \
-	rm config_done
+	rm -f config_done
 
 romfs:
 	$(ROMFSINST) $(SRC_NAME)/src/wg /usr/sbin/wg

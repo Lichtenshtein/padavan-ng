@@ -21,7 +21,7 @@ CONFIG_OPTIONS ?= $(cat .configure.cache)
 CONFIG_OPTIONS += --firewall=nftables
 #CFLAGS = -O -g #-DDEBUG
 CFLAGS ?= -Os
-CFLAGS += -fno-strict-aliasing
+CFLAGS += -fno-strict-aliasing -ffunction-sections -fdata-sections
 CFLAGS += -fno-common
 CFLAGS += -fstack-protector -fPIE
 CFLAGS += -D_FORTIFY_SOURCE=2

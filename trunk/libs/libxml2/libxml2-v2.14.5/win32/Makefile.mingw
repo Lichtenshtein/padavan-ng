@@ -81,7 +81,7 @@ ifeq ($(DEBUG),1)
 CFLAGS += -D_DEBUG -g
 LDFLAGS += 
 else
-CFLAGS += -DNDEBUG -O2 
+CFLAGS += -DNDEBUG -Os 
 LDFLAGS += 
 endif
 

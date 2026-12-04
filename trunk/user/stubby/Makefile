@@ -34,7 +34,7 @@ configure:
 
 clean:
 	rm -rf $(SRC_NAME)/build
-	rm config_done
+	rm -f config_done
 
 romfs:
 	$(ROMFSINST) $(SRC_NAME)/build/stubby /usr/sbin/stubby

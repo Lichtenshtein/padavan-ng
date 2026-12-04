@@ -4,7 +4,7 @@ SRC_VER = 3.1.20260812
 SRC_NAME = amneziawg-tools-$(SRC_VER)
 SRC_URL = https://github.com/amnezia-vpn/amneziawg-tools/archive/refs/tags/v$(SRC_VER).tar.gz
 
-CFLAGS += -O2 -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += -Os -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test

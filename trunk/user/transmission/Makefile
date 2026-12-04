@@ -13,7 +13,7 @@ SRC_URL_SMALL=https://github.com/transmission/small/archive/refs/tags/v0.1.2.tar
 
 THISDIR = $(shell pwd)
 
-CFLAGS  += -O2 -ffunction-sections -fdata-sections -fvisibility=hidden -fPIC
+CFLAGS  += -Os -ffunction-sections -fdata-sections -fvisibility=hidden -fPIC
 LDFLAGS += -Wl,--gc-sections,-rpath-link,$(STAGEDIR)/lib -lcurl -lssl -lcrypto -lz
 
 
