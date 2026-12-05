@@ -7,7 +7,7 @@ SRC_DATA = usb-modeswitch-data-20251207
 SRC_URL2 = https://www.draisberghof.de/usb_modeswitch/usb-modeswitch-data-20251207.tar.bz2
 
 CFLAGS  += -I$(STAGEDIR)/include/libusb-1.0
-CFLAGS  += -O2 -Wall -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS  += -Os -Wall -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections -lusb-1.0
 
 all: download_test extract_test
