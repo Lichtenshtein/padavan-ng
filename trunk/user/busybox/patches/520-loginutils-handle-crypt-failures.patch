@@ -15,8 +15,8 @@
 --- a/loginutils/cryptpw.c
 +++ b/loginutils/cryptpw.c
 @@ -87,7 +87,7 @@ int cryptpw_main(int argc UNUSED_PARAM,
- 	/* Supports: cryptpw -m sha256 PASS 'rounds=999999999$SALT' */
- 	char salt[MAX_PW_SALT_LEN + sizeof("rounds=999999999$")];
+ {
+ 	char salt[MAX_PW_SALT_LEN];
  	char *salt_ptr;
 -	char *password;
 +	char *password, *hash;
