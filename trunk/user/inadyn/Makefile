@@ -1,5 +1,10 @@
-SRC_NAME = inadyn-2.12.0
-SRC_URL = https://github.com/troglobit/inadyn/releases/download/v2.12.0/$(SRC_NAME).tar.xz
+SRC_NAME = inadyn-update-all-alias
+SRC_ARCHIVE = $(SRC_NAME).tar.gz
+SRC_URL = https://github.com/hitus/inadyn/archive/refs/heads/update-all-alias.tar.gz
+
+# SRC_NAME = inadyn-2.13.0
+# SRC_URL = https://github.com/troglobit/inadyn/releases/download/v2.13.0/$(SRC_NAME).tar.xz
+
 THISDIR = $(shell pwd)
 
 #all: download_test extract_test config_test
@@ -7,14 +12,19 @@ all: config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.xz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.xz $(SRC_URL); \
+	( if [ ! -f $(SRC_ARCHIVE) ]; then \
+		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_ARCHIVE) $(SRC_URL) \
+			|| rm -f $(SRC_ARCHIVE); \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar -xf $(SRC_NAME).tar.xz; \
-	#	patch -d $(SRC_NAME) -p1 -i ../$(SRC_NAME).patch; \
+		tar -xzf $(SRC_ARCHIVE); \
+		# if [ -d "$(shell pwd)"/patches ]; then \
+			# find "$(shell pwd)"/patches -type f -name '*.patch' -print0 \
+			  # | sort -z \
+			  # | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		# fi; \
 	fi )
 
 config_test:

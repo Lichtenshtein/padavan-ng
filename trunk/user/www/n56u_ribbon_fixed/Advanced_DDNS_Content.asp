@@ -70,6 +70,8 @@ var ddns_list = [
 	[ 0x0f, "PDD.YANDEX.RU",        "", "https://connect.yandex.ru/admintools" ],
 	[ 0x0f, "CLOUDFLARE.COM",       "", "https://www.cloudflare.com/products/registrar" ],
 	[ 0x0f, "ORAY.COM",             "", "https://hsk.oray.com/" ],
+	[ 0x0f, "DOMENE.SHOP",             "", "https://domene.shop/admin?view=api/" ],
+	[ 0x0f, "PORKBUN.COM",             "", "https://porkbun.com/" ],
 	[ 0x01, "CUSTOM",               "(http basic auth)", "" ]
 ];
 
