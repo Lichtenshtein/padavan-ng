@@ -1,10 +1,14 @@
-SRC_DIR := samba-3.6.25
-SRC_NAME := $(SRC_DIR)/source3
+# patches: https://git.archive.openwrt.org/?p=15.05/openwrt.git;a=tree;f=package/network/services/samba36/patches
+
+SRC_NAME := samba-3.6.25
+SRC_DIR := $(SRC_NAME)/source3
+SRC_URL := https://download.samba.org/pub/samba/stable/$(SRC_NAME).tar.gz
+
 THISDIR := $(shell pwd)
 
-SMBCFLAGS := $(CFLAGS) -ffunction-sections -fdata-sections
+SMBCFLAGS := $(CFLAGS) -ffunction-sections -fdata-sections -fvisibility=hidden
 SMBLDFLAGS := $(LDFLAGS) -Wl,--gc-sections
-SMBCPPFLAGS := -DNDEBUG -DSHMEM_SIZE=524288 -Dfcntl=fcntl64 -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE=1 -D_LARGEFILE64_SOURCE=1 -D_LARGE_FILES=1
+SMBCPPFLAGS := $(CPPFLAGS) -DNDEBUG -DSHMEM_SIZE=524288 -Dfcntl=fcntl64 -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE=1 -D_LARGEFILE64_SOURCE=1 -D_LARGE_FILES=1
 MAKE_FLAGS := $(MAKEFLAGS) DYNEXP= PICFLAG= MODULES=
 
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_SMBD_SYSLOG),y)
@@ -13,9 +17,24 @@ else
 SMBCFLAGS += -DMAX_DEBUG_LEVEL="-1"
 endif
 
-all: config_test
-	MAKEFLAGS="$(MAKE_FLAGS)" $(MAKE) -C $(SRC_NAME) basics
-	MAKEFLAGS="$(MAKE_FLAGS)" $(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+all: download_test extract_test config_test
+	MAKEFLAGS="$(MAKE_FLAGS)" $(MAKE) -C $(SRC_DIR) basics
+	MAKEFLAGS="$(MAKE_FLAGS)" $(MAKE) -j$(HOST_NCPU) -C $(SRC_DIR)
+
+download_test:
+	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) || rm -f $(SRC_NAME).tar.gz; \
+	fi )
+
+extract_test:
+	( if [ ! -d $(SRC_NAME) ]; then \
+		tar zxf $(SRC_NAME).tar.gz; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
+	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \
@@ -25,8 +44,7 @@ config_test:
 	fi )
 
 configure:
-	( test -d $(SRC_NAME) || { tar -xf $(SRC_DIR).tar.gz ; cat patches/*.patch | patch -d $(SRC_DIR) -r - -N -p1; }; \
-	cd $(SRC_NAME) && \
+	( cd $(SRC_DIR) && \
 	ac_cv_lib_attr_getxattr=no \
 	ac_cv_search_getxattr=no \
 	ac_cv_file__proc_sys_kernel_core_pattern=no \
@@ -44,6 +62,7 @@ configure:
 	samba_cv_USE_SETRESUID=yes \
 	samba_cv_have_setreuid=yes \
 	samba_cv_have_setresuid=yes \
+	$(if $(CONFIG_IPV6),libreplace_cv_HAVE_IPV6=yes,libreplace_cv_HAVE_IPV6=no) \
 	ac_cv_header_zlib_h=no \
 	samba_cv_zlib_1_2_3=no \
 	ac_cv_path_PYTHON="" \
@@ -100,35 +119,34 @@ configure:
 		--without-libtevent \
 		--without-libaddns \
 		--with-shared-modules=pdb_tdbsam,pdb_wbc_sam,idmap_nss,nss_info_template,auth_winbind,auth_wbc,auth_domain; \
-	mkdir -p bin; \
-	)
+	mkdir -p bin )
 
 clean:
-	if [ -f $(SRC_NAME)/Makefile ] ; then \
-		$(MAKE) -C $(SRC_NAME) distclean ; \
+	if [ -f $(SRC_DIR)/Makefile ] ; then \
+		$(MAKE) -C $(SRC_DIR) distclean ; \
 	fi ;
-	rm -rf $(SRC_NAME)/bin
+	rm -rf $(SRC_DIR)/bin
 	rm -f config_done
 
 distclean: clean
-	@find $(SRC_NAME) -name config.h | xargs rm -f
-	@find $(SRC_NAME) -name Makefile | xargs rm -f
-	@find $(SRC_NAME) -name config.status | xargs rm -f
-	@find $(SRC_NAME) -name config.cache | xargs rm -f
+	@find $(SRC_DIR) -name config.h | xargs rm -f
+	@find $(SRC_DIR) -name Makefile | xargs rm -f
+	@find $(SRC_DIR) -name config.status | xargs rm -f
+	@find $(SRC_DIR) -name config.cache | xargs rm -f
 
 romfs: romfs_generic romfs_testparm
 
 romfs_generic:
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_SMBD),y)
-	$(ROMFSINST) $(THISDIR)/$(SRC_NAME)/bin/samba_multicall /sbin/smbmulti
+	$(ROMFSINST) $(THISDIR)/$(SRC_DIR)/bin/samba_multicall /sbin/smbmulti
 	$(ROMFSINST) -s smbmulti /sbin/smbd
 	$(ROMFSINST) -s smbmulti /sbin/nmbd
 	$(ROMFSINST) -s /sbin/smbmulti /bin/smbpasswd
 	mkdir -p $(ROMFSDIR)/usr/share/samba
-	cp -fP $(THISDIR)/$(SRC_DIR)/codepages/*.dat $(ROMFSDIR)/usr/share/samba
+	cp -fP $(THISDIR)/$(SRC_NAME)/codepages/*.dat $(ROMFSDIR)/usr/share/samba
 else
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_WINS),y)
-	$(ROMFSINST) $(THISDIR)/$(SRC_NAME)/bin/nmbd /sbin/nmbd
+	$(ROMFSINST) $(THISDIR)/$(SRC_DIR)/bin/nmbd /sbin/nmbd
 endif
 endif
 
