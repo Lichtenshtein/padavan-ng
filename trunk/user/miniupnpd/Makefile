@@ -1,38 +1,59 @@
-SRC_NAME=miniupnpd-2.3.7
-SRC_URL=https://miniupnp.tuxfamily.org/files/download.php?file=$(SRC_NAME).tar.gz
+SRC_VER=2.3.11
+SRC_NAME=miniupnpd-$(SRC_VER)
+SRC_URL=https://github.com/miniupnp/miniupnp/releases/download/miniupnpd_2_3_11/$(SRC_NAME).tar.gz
+
 THISDIR = $(shell pwd)
 
 # reference to iptables package
 IPT_VERSION:=iptables-1.8.10
+IPTABLESPATH=$(ROOTDIR)/user/iptables/$(IPT_VERSION)
 
 # disable support IPv6 yet, because no profit w/o IGDv2
 # e.g. Windows not supported IGDv2 and UPnP not worked
 ENABLE_IPV6:=0
 
-IPTABLESPATH=$(ROOTDIR)/user/iptables/$(IPT_VERSION)
-
-#all: download_test extract_test
-all:
-	cd $(SRC_NAME) && ./configure
-	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) IPTABLESPATH=$(IPTABLESPATH) ENABLE_IPV6=$(ENABLE_IPV6)
+all: download_test extract_test config_test
+	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL); \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.gz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xzf $(SRC_NAME).tar.gz; \
-		find $(THISDIR)/patches -type f -name '*.patch' -print0 \
-		  | sort -z \
-		  | xargs -t -0 -n 1 patch -d $(SRC_NAME)  -p1 -i; \
+		if [ -d patches ] && [ "$$(ls -A patches/*.patch 2>/dev/null)" ]; then \
+			find $(THISDIR)/patches -type f -name '*.patch' -print0 \
+			  | sort -z \
+			  | xargs -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi \
 	fi )
 
+config_test:
+	( if [ -f ./config_done ]; then \
+		echo "miniupnpd already configured"; \
+	else \
+		$(MAKE) configure && touch config_done; \
+	fi )
+
+configure:
+	cd $(SRC_NAME) && ./configure \
+		--firewall=iptables \
+		--iptablespath=$(IPTABLESPATH) \
+		--vendorcfg \
+		--portinuse \
+		--leasefile \
+		--disable-pppconn \
+		--disable-tests \
+		$(if $(filter 1,$(ENABLE_IPV6)),--ipv6)
+
 clean:
-	$(MAKE) -C $(SRC_NAME) clean
-	rm -f miniupnpd
+	( if [ -d $(SRC_NAME) ]; then \
+		$(MAKE) -C $(SRC_NAME) clean; \
+	fi )
+	rm -f config_done miniupnpd
 
 romfs:
-	cp $(SRC_NAME)/miniupnpd .
-	$(ROMFSINST) /usr/bin/miniupnpd
+	$(ROMFSINST) $(SRC_NAME)/miniupnpd /usr/bin/miniupnpd

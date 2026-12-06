@@ -27,19 +27,19 @@
  ext_ifname :   WAN network interface (interface connected to the internet)
 --- miniupnpd/configure
 +++ miniupnpd/configure
-@@ -576,12 +576,6 @@ if [ "$FW" = "iptables" ] || [ "$FW" = "nftables" ] ; then
- 	fi
- fi
+@@ -671,11 +671,7 @@ case $FW in
+ 		;;
+ esac
  
 -if [ "$MAKEFILE" = "Makefile.linux" ] || [ "$MAKEFILE" = "Makefile.linux_nft" ] || [ "$MAKEFILE" = "Makefile.macosx" ] ; then
 -	DEFAULT_CONFIG=/etc/miniupnpd/miniupnpd.conf
 -else
 -	DEFAULT_CONFIG=/etc/miniupnpd.conf
 -fi
--
++DEFAULT_CONFIG=/etc/miniupnpd.conf
+ 
  if [ "$MAKEFILE" = "Makefile.bsd" ] || [ "$OS_NAME" = "Darwin" ] || [ "$OS_NAME" = "SunOS" ] ; then
- 	echo "FWNAME = $FW" > bsdmake.inc
- 	echo "SRCDIR = ${BASEDIR}" >> bsdmake.inc
+ 	CONFIG_MK=bsdmake.inc
 @@ -841,9 +835,6 @@ echo "/* disable reading and parsing of config file (miniupnpd.conf) */" >> ${CO
  echo "/*#define DISABLE_CONFIG_FILE*/" >> ${CONFIGFILE}
  echo "" >> ${CONFIGFILE}
