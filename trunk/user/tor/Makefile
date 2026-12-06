@@ -1,33 +1,45 @@
-SRC_NAME=tor-0.4.8.17
-#SRC_NAME=tor-tor-0.4.8.17
-SRC_URL=https://gitlab.torproject.org/tpo/core/tor/-/archive/tor-0.4.8.17/$(SRC_NAME).tar.gz
+# https://www.torproject.org/download/tor
+# https://gitlab.torproject.org/tpo/core/tor
+# https://deb.torproject.org/torproject.org/pool/main/t/tor
+# https://dist.torproject.org
+
+SRC_VER=0.4.9.18
+SRC_NAME=tor-tor-$(SRC_VER)
+SRC_URL=https://gitlab.torproject.org/tpo/core/tor/-/archive/tor-$(SRC_VER)/tor-tor-$(SRC_VER).tar.bz2
 
 COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2) $(filter-out -O%, $(CFLAGS))
-COPTS += $(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden
+COPTS += -ffunction-sections -fdata-sections -fvisibility=hidden
 
 CFLAGS := $(COPTS)
 CXXFLAGS := $(COPTS)
 LDFLAGS += -Wl,--gc-sections
 
-#all: download_test extract_test config_test
-all: config_test
+THISDIR = $(shell pwd)
+
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL); \
+	( if [ ! -f $(SRC_NAME).tar.bz2 ]; then \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.bz2; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar xzf $(SRC_NAME).tar.gz; \
+		tar xjf $(SRC_NAME).tar.bz2; \
+		if [ -d $(THISDIR)/patches ] && [ "$$(ls -A $(THISDIR)/patches/*.patch 2>/dev/null)" ]; then \
+			find $(THISDIR)/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \
 		echo "the same configuration"; \
 	else \
-		make configure && touch config_done; \
+		$(MAKE) configure && touch config_done; \
 	fi )
 
 configure:
@@ -59,10 +71,10 @@ romfs:
 	$(ROMFSINST) -p +x /usr/bin/tor.sh
 	mkdir -p $(INSTALLDIR)/usr/share/tor
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_TOR_GEOIP),y)
-	$(ROMFSINST) /usr/share/tor/geoip
+	$(ROMFSINST) $(SRC_NAME)/src/config/geoip /usr/share/tor/geoip
 endif
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_TOR_GEOIPV6),y)
 ifeq ($(CONFIG_FIRMWARE_ENABLE_IPV6),y)
-	$(ROMFSINST) /usr/share/tor/geoip6
+	$(ROMFSINST) $(SRC_NAME)/src/config/geoip6 /usr/share/tor/geoip6
 endif
 endif
