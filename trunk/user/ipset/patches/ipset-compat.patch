@@ -11,7 +11,7 @@
 --- a/kernel/net/netfilter/ipset/ip_set_hash_gen.h
 +++ b/kernel/net/netfilter/ipset/ip_set_hash_gen.h
 @@ -8,21 +8,17 @@
- #include <linux/rcupdate.h>
+ #endif
  #include <linux/jhash.h>
  #include <linux/types.h>
 -#include <linux/netfilter/nfnetlink.h>

@@ -1,0 +1,119 @@
+From a8f38f367a004b7848189d1fa70881168306c572 Mon Sep 17 00:00:00 2001
+From: Sergey Hadzhioglu <evgeniyylysenko@gmail.com>
+Date: Fri, 3 May 2024 07:09:07 +0000
+Subject: [PATCH] iproute2: updated internal.h
+
+---
+ .gitignore                  |  2 +-
+ Makefile                    |  9 +++++----
+ config.mk                   | 29 +++++++++++++++++++++++++++++
+ include/iptables/internal.h |  2 +-
+ lib/fs.c                    |  1 +
+ 5 files changed, 37 insertions(+), 6 deletions(-)
+ create mode 100644 config.mk
+
+diff --git a/.gitignore b/.gitignore
+index e5234a3..09281b8 100644
+--- a/.gitignore
++++ b/.gitignore
+@@ -1,7 +1,7 @@
+ # locally generated
+ Config
+ static-syms.h
+-config.*
++# config.*
+ *.o
+ *.a
+ *.so
+diff --git a/Makefile b/Makefile
+index 19bd163..00674d0 100644
+--- a/Makefile
++++ b/Makefile
+@@ -43,19 +43,20 @@ DEFINES+=-DCONFDIR=\"$(CONFDIR)\" \
+ #options for mpls
+ ADDLIB+=mpls_ntop.o mpls_pton.o
+ 
+-CC := gcc
+-HOSTCC ?= $(CC)
++#CC := gcc
++HOSTCC := gcc
+ DEFINES += -D_GNU_SOURCE
+ # Turn on transparent support for LFS
+ DEFINES += -D_FILE_OFFSET_BITS=64 -D_LARGEFILE_SOURCE -D_LARGEFILE64_SOURCE
+-CCOPTS = -O2 -pipe
++CCOPTS = -Os -pipe -ffunction-sections -fdata-sections
+ WFLAGS := -Wall -Wstrict-prototypes  -Wmissing-prototypes
+ WFLAGS += -Wmissing-declarations -Wold-style-definition -Wformat=2
+ 
+ CFLAGS := $(WFLAGS) $(CCOPTS) -I../include -I../include/uapi $(DEFINES) $(CFLAGS)
+ YACCFLAGS = -d -t -v
+ 
+-SUBDIRS=lib ip tc bridge misc netem genl tipc devlink rdma dcb man vdpa
++#SUBDIRS=lib ip tc bridge misc netem genl tipc devlink rdma dcb man vdpa
++SUBDIRS=lib ip tc
+ 
+ LIBNETLINK=../lib/libutil.a ../lib/libnetlink.a
+ LDLIBS += $(LIBNETLINK)
+diff --git a/config.mk b/config.mk
+new file mode 100644
+index 0000000..74aa84e
+--- /dev/null
++++ b/config.mk
+@@ -0,0 +1,29 @@
++ifeq ("$(origin V)", "command line")
++  VERBOSE = $(V)
++endif
++ifndef VERBOSE
++  VERBOSE = 0
++endif
++ifeq ($(VERBOSE),1)
++  Q =
++else
++  Q = @
++endif
++
++ifeq ($(VERBOSE), 0)
++    QUIET_CC       = @echo '    CC       '$@;
++    QUIET_AR       = @echo '    AR       '$@;
++    QUIET_LINK     = @echo '    LINK     '$@;
++    QUIET_YACC     = @echo '    YACC     '$@;
++    QUIET_LEX      = @echo '    LEX      '$@;
++endif
++PKG_CONFIG:=pkg-config
++YACC:=bison
++TC_CONFIG_NO_XT:=y
++IP_CONFIG_SETNS:=y
++CFLAGS += -DHAVE_SETNS
++HAVE_MNL:=y
++CFLAGS += -DHAVE_LIBMNL
++LDLIBS += -lmnl
++%.o: %.c
++	$(QUIET_CC)$(CC) $(CFLAGS) $(EXTRA_CFLAGS) $(CPPFLAGS) -c -o $@ $<
+diff --git a/include/iptables/internal.h b/include/iptables/internal.h
+index 1fd1372..7e70f28 100644
+--- a/include/iptables/internal.h
++++ b/include/iptables/internal.h
+@@ -2,7 +2,7 @@
+ #ifndef IPTABLES_INTERNAL_H
+ #define IPTABLES_INTERNAL_H 1
+ 
+-#define IPTABLES_VERSION "1.6.0"
++#define IPTABLES_VERSION "1.8.10"
+ 
+ /**
+  * Program's own name and version.
+diff --git a/lib/fs.c b/lib/fs.c
+index ee0b130..8ad16d1 100644
+--- a/lib/fs.c
++++ b/lib/fs.c
+@@ -22,6 +22,7 @@
+ #include <string.h>
+ #include <errno.h>
+ #include <limits.h>
++#include <linux/fs.h>
+ 
+ #include "utils.h"
+ 
+-- 
+2.52.0.windows.1
+

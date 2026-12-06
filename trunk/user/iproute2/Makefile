@@ -1,5 +1,9 @@
 SRC_NAME=iproute2-5.12.0
+
 THISDIR = $(shell pwd)
+
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
 
 all:
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) V=1
