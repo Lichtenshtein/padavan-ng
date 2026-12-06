@@ -18,6 +18,11 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar -xf $(SRC_NAME).tar.gz; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:

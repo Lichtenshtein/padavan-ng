@@ -16,7 +16,6 @@ THISDIR = $(shell pwd)
 CFLAGS  += -Os -ffunction-sections -fdata-sections -fvisibility=hidden -fPIC
 LDFLAGS += -Wl,--gc-sections,-rpath-link,$(STAGEDIR)/lib -lcurl -lssl -lcrypto -lz
 
-
 #all: download_test extract_test config_test
 all: config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build && \
@@ -24,20 +23,24 @@ all: config_test
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O fmt.tar.xz $(SRC_URL_FMT); \
+		wget -t5 -T20 --no-check-certificate -O fmt.tar.xz $(SRC_URL_FMT); \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xJf $(SRC_NAME).tar.xz; \
-		patch -d $(SRC_NAME) -p1 -i ../disabled-examples-in-cmakelists.patch; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \
 		echo "the same configuration"; \
 	else \
-		make configure && touch config_done; \
+		$(MAKE) configure && touch config_done; \
 	fi )
 
 configure:

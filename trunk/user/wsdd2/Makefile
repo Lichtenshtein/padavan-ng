@@ -2,7 +2,7 @@ SRC_VERSION = 1.8.7
 SRC_NAME = wsdd2-$(SRC_VERSION)
 SRC_URL = https://github.com/Netgear/wsdd2/archive/refs/tags/$(SRC_VERSION).tar.gz
 
-CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += $(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden
 CFLAGS += $(if $(CONFIG_IPV6),-DCONFIG_IPV6,)
 LDFLAGS += -Wl,--gc-sections
 
@@ -18,7 +18,11 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xf $(SRC_NAME).tar.gz; \
-		cat patches/*.patch | patch -d $(SRC_NAME) -r - -N -p1; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:
