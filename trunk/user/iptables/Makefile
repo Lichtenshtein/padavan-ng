@@ -1,77 +1,62 @@
+# https://www.netfilter.org
+
 SRC_NAME=iptables-1.8.10
 SRC_URL=https://www.netfilter.org/pub/iptables/$(SRC_NAME).tar.xz
 
-CFLAGS  += -ffunction-sections -fdata-sections
+CFLAGS  += -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 THISDIR = $(shell pwd)
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+	$(MAKE) -C $(SRC_NAME) install DESTDIR=$(STAGEDIR)
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.xz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.xz $(SRC_URL); \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.xz $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.xz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xJf $(SRC_NAME).tar.xz; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \
 		echo "the same configuration"; \
 	else \
-		make configure && touch config_done; \
+		$(MAKE) configure && touch config_done; \
 	fi )
 
+define set_ext
+	$(if $($1), \
+		$(foreach ext,$2, \
+			cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/$(ext)* $(THISDIR)/$(SRC_NAME)/extensions 2>/dev/null || :; \
+		), \
+		$(foreach ext,$2, \
+			rm -f $(THISDIR)/$(SRC_NAME)/extensions/$(ext)*; \
+		) \
+	)
+endef
+
 configure:
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_IPSET),y)
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_set.* $(THISDIR)/$(SRC_NAME)/extensions
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_SET.* $(THISDIR)/$(SRC_NAME)/extensions
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_set.*
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_SET.*
-endif
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_XFRM),y)
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_policy.* $(THISDIR)/$(SRC_NAME)/extensions
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libipt_ah.* $(THISDIR)/$(SRC_NAME)/extensions
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libip6t_ah.* $(THISDIR)/$(SRC_NAME)/extensions
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_esp.* $(THISDIR)/$(SRC_NAME)/extensions
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_policy.*
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libipt_ah.*
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libip6t_ah.*
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_esp.*
-endif
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_QOS),y)
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_CLASSIFY.* $(THISDIR)/$(SRC_NAME)/extensions
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_IMQ),y)
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_IMQ.* $(THISDIR)/$(SRC_NAME)/extensions
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_IMQ.*
-endif
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_CLASSIFY.*
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_IMQ.*
-endif
-ifdef CONFIG_NETFILTER_XT_MATCH_CONNTRACK
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_conntrack.* $(THISDIR)/$(SRC_NAME)/extensions
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_conntrack.*
-endif
-ifdef CONFIG_NETFILTER_XT_MATCH_PHYSDEV
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_physdev.* $(THISDIR)/$(SRC_NAME)/extensions
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_physdev.*
-endif
-ifdef CONFIG_NETFILTER_XT_MATCH_STRING
-	cp -f $(THISDIR)/$(SRC_NAME)/extensions/disabled/libxt_string.* $(THISDIR)/$(SRC_NAME)/extensions
-else
-	rm -f $(THISDIR)/$(SRC_NAME)/extensions/libxt_string.*
-endif
+	$(call set_ext,CONFIG_FIRMWARE_INCLUDE_IPSET,libxt_set. libxt_SET.)
+	$(call set_ext,CONFIG_FIRMWARE_INCLUDE_XFRM,libxt_policy. libipt_ah. libip6t_ah. libxt_esp.)
+	$(call set_ext,CONFIG_FIRMWARE_INCLUDE_QOS,libxt_CLASSIFY.)
+	$(call set_ext,CONFIG_FIRMWARE_INCLUDE_IMQ,libxt_IMQ.)
+	$(call set_ext,CONFIG_NETFILTER_XT_MATCH_CONNTRACK,libxt_conntrack.)
+	$(call set_ext,CONFIG_NETFILTER_XT_MATCH_PHYSDEV,libxt_physdev.)
+	$(call set_ext,CONFIG_NETFILTER_XT_MATCH_STRING,libxt_string.)
+	$(call set_ext,CONFIG_NETFILTER_XT_MATCH_SOCKET,libxt_socket.)
+	$(call set_ext,CONFIG_NETFILTER_XT_TARGET_NFQUEUE,libxt_NFQUEUE.)
+	$(call set_ext,CONFIG_NETFILTER_XT_TARGET_TPROXY,libxt_TPROXY.)
 	( cd $(SRC_NAME) ; \
 	./autogen.sh ; \
 	./configure \
