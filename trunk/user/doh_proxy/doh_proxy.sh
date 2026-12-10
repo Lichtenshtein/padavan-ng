@@ -1,92 +1,105 @@
 #!/bin/sh
 
-func_start()
+DOH_BIN="/usr/sbin/https_dns_proxy"
+PID_FILE="/var/run/https_dns_proxy.pid"
+
+LISTEN_ADDR="127.0.0.1"
+LISTEN_PORT="$(nvram get doh_listen_port)"
+BOOTSTRAP_DNS="$(nvram get doh_bootstrap_dns)"
+QUIC="$(nvram get doh_quic)"
+
+# 0: standalone; 1: with dnsmasq
+DOH_MODE="$(nvram get doh_mode)"
+
+# 0: 127.0.0.1; 1: lan_ipaddr; 2: 0.0.0.0
+LISTEN_MODE="$(nvram get doh_listen_mode)"
+
+# If the port is not specified in NVRAM, use the default port hadzhioglu
+[ -z "$LISTEN_PORT" ] && LISTEN_PORT=65055
+
+log()
 {
-if [ -f "/var/run/doh_proxy.pid" ]; then
-		logger -t doh_proxy "DoH proxy is running."
-else
-
-DOH_S1=$(nvram get doh_server1)
-DOH_S2=$(nvram get doh_server2)
-DOH_S3=$(nvram get doh_server3)
-DOH_S4=$(nvram get doh_server4)
-DOH_O1=$(nvram get doh_opt2_1)
-DOH_O2=$(nvram get doh_opt2_2)
-DOH_O3=$(nvram get doh_opt2_3)
-DOH_O4=$(nvram get doh_opt2_4)
-
-if [ "$DOH_S1" = "" ]; then
-  logger -t doh_proxy "Not Server1"
-else
-   if [ "$DOH_O1" = "" ]; then
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65055 -r $DOH_S1 $(nvram get doh_opt1_1)
-   else
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65055 -b $DOH_O1 -r $DOH_S1 $(nvram get doh_opt1_1)
-   fi
-logger -t doh_proxy "Start resolving to $DOH_S1 : 65055."
-fi
-if [ "$DOH_S2" = "" ]; then
-  logger -t doh_proxy "Not Server2"
-else
-   if [ "$DOH_O2" = "" ]; then
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65056 -r $DOH_S2 $(nvram get doh_opt1_2)
-   else
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65056 -b $DOH_O2 -r $DOH_S2 $(nvram get doh_opt1_2)
-   fi
-logger -t doh_proxy "Start resolving to $DOH_S2 : 65056."
-fi
-if [ "$DOH_S3" = "" ]; then
-  logger -t doh_proxy "Not Server3"
-else
-   if [ "$DOH_O3" = "" ]; then
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65057 -r $DOH_S3 $(nvram get doh_opt1_3)
-   else
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65057 -b $DOH_O3 -r $DOH_S3 $(nvram get doh_opt1_3)
-   fi
-logger -t doh_proxy "Start resolving to $DOH_S3 : 65057."
-fi
-if [ "$DOH_S4" = "" ]; then
-  logger -t doh_proxy "Not Server4"
-else
-   if [ "$DOH_O4" = "" ]; then
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65058 -r $DOH_S4 $(nvram get doh_opt1_4)
-   else
-/usr/sbin/doh_proxy -a 127.0.0.1 -p 65058 -b $DOH_O4 -r $DOH_S4 $(nvram get doh_opt1_4)
-   fi
-logger -t doh_proxy "Start resolving to $DOH_S4 : 65058."
-fi
-
-touch /var/run/doh_proxy.pid
-sync && echo 3 > /proc/sys/vm/drop_caches
-fi
+    [ -n "$*" ] || return
+    echo "$@"
+    logger -t "https_dns_proxy" "$@"
 }
 
-func_stop()
+error()
 {
-if [ -f "/var/run/doh_proxy.pid" ]; then
-	killall -SIGHUP doh_proxy
-	logger -t doh_proxy "Shutdown."
-	rm /var/run/doh_proxy.pid
-else
-	logger -t doh_proxy "DoH proxy is stoping."
-fi
+    log "error: $@"
+    exit 1
+}
+
+start_service()
+{
+    if [ -f "$PID_FILE" ]; then
+        echo "already running"
+        return
+    fi
+
+    case "$LISTEN_MODE" in
+        1) LISTEN_ADDR="$(nvram get lan_ipaddr_t)" ;;
+        2) LISTEN_ADDR="0.0.0.0" ;;
+    esac
+
+    # If lan_ipaddr_t is empty (this happens at startup), take the usual lan_ipaddr
+    [ -z "$LISTEN_ADDR" ] && LISTEN_ADDR="$(nvram get lan_ipaddr)"
+
+    start_doh()
+    {
+        [ "$2" ] || return
+        local bootstrap=""
+        [ "$BOOTSTRAP_DNS" ] && bootstrap="-b $BOOTSTRAP_DNS"
+        local q=""
+        [ "$QUIC" = 1 ] && q="-q"
+
+        local res=$($DOH_BIN -p $1 -r $2 $bootstrap -a "$LISTEN_ADDR" $q -u nobody -g nogroup -4 -d)
+        if pgrep -f "$DOH_BIN -p $1 " 2>&1 >/dev/null; then
+            [ ! -f "$PID_FILE" ] && log "started, version $($DOH_BIN -V)"
+            log "resolver $2, listening on $LISTEN_ADDR:$1"
+            touch "$PID_FILE"
+        else
+            log "resolver $2 failed to start: $res"
+        fi
+    }
+
+    # The loop has been modified to accommodate the hadzhioglu variables (from 1 to 4).
+    for i in 1 2 3 4; do
+        local server_url="$(nvram get doh_server$i)"
+        if [ -n "$server_url" ]; then
+            # Calculate the port: for i=1 there will be $LISTEN_PORT, for i=2 there will be $LISTEN_PORT+1, etc.
+            local current_port=$(($LISTEN_PORT + $i - 1))
+            start_doh $current_port "$server_url"
+        fi
+    done
+
+    [ ! -f "$PID_FILE" ] && error "failed to start"
+}
+
+stop_service()
+{
+    killall -q -SIGKILL $(basename "$DOH_BIN") && log "stopped"
+    rm -f "$PID_FILE"
 }
 
 case "$1" in
-start)
-	func_start
-	;;
-stop)
-	func_stop
-	;;
-restart)
-	func_stop
-	func_start
-	;;
-*)
-	echo "Usage: $0 {start|stop|restart}"
-	exit 1
-	;;
+    start)
+        start_service
+    ;;
+
+    stop)
+        stop_service
+    ;;
+
+    restart)
+        stop_service
+        start_service
+    ;;
+
+    *)
+        echo "Usage: $0 {start|stop|restart}"
+        exit 1
+    ;;
 esac
 
 exit 0
