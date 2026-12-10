@@ -98,7 +98,7 @@
  
 +#endif /* HAVE_IPV6 */
  		     found = 1;
- 		     log_query(F_FORWARD | F_CONFIG | flag, name, &addrlist->addr, NULL, 0);
+ 		     log_query(log_flags | F_FORWARD | F_CONFIG | flag, name, &addrlist->addr, NULL, 0);
  		     if (add_resource_record(header, limit, &trunc, nameoffset, &ansp, 
 @@ -440,11 +448,13 @@
  	      
@@ -301,7 +301,7 @@
 +#ifdef HAVE_IPV6
        else if (inet_pton(AF_INET6, token, &addr) > 0)
  	{
- 	  flags = F_HOSTS | F_IMMORTAL | F_FORWARD | F_REVERSE | F_IPV6;
+ 	  flags = F_NAMEP | F_HOSTS | F_IMMORTAL | F_FORWARD | F_REVERSE | F_IPV6;
  	  addrlen = IN6ADDRSZ;
  	  domain_suffix = get_domain6(&addr.addr6);
  	}
@@ -315,7 +315,7 @@
  
 +#ifdef HAVE_IPV6
  	if ((hr->flags & HR_6) &&
- 	    (cache = whine_malloc(SIZEOF_POINTER_CREC)))
+ 	    (cache = get_config_crec()))
  	  {
 @@ -1485,6 +1497,7 @@
  	    cache->flags = F_HOSTS | F_IMMORTAL | F_FORWARD | F_REVERSE | F_IPV6 | F_NAMEP | F_CONFIG;
@@ -348,21 +348,20 @@
  	inet_ntop(AF_INET6, &cache->addr, a, ADDRSTRLEN);
 +#endif /* HAVE_IPV6 */
      }
- 
+  
    if (cache->flags & F_IPV4)
 --- dnsmasq/src/config.h
 +++ dnsmasq/src/config.h
-@@ -143,6 +143,7 @@
+@@ -143,5 +143,6 @@
  
  NO_ID
     Don't report *.bind CHAOS info to clients, forward such requests upstream instead.
 +NO_IPV6
  NO_TFTP
- NO_DHCP
- NO_DHCP6
+ NO_DHCP */
 @@ -153,8 +154,8 @@
- NO_LOOP
  NO_INOTIFY
+ NO_IPSET
     these are available to explicitly disable compile time options which would 
 -   otherwise be enabled automatically or which are enabled  by default 
 -   in the distributed source tree. Building dnsmasq
@@ -461,9 +460,10 @@
 --- dnsmasq/src/dnsmasq.c
 +++ dnsmasq/src/dnsmasq.c
 @@ -1978,11 +1978,11 @@
- 	  indextoname(listener->tcpfd, if_index, intr_name))
  	{
  	  union all_addr addr;
+ 
+ 	  got_index = 1;
 -	  
 +	  addr.addr4 = tcp_addr.in.sin_addr;
 +#ifdef HAVE_IPV6
@@ -473,8 +473,7 @@
 -	    addr.addr4 = tcp_addr.in.sin_addr;
 +#endif /* HAVE_IPV6 */
  	  
- 	  for (iface = daemon->interfaces; iface; iface = iface->next)
- 	    if (iface->index == if_index &&
+ 	  if (!iface_check(tcp_addr.sa.sa_family, &addr, intr_name, &auth_dns) &&
 --- dnsmasq/src/dnsmasq.h
 +++ dnsmasq/src/dnsmasq.h
 @@ -127,7 +127,9 @@
@@ -488,14 +487,14 @@
  #include <netinet/tcp.h>
  #include <sys/uio.h>
 @@ -162,8 +164,6 @@
- /* daemon is function in the C library.... */
- #define daemon dnsmasq_daemon
+ #define FREE_PCRE_REGEX_EXTRA pcre_free_study
+ #endif
+ #endif
  
 -#define ADDRSTRLEN INET6_ADDRSTRLEN
 -
  /* Async event queue */
  struct event_desc {
-   int event, data, msg_sz;
 @@ -304,7 +304,9 @@
  */
  union all_addr {
@@ -591,7 +590,7 @@
 +    prot = AF_INET6;
 +#endif /* HAVE_IPV6 */
 +  union all_addr addr;
- 
+   
    for (c = daemon->synth_domains; c; c = c->next)
 @@ -79,6 +86,7 @@
  		      found = 1;
@@ -652,11 +651,11 @@
       {
         *name = 0;
 @@ -210,6 +230,7 @@
-        
+ 
         return 1;
       }
 +#endif /* HAVE_IPV6 */
-    
+ 
     return 0;
  }
 @@ -252,6 +273,7 @@
@@ -683,7 +682,7 @@
  	  addr.addr6 = srv->addr;
 +#endif /* HAVE_IPV6 */
  	
- 	if (add_resource_record(header, limit, &trunc, sizeof(struct dns_header), &p, daemon->local_ttl, NULL, T_AAAA, C_IN, "6", &addr))
+ 	if (add_resource_record(header, out_end, &trunc, sizeof(struct dns_header), &p, daemon->local_ttl, NULL, T_AAAA, C_IN, "6", &addr))
  	  anscount++;
 @@ -668,9 +670,12 @@
      {
@@ -809,8 +808,8 @@
        else
 +#ifdef HAVE_IPV6
  	{
- 	  struct in6_pktinfo p;
- 	  p.ipi6_ifindex = iface; /* Need iface for IPv6 to handle link-local addrs */
+ 	  struct in6_pktinfo *p = (struct in6_pktinfo *)CMSG_DATA(cmptr);
+ 	  p->ipi6_ifindex = iface; /* Need iface for IPv6 to handle link-local addrs */
 @@ -91,6 +94,9 @@
  	  cmptr->cmsg_type = daemon->v6pktinfo;
  	  cmptr->cmsg_level = IPPROTO_IPV6;
@@ -919,9 +918,9 @@
 @@ -2404,6 +2424,7 @@
      {
        struct addrlist *addr;
- 
+       
 +#ifdef HAVE_IPV6
-       if (peer_addr.sa.sa_family == AF_INET6) 
+        if (peer_addr.sa.sa_family == AF_INET6) 
  	{
  	  for (addr = daemon->interface_addrs; addr; addr = addr->next)
 @@ -2412,6 +2433,7 @@
@@ -1020,7 +1019,7 @@
    if ((daemon->netlinkfd = socket(AF_NETLINK, SOCK_RAW, NETLINK_ROUTE)) != -1)
      {
 @@ -250,6 +252,7 @@
- 		      if (!((*callback)(addr, ifa->ifa_index, label,  netmask, broadcast, parm)))
+ 		      if (!callback.af_inet(addr, ifa->ifa_index, label,  netmask, broadcast, parm))
  			callback_ok = 0;
  		  }
 +#ifdef HAVE_IPV6
@@ -1028,7 +1027,7 @@
  		  {
  		    struct in6_addr *addrp = NULL;
 @@ -293,6 +296,7 @@
- 					(int) preferred, (int)valid, parm)))
+ 					(unsigned int)preferred, (unsigned int)valid, parm))
  			callback_ok = 0;
  		  }
 +#endif /* HAVE_IPV6 */
@@ -1159,7 +1158,7 @@
 +#ifdef HAVE_IPV6
  static int iface_allowed_v6(struct in6_addr *local, int prefix, 
  			    int scope, int if_index, int flags, 
- 			    int preferred, int valid, void *vparam)
+ 			    unsigned int preferred, unsigned int valid, void *vparam)
 @@ -621,6 +640,7 @@
    
    return iface_allowed((struct iface_param *)vparam, if_index, NULL, &addr, netmask, prefix, flags);
@@ -1263,8 +1262,8 @@
 @@ -1149,6 +1185,7 @@
    l = create_listeners(&addr, !!option_bool(OPT_TFTP), 1);
  
++#ifdef CONFIG_IPV6
    memset(&addr, 0, sizeof(addr));
-+#ifdef HAVE_IPV6
  #ifdef HAVE_SOCKADDR_SA_LEN
    addr.in6.sin6_len = sizeof(addr.in6);
  #endif
@@ -1272,7 +1271,7 @@
      l->next = l6;
    else 
      l = l6;
-+#endif /* HAVE_IPV6 */
++#endif /* CONFIG_IPV6 */
  
    daemon->listeners = l;
  }
@@ -1370,7 +1369,7 @@
        if ((sfd = allocate_sfd(&addr, "", 0)))
  	sfd->preallocated = 1;
  
-+#ifdef HAVE_IPV6
++#ifdef CONFIG_IPV6
        memset(&addr, 0, sizeof(addr));
        addr.in6.sin6_family = AF_INET6;
        addr.in6.sin6_addr = in6addr_any;
@@ -1378,7 +1377,7 @@
  #endif
        if ((sfd = allocate_sfd(&addr, "", 0)))
  	sfd->preallocated = 1;
-+#endif /* HAVE_IPV6 */
++#endif /* CONFIG_IPV6 */
      }
    
    for (srv = daemon->servers; srv; srv = srv->next)
@@ -1386,7 +1385,7 @@
  	  source_addr.in.sin_addr.s_addr = INADDR_ANY;
  	  source_addr.in.sin_port = htons(daemon->query_port);
  	}
-+#ifdef HAVE_IPV6
++#ifdef CONFIG_IPV6
        else 
  	{	
  	  int scope_index = 0;
@@ -1394,10 +1393,10 @@
  	  else
  	    continue;
  	}
-+#else /* IPV6 */
++#else /* CONFIG_IPV6 */
 +      else
 +	  continue;
-+#endif /* HAVE_IPV6 */
++#endif /* CONFIG_IPV6 */
  
        add_update_server(SERV_FROM_RESOLV, &addr, &source_addr, NULL, NULL, NULL);
        gotone = 1;
@@ -1445,7 +1444,7 @@
  	    }
  	}
      }
-+#ifdef HAVE_IPV6
++#ifdef CONFIG_IPV6
    else if (sdetails->addr_type == AF_INET6)
      {
        if (sdetails->scope_id && (sdetails->scope_index = if_nametoindex(sdetails->scope_id)) == 0)
@@ -1453,7 +1452,7 @@
  	    }
  	}
      }
-+#endif /* HAVE_IPV6 */
++#endif /* CONFIG_IPV6 */
    else if (sdetails->addr_type != AF_LOCAL)
      return _("bad address");
    
@@ -1553,7 +1552,7 @@
 @@ -2727,6 +2749,7 @@
  			else if (!inet_pton(AF_INET, arg, &new->end))
  			  ret_err_free(gen_err, new);
-		      }
+ 		      }
 +#ifdef HAVE_IPV6
  		    else if (inet_pton(AF_INET6, comma, &new->start6))
  		      {
@@ -1703,11 +1702,11 @@
  }
  
 +#ifdef HAVE_IPV6
- static int private_net6(struct in6_addr *a, int ban_localhost)
+ int private_net6(struct in6_addr *a, int ban_localhost)
  {
    /* Block IPv4-mapped IPv6 addresses in private IPv4 address space */
 @@ -436,6 +439,8 @@
-     ((unsigned char *)a)[0] == 0xfd ||   /* RFC 6303 4.4 */
+     (((unsigned char *)a)[0] & 0xfe) == 0xfc || /* RFC 4196 3.1 */
      ((u32 *)a)[0] == htonl(0x20010db8); /* RFC 6303 4.6 */
  }
 +#endif /* HAVE_IPV6 */
@@ -1727,7 +1726,7 @@
  	}
 +#endif /* HAVE_IPV6 */
        else if (qtype != T_CNAME &&
- 	       (qtype == T_SRV || rr_on_list(daemon->cache_rr, qtype) || rr_on_list(daemon->cache_rr, T_ANY)))
+ 	       (qtype == T_SRV || qtype == T_PTR || rr_on_list(daemon->cache_rr, qtype) || rr_on_list(daemon->cache_rr, T_ANY)))
  	flags |= F_RR;
 @@ -1039,9 +1046,11 @@
  			  private_net(addr.addr4, !option_bool(OPT_LOCAL_REBIND)))
@@ -1739,8 +1738,8 @@
  			return 1;
 +#endif /* HAVE_IPV6 */
  		    }
- 		  
- #ifdef HAVE_IPSET
+ 
+ 		  if (flags & (F_IPV4 | F_IPV6))
 @@ -1390,6 +1399,7 @@
  		if (!baddrp->is6 && is_same_net_prefix(addr, baddrp->addr.addr4, baddrp->prefix))
  		  return 1;
@@ -1926,16 +1925,16 @@
        if (!indextoname(listen->tftpfd, if_index, namebuff))
  	return;
 @@ -200,8 +208,10 @@
-       
-       addra.addr4 = addr.in.sin_addr;
  
+       name = namebuff;
+       
 +#ifdef HAVE_IPV6
        if (family == AF_INET6)
  	addra.addr6 = addr.in6.sin6_addr;
+       else
 +#endif /* HAVE_IPV6 */
- 
-       if (daemon->tftp_interfaces)
- 	{
+ 	addra.addr4 = addr.in.sin_addr;
+       
 @@ -295,6 +305,7 @@
        addr.in.sin_len = sizeof(addr.in);
  #endif
