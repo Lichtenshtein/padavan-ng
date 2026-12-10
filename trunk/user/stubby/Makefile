@@ -1,18 +1,29 @@
-SRC_NAME=stubby-0.4.3
-SRC_URL=https://github.com/getdnsapi/stubby/archive/refs/tags/v0.4.3.tar.gz
+# https://dnsprivacy.org/dns_privacy_daemon_-_stubby
+# https://github.com/getdnsapi/stubby
 
-#all: download_test extract_test config_test
-all: config_test
+SRC_NAME = stubby-0.4.3
+SRC_URL = https://github.com/getdnsapi/stubby/archive/refs/tags/v0.4.3.tar.gz
+
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+LDFLAGS += -Wl,--gc-sections
+
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.gz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL); \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.gz $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.gz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar xf $(SRC_NAME).tar.gz ; \
+		tar xf $(SRC_NAME).tar.gz; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:
@@ -39,3 +50,4 @@ clean:
 romfs:
 	$(ROMFSINST) $(SRC_NAME)/build/stubby /usr/sbin/stubby
 	$(ROMFSINST) -p +x /usr/bin/stubby_proxy.sh
+	$(ROMFSINST) -d /www/dot.json
