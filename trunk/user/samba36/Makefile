@@ -150,6 +150,7 @@ ifeq ($(CONFIG_FIRMWARE_INCLUDE_WINS),y)
 endif
 endif
 
+# Samba's .conf file syntax test tool
 romfs_testparm: 
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_TESTPARM),y)
 	$(ROMFSINST) $(THISDIR)/$(SRC_NAME)/bin/testparm /sbin/testparm
