@@ -1,8 +1,8 @@
 ##################################################################
 # Board PID # Board Name       # PRODUCT # Note
 ##################################################################
-# YK-L1C   # YOUKU YK-L1c    # MT7620  #
+# YK-L1   # YOUKU YK-L1     # MT7620  #
 ##################################################################
 
-CFLAGS += -DBOARD_YKL1C -DVENDOR_YOUKU
+CFLAGS += -DBOARD_YKL1 -DVENDOR_YOUKU
 BOARD_NUM_USB_PORTS=1

@@ -1,14 +1,16 @@
+# https://www.netfilter.org
+# https://github.com/openwrt/packages/tree/master/libs/libnetfilter-queue/patches
+
 SRC_NAME=libnetfilter_queue-1.0.5
 SRC_URL=https://www.netfilter.org/pub/libnetfilter_queue/$(SRC_NAME).tar.bz2
 # https://github.com/openwrt/packages/tree/master/libs/libnetfilter-queue/patches
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.xz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL); \
+	( if [ ! -f $(SRC_NAME).tar.bz2 ]; then \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL) || rm -f $(SRC_NAME).tar.bz2; \
 	fi )
 
 extract_test:
