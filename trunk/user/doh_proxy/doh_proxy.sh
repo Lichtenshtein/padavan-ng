@@ -63,8 +63,7 @@ start_service()
         fi
     }
 
-    # The loop has been modified to accommodate the hadzhioglu variables (from 1 to 4).
-    for i in 1 2 3 4; do
+    for i in 0 1 2 3; do
         local server_url="$(nvram get doh_server$i)"
         if [ -n "$server_url" ]; then
             # Calculate the port: for i=1 there will be $LISTEN_PORT, for i=2 there will be $LISTEN_PORT+1, etc.

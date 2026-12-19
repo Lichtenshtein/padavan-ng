@@ -100,9 +100,8 @@ EOF
         [ -n "$STUBBY_RESOLVERS" ] && STUBBY_RESOLVERS=$(echo "$STUBBY_RESOLVERS, $1") || STUBBY_RESOLVERS="$1"
     }
 
-    # Shift the cycle under hadzhioglu numbering (1, 2, 3, 4)
     local check_empty=0
-    for i in 1 2 3 4; do
+    for i in 0 1 2 3; do
         local s_name="$(nvram get stubby_server$i | tr -d ' ')"
         local s_ip="$(nvram get stubby_server_ip$i | tr -d ' ')"
         if [ -n "$s_name" ] && [ -n "$s_ip" ]; then
