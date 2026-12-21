@@ -1244,7 +1244,7 @@ man_up(char *man_ifname, int unit, int is_static)
 		update_resolvconf(0, 0);
 
 		/* re-start firewall */
-		notify_rc("restart_firewall_wan");
+		notify_rc(RCN_RELOAD_FIREWALL);
 	}
 
 	/* start multicast router */
@@ -1335,11 +1335,12 @@ wan_up(char *wan_ifname, int unit, int is_static)
 #endif
 
 	/* update resolv.conf content */
-	update_resolvconf(0, 0);
+	update_resolvconf(0, 1);
 
+	notify_rc(RCN_RESTART_DHCPD);
 	if (!is_static) {
 		/* re-start firewall */
-		notify_rc("restart_firewall_wan");
+		notify_rc(RCN_RELOAD_FIREWALL);
 	}
 
 	/* Start kabinet authenticator (for IPoE) */
@@ -1374,9 +1375,9 @@ wan_up(char *wan_ifname, int unit, int is_static)
 	if (check_if_file_exist(script_postw))
 		doSystem("%s %s %s %s", script_postw, "up", wan_ifname, wan_addr);
 
-	/* deferred start static VPN client and add delay 10s */
-	sleep(10);
-	notify_rc("restart_vpn_client");
+	/* deferred start static VPN client and add delay 5s */
+	sleep(5);
+	notify_rc("RCN_RESTART_VPNCLI");
 }
 
 void
@@ -1766,7 +1767,7 @@ update_resolvconf(int is_first_run, int do_not_notify)
 
 	/* notify dnsmasq */
 	if (resolv_changed && !do_not_notify)
-		restart_dns();
+		notify_rc(RCN_RESTART_DNS);
 
 	return 0;
 }
@@ -2580,7 +2581,7 @@ zcip_viptv_main(int argc, char **argv)
 int start_udhcpc_wan(char *wan_ifname, int unit, int wait_lease)
 {
 	int index, is_man;
-	char log_prefix[32], pidfile[32] = {0}, opt_wan_hostname[64];
+	char log_prefix[32], pidfile[32] = {0}, opt_wan_hostname[64] = {0};
 	char *wan_hostname, *wan_vci;
 	char *dhcp_argv[] = {
 		"/sbin/udhcpc",
@@ -2618,7 +2619,7 @@ int start_udhcpc_wan(char *wan_ifname, int unit, int wait_lease)
 	wan_hostname = get_wan_unit_value(unit, "hostname");
 	if (strlen(wan_hostname) > 0) {
 		dhcp_argv[index++] = "-x";
-		snprintf(opt_wan_hostname, sizeof(opt_wan_hostname), "%s:%s", "hostname", wan_hostname);
+		snprintf(opt_wan_hostname, sizeof(opt_wan_hostname), "hostname:%s", sanity_hostname(wan_hostname));
 		dhcp_argv[index++] = opt_wan_hostname;
 	}
 

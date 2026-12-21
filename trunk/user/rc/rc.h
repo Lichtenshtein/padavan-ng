@@ -34,7 +34,7 @@
 #include <bin_sem_asus.h>
 
 /* do not set current year, it used for ntp done check! */
-#define SYS_START_YEAR			2024
+#define SYS_START_YEAR			2025
 
 #define DNS_RESOLV_CONF			"/etc/resolv.conf"
 #define DNS_SERVERS_FILE		"/tmp/dnsmasq.servers"
@@ -114,31 +114,26 @@
  #define KERNEL_NET_CORE_RMEM		1310720
  #define KERNEL_NET_CORE_WMEM		1310720
  #define KERNEL_MIN_FREE_KBYTES		12288
- #define DNS_RELAY_CACHE_MAX		1536
  #define LOG_ROTATE_SIZE_MAX		1024
 #elif BOARD_RAM_SIZE > 64
  #define KERNEL_NET_CORE_RMEM		983040
  #define KERNEL_NET_CORE_WMEM		983040
  #define KERNEL_MIN_FREE_KBYTES		8192
- #define DNS_RELAY_CACHE_MAX		4096
  #define LOG_ROTATE_SIZE_MAX		512
 #elif BOARD_RAM_SIZE > 32
  #define KERNEL_NET_CORE_RMEM		655360
  #define KERNEL_NET_CORE_WMEM		655360
  #define KERNEL_MIN_FREE_KBYTES		4096
- #define DNS_RELAY_CACHE_MAX		512
  #define LOG_ROTATE_SIZE_MAX		256
 #elif BOARD_RAM_SIZE > 16
  #define KERNEL_NET_CORE_RMEM		327680
  #define KERNEL_NET_CORE_WMEM		327680
  #define KERNEL_MIN_FREE_KBYTES		2048
- #define DNS_RELAY_CACHE_MAX		256
  #define LOG_ROTATE_SIZE_MAX		128
 #else
  #define KERNEL_NET_CORE_RMEM		163840
  #define KERNEL_NET_CORE_WMEM		163840
  #define KERNEL_MIN_FREE_KBYTES		1024
- #define DNS_RELAY_CACHE_MAX		160
  #define LOG_ROTATE_SIZE_MAX		80
 #endif
 
@@ -404,6 +399,7 @@ int ipdown_vpns_main(int argc, char **argv);
 int start_vpn_client(void);
 void stop_vpn_client(void);
 void restart_vpn_client(void);
+void reapply_vpn_client(void);
 void restore_dns_from_vpnc(void);
 int ipup_vpnc_main(int argc, char **argv);
 int ipdown_vpnc_main(int argc, char **argv);
@@ -422,18 +418,15 @@ int ovpn_server_expcli_main(int argc, char **argv);
 
 #if defined (APP_WIREGUARD)
 /* wireguard.c */
-int start_wireguard_server(void);
 int start_wireguard_client(void);
-void stop_wireguard_server(void);
 void stop_wireguard_client(void);
+int restart_wireguard_client(void);
+void reload_wireguard_client(void);
+void update_wireguard_client(void);
+void watchdog_wireguard_client(void);
+int start_wireguard_server(void);
+void stop_wireguard_server(void);
 void restart_wireguard_server(void);
-#endif
-
-#if defined (APP_AMNEZIAWG)
-/* amneziawg.c */
-int start_amneziawg_client(void);
-void stop_amneziawg_client(void);
-void restart_amneziawg_client(void);
 #endif
 
 /* net_wifi.c */
@@ -544,13 +537,13 @@ void restart_zram(void);
 #if defined(APP_DOH)
 int is_doh_run(void);
 void stop_doh(void);
-void start_doh(void);
+int start_doh(void);
 void restart_doh(void);
 #endif
 #if defined(APP_STUBBY)
 int is_stubby_run(void);
 void stop_stubby(void);
-void start_stubby(void);
+int start_stubby(void);
 void restart_stubby(void);
 #endif
 #if defined(APP_ZAPRET)
@@ -565,6 +558,8 @@ int is_tor_run(void);
 void stop_tor(void);
 void start_tor(void);
 void restart_tor(void);
+void update_tor(void);
+void reload_tor(void);
 #endif
 #if defined(APP_PRIVOXY)
 int is_privoxy_run(void);
@@ -578,6 +573,10 @@ void stop_dnscrypt(void);
 void start_dnscrypt(void);
 void restart_dnscrypt(void);
 #endif
+#if defined (SUPPORT_IPSET)
+void stop_ipset(void);
+void start_ipset(void);
+void restart_ipset(void);
 #if defined(APP_VLMCSD)
 int is_vlmcsd_run(void);
 void stop_vlmcsd(void);

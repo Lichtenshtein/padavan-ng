@@ -723,21 +723,6 @@ get_tcp_mss_ifname_vpns(int vpns_type)
 		return "ppp+";
 }
 
-static int
-is_vpnc_wg_like_type(int vpnc_type)
-{
-#if defined (APP_WIREGUARD) && defined (APP_AMNEZIAWG)
-	return (vpnc_type == 3 || vpnc_type == 4);
-#elif defined (APP_WIREGUARD)
-	return (vpnc_type == 3);
-#elif defined (APP_AMNEZIAWG)
-	return (vpnc_type == 4);
-#else
-	(void)vpnc_type;
-	return 0;
-#endif
-}
-
 static char *
 get_tcp_mss_ifname_vpnc(int vpnc_type)
 {
@@ -750,8 +735,8 @@ get_tcp_mss_ifname_vpnc(int vpnc_type)
 		return NULL;
 	else
 #endif
-#if defined (APP_WIREGUARD) || defined (APP_AMNEZIAWG)
-	if (is_vpnc_wg_like_type(vpnc_type))
+#if defined (APP_WIREGUARD)
+	if (vpnc_type == 3)
 		return IFNAME_CLIENT_WG;
 	else
 #endif
@@ -826,8 +811,8 @@ ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
 				vpnc_if = IFNAME_CLIENT_TAP;
 		} else
 #endif
-#if defined (APP_WIREGUARD) || defined (APP_AMNEZIAWG)
-		if (is_vpnc_wg_like_type(i_vpnc_type)) {
+#if defined (APP_WIREGUARD)
+		if (i_vpnc_type == 3) {
 			vpnc_if = IFNAME_CLIENT_WG;
 		} else
 #endif
@@ -1029,8 +1014,9 @@ ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
 					/* accept all packets */
 					fprintf(fp, "-A %s -j %s\n", dtype, IPT_CHAIN_NAME_VPN_LIST);
 				} else {
-					/* accept DNS UDP packets only */
+					/* accept DNS UDP/TCP packets only */
 					fprintf(fp, "-A %s -p %s --dport %d -j %s\n", dtype, "udp", 53, IPT_CHAIN_NAME_VPN_LIST);
+					fprintf(fp, "-A %s -p %s --dport %d -j %s\n", dtype, "tcp", 53, IPT_CHAIN_NAME_VPN_LIST);
 				}
 			}
 		}
@@ -1160,8 +1146,8 @@ ipt_filter_rules(char *man_if, char *wan_if, char *lan_if, char *lan_ip,
 					fprintf(fp, "-A %s -j %s\n", dtype, IPT_CHAIN_NAME_VPN_LIST);
 				else if (i_vpns_actl == 4) {
 					fprintf(fp, "-A %s -o %s -j %s\n", dtype, wan_if, IPT_CHAIN_NAME_VPN_LIST);
-#if defined (APP_WIREGUARD) || defined (APP_AMNEZIAWG)
-					if (vpnc_if && is_vpnc_wg_like_type(i_vpnc_type)) {
+#if defined (APP_WIREGUARD)
+					if (vpnc_if && i_vpnc_type == 3) {
 						fprintf(fp, "-A %s -o %s -j %s\n", dtype, vpnc_if, IPT_CHAIN_NAME_VPN_LIST);
 					}
 #endif
@@ -1788,14 +1774,10 @@ ipt_nat_rules(char *man_if, char *man_ip,
 	i_vpnc_type = nvram_get_int("vpnc_type");
 	i_vpnc_sfw = nvram_get_int("vpnc_sfw");
 
-#if defined (APP_DNSCRYPT)
-	int is_dnscrypt_enabled = nvram_match("dnscrypt_enable", "1");
-#endif
-
 	vpnc_if = NULL;
 	if (i_vpnc_enable) {
-#if defined (APP_WIREGUARD) || defined (APP_AMNEZIAWG)
-		if (is_vpnc_wg_like_type(i_vpnc_type)) {
+#if defined (APP_WIREGUARD)
+		if (i_vpnc_type == 3) {
 			vpnc_if = IFNAME_CLIENT_WG;
 		} else
 #endif
@@ -1849,17 +1831,22 @@ ipt_nat_rules(char *man_if, char *man_ip,
 		snprintf(dmz_ip, sizeof(dmz_ip), "%s", nvram_safe_get("dmz_ip"));
 		is_use_dmz = (is_valid_ipv4(dmz_ip)) ? 1 : 0;
 
-#if defined (APP_DNSCRYPT)
-		/* redirect all LAN clients' DNS queries to dnscrypt if WAN and dnscrypt-proxy are up (PREROUTING) */
-		if (wan_ip && is_dnscrypt_enabled && nvram_match("dnscrypt_force_dns", "1")) {
-			fprintf(fp, "-I %s -i %s -p tcp --dport 53 -j DNAT --to-destination %s\n", "PREROUTING", lan_if, lan_ip);
-			fprintf(fp, "-I %s -i %s -p udp --dport 53 -j DNAT --to-destination %s\n", "PREROUTING", lan_if, lan_ip);
-		}
-#endif
-		/* redirect all LAN clients' DNS queries (PREROUTING) */
-		if (wan_ip && nvram_match("redirect_all_dns", "1")) {
+		/* redirect all LAN and VPN clients DNS queries to Dnsmasq if WAN are up (PREROUTING) */
+		if (wan_ip && nvram_match("force_redirect_dns", "1")) {
 			fprintf(fp, "-I %s -i %s -p tcp --dport 53 -j DNAT --to %s\n", "PREROUTING", lan_if, lan_ip);
 			fprintf(fp, "-I %s -i %s -p udp --dport 53 -j DNAT --to %s\n", "PREROUTING", lan_if, lan_ip);
+#if defined (APP_WIREGUARD)
+			if (i_vpns_enable && i_vpns_type == 3) {
+				fprintf(fp, "-I %s -i %s -p tcp --dport 53 -j DNAT --to %s\n", "PREROUTING", IFNAME_SERVER_WG, lan_ip);
+				fprintf(fp, "-I %s -i %s -p udp --dport 53 -j DNAT --to %s\n", "PREROUTING", IFNAME_SERVER_WG, lan_ip);
+			}
+#endif
+#if defined (APP_OPENVPN)
+			if (i_vpns_enable && i_vpns_type == 2 && i_vpns_ov_mode == 1) {
+				fprintf(fp, "-I %s -i %s -p tcp --dport 53 -j DNAT --to %s\n", "PREROUTING", IFNAME_SERVER_TUN, lan_ip);
+				fprintf(fp, "-I %s -i %s -p udp --dport 53 -j DNAT --to %s\n", "PREROUTING", IFNAME_SERVER_TUN, lan_ip);
+			}
+#endif
 		}
 		
 		/* BattleNET (PREROUTING + POSTROUTING) */
@@ -2061,8 +2048,8 @@ ipt_nat_rules(char *man_if, char *man_ip,
 
 			/* skip DMZ for local VPN client */
 			if (i_vpnc_enable) {
-#if defined (APP_WIREGUARD) || defined (APP_AMNEZIAWG)
-				if (is_vpnc_wg_like_type(i_vpnc_type)) {
+#if defined (APP_WIREGUARD)
+				if (i_vpnc_type == 3) {
 					vpn_proto_mask |= 0x08;
 				} else
 #endif
@@ -2210,6 +2197,20 @@ ipt_nat_default(void)
 }
 
 void
+restore_app_rules(void)
+{
+#if defined(APP_ZAPRET)
+	reload_zapret();
+#endif
+#if defined(APP_WIREGUARD)
+	update_wireguard_client();
+#endif
+#if defined(APP_TOR)
+	update_tor();
+#endif
+}
+
+void
 start_firewall_ex(void)
 {
 	int unit, wan_proto, i_tcp_mss, i_use_man, i_rp;
@@ -2282,6 +2283,8 @@ start_firewall_ex(void)
 	/* IPv6 Filter rules */
 	ip6t_filter_rules(man_if, wan_if, lan_if, logaccept, logdrop, i_tcp_mss);
 #endif
+
+	restore_app_rules();
 
 	if (check_if_file_exist(int_iptables_script))
 		doSystem("%s", int_iptables_script);

@@ -730,6 +730,15 @@ full_restart_lan(void)
 	/* restart dns relay and dhcp server */
 	start_dns_dhcpd(is_ap_mode);
 
+#if defined(APP_DOH)
+	restart_doh();
+#endif
+#if defined(APP_STUBBY)
+	restart_stubby();
+#endif
+#if defined(APP_DNSCRYPT)
+	restart_dnscrypt();
+#endif
 	if (!is_ap_mode) {
 		if (is_lan_stp) {
 			br_set_stp(IFNAME_BR, 1);
@@ -1051,8 +1060,8 @@ udhcpc_lan_main(int argc, char **argv)
 int 
 start_udhcpc_lan(char *lan_ifname)
 {
-	char opt_lan_hostname[32];
-	snprintf(opt_lan_hostname, sizeof(opt_lan_hostname), "%s:%s", "hostname", get_our_hostname());
+	char opt_lan_hostname[64] = {0};
+	snprintf(opt_lan_hostname, sizeof(opt_lan_hostname), "hostname:%s", get_our_hostname());
 	char *dhcp_argv[] = {
 		"/sbin/udhcpc",
 		"-i", lan_ifname,

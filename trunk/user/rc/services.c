@@ -221,7 +221,7 @@ void restart_sshd(void){
 	is_run_after = is_sshd_run();
 
 	if ((is_run_after != is_run_before) && nvram_match("sshd_wopen", "1") && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 #endif
 #if defined(SUPPORT_ZRAM)
@@ -274,9 +274,9 @@ restart_zram(void)
 #endif
 #if defined(APP_DOH)
 int is_doh_run(void){
-	if (check_if_file_exist("/usr/sbin/doh_proxy"))
+	if (check_if_file_exist("/usr/sbin/https_dns_proxy"))
 	{
-		if (pids("doh_proxy"))
+		if (pids("https_dns_proxy"))
 			return 1;
 	}
 	return 0;
@@ -286,49 +286,47 @@ void stop_doh(void){
 	eval("/usr/bin/doh_proxy.sh", "stop");
 }
 
-void start_doh(void){
-	int doh_mode = nvram_get_int("doh_enable");
+int start_doh(void){
+	if (!get_ap_mode() && nvram_get_int("doh_enable") == 1)
+		return eval("/usr/bin/doh_proxy.sh", "start");
 
-	if (doh_mode == 1)
-		eval("/usr/bin/doh_proxy.sh", "start");
+	return 0;
 }
 
 void restart_doh(void){
 	stop_doh();
 	start_doh();
-	restart_dhcpd();
 }
 #endif
 #if defined(APP_STUBBY)
 int is_stubby_run(void){
 	if (check_if_file_exist("/usr/sbin/stubby"))
 	{
-		if (pids("stubby_proxy"))
+		if (pids("stubby"))
 			return 1;
 	}
 	return 0;
 }
 
 void stop_stubby(void){
-	eval("/usr/bin/stubby_proxy.sh", "stop");
+	eval("/usr/bin/stubby.sh", "stop");
 }
 
 void start_stubby(void){
-	int stubby_mode = nvram_get_int("stubby_enable");
+	if (!get_ap_mode() && nvram_get_int("stubby_enable") == 1)
+		return eval("/usr/bin/stubby.sh", "start");
 
-	if (stubby_mode == 1)
-		eval("/usr/bin/stubby_proxy.sh", "start");
+	return 0;
 }
 
 void restart_stubby(void){
 	stop_stubby();
 	start_stubby();
-	restart_dhcpd();
 }
 #endif
 #if defined(APP_ZAPRET)
 int is_zapret_run(void){
-	if (check_if_file_exist("/usr/bin/nfqws"))
+	if (check_if_file_exist("/usr/bin/nfqws") || check_if_file_exist("/usr/bin/nfqws2"))
 	{
 		if (pids("zapret"))
 			return 1;
@@ -341,8 +339,7 @@ void stop_zapret(void){
 }
 
 void start_zapret(void){
-	int zapret_mode = nvram_get_int("zapret_enable");
-	if (zapret_mode == 1)
+	if (!get_ap_mode() && nvram_get_int("zapret_enable") == 1)
 		eval("/usr/bin/zapret.sh", "start");
 }
 
@@ -352,11 +349,33 @@ void restart_zapret(void){
 }
 
 void reload_zapret(void){
-	int zapret_mode = nvram_get_int("zapret_enable");
-	if (zapret_mode == 1)
+	if (!get_ap_mode() && nvram_get_int("zapret_enable") == 1)
 		eval("/usr/bin/zapret.sh", "reload");
 }
 #endif
+
+#if defined (SUPPORT_IPSET)
+int is_ipset_run(void){
+	if (pids("ipset"))
+		return 1;
+	return 0;
+}
+
+void stop_ipset(void){
+	eval("/usr/bin/ipset.sh", "stop");
+}
+
+void start_ipset(void){
+	if (!get_ap_mode() && nvram_get_int("ipset_enable") == 1)
+		system("/usr/bin/ipset.sh start &");
+}
+
+void restart_ipset(void){
+	stop_ipset();
+	start_ipset();
+}
+#endif
+
 #if defined(APP_TOR)
 int is_tor_run(void){
 	if (check_if_file_exist("/usr/sbin/tor"))
@@ -372,12 +391,19 @@ void stop_tor(void){
 }
 
 void start_tor(void){
-	int tor_mode = nvram_get_int("tor_enable");
-
-	if (tor_mode == 1)
+	if (!get_ap_mode() && nvram_get_int("tor_enable") == 1)
 		eval("/usr/bin/tor.sh", "start");
 }
 
+void reload_tor(void){
+	if (!get_ap_mode() && nvram_get_int("tor_enable") == 1)
+		eval("/usr/bin/tor.sh", "reload");
+}
+
+void update_tor(void){
+	if (!get_ap_mode() && nvram_get_int("tor_enable") == 1)
+		eval("/usr/bin/tor.sh", "update");
+}
 void restart_tor(void){
 	stop_tor();
 	start_tor();
@@ -398,9 +424,7 @@ void stop_privoxy(void){
 }
 
 void start_privoxy(void){
-	int privoxy_mode = nvram_get_int("privoxy_enable");
-
-	if (privoxy_mode == 1)
+	if (!get_ap_mode() && nvram_get_int("privoxy_enable") == 1)
 		eval("/usr/bin/privoxy.sh", "start");
 }
 
@@ -424,25 +448,13 @@ void stop_dnscrypt(void){
 }
 
 void start_dnscrypt(void){
-	if (nvram_get_int("dnscrypt_enable") == 1)
+	if (!get_ap_mode() && nvram_get_int("dnscrypt_enable") == 1)
 		eval("/usr/bin/dnscrypt-proxy.sh", "start");
 }
 
 void restart_dnscrypt(void){
-	int is_run_before = is_dnscrypt_run();
-	int is_run_after;
-
 	stop_dnscrypt();
 	start_dnscrypt();
-
-	is_run_after = is_dnscrypt_run();
-
-	/* add-remove iptables rules for DNS forwarding when switching-on-off DNSCrypt-Proxy control in WebUI */
-	if ((is_run_after != is_run_before) && nvram_match("dnscrypt_force_dns", "1"))
-		restart_firewall();
-
-	/* add-remove needed dnsmasq params when dnscrypt-proxy is enabled-disabled */
-	restart_dhcpd();
 }
 #endif
 #if defined(APP_VLMCSD)
@@ -560,7 +572,7 @@ start_httpd(int restart_fw)
 	nvram_set_int_temp("httpd_started", 1);
 
 	if (restart_fw && restart_fw_need && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 
 void
@@ -683,26 +695,20 @@ start_services_once(int is_ap_mode)
 #if defined(APP_SSHD)
 	start_sshd();
 #endif
-#if defined(APP_DOH)
-	start_doh();
-#endif
-#if defined(APP_STUBBY)
-	start_stubby();
-#endif
-#if defined(APP_TOR)
-	start_tor();
-#endif
-#if defined(APP_PRIVOXY)
-	start_privoxy();
-#endif
-#if defined(APP_DNSCRYPT)
-	start_dnscrypt();
-#endif
 	start_vpn_server();
 	start_watchdog();
 	start_infosvr();
 
 	if (!is_ap_mode) {
+#if defined(APP_ZAPRET)
+	start_zapret();
+#endif
+#if defined(APP_PRIVOXY)
+	start_privoxy();
+#endif
+#if defined(APP_TOR)
+	start_tor();
+#endif
 		if (!is_upnp_run())
 			start_upnp();
 
@@ -728,9 +734,6 @@ start_services_once(int is_ap_mode)
 	start_crond();
 	start_networkmap(1);
 	start_rstats();
-#if defined(APP_ZAPRET)
-	start_zapret();
-#endif
 	return 0;
 }
 
@@ -760,9 +763,6 @@ stop_services(int stopall)
 #if defined(APP_STUBBY)
 	stop_stubby();
 #endif
-#if defined(APP_ZAPRET)
-	stop_zapret();
-#endif
 #if defined(APP_TOR)
 	stop_tor();
 #endif
@@ -771,6 +771,9 @@ stop_services(int stopall)
 #endif
 #if defined(APP_DNSCRYPT)
 	stop_dnscrypt();
+#endif
+#if defined(APP_ZAPRET)
+	stop_zapret();
 #endif
 #if defined(APP_VLMCSD)
 	stop_vlmcsd();
@@ -787,6 +790,9 @@ stop_services(int stopall)
 	stop_igmpproxy(NULL);
 #if defined(SUPPORT_ZRAM)
 	stop_zram();
+#endif
+#if defined (SUPPORT_IPSET)
+	stop_ipset;
 #endif
 }
 

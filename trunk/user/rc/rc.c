@@ -196,6 +196,19 @@ load_crypto_modules(void)
 }
 #endif
 
+#if defined (SUPPORT_IPSET)
+static void
+load_ipset_modules(void)
+{
+	module_smart_load("ip_set", NULL);
+	module_smart_load("ip_set_hash_ip", NULL);
+	module_smart_load("ip_set_hash_net", NULL);
+	module_smart_load("ip_set_bitmap_ip", NULL);
+	module_smart_load("ip_set_list_set", NULL);
+	module_smart_load("xt_set", NULL);
+}
+#endif
+
 static void
 set_timezone(void)
 {
@@ -867,6 +880,9 @@ init_router(void)
 #if defined (USE_MTK_AES)
 	load_crypto_modules();
 #endif
+#if defined (SUPPORT_IPSET)
+	load_ipset_modules();
+#endif
 
 	recreate_passwd_unix(1);
 
@@ -899,6 +915,16 @@ init_router(void)
 	start_dns_dhcpd(is_ap_mode);
 #if defined (APP_SMBD) || defined (APP_NMBD)
 	start_wins();
+#endif
+
+#if defined(APP_DOH)
+	start_doh();
+#endif
+#if defined(APP_STUBBY)
+	start_stubby();
+#endif
+#if defined(APP_DNSCRYPT)
+	start_dnscrypt();
 #endif
 
 	if (!is_ap_mode) {
@@ -1248,10 +1274,24 @@ handle_notifications(void)
 			restart_zapret();
 		}
 #endif
+#if defined (SUPPORT_IPSET)
+		else if (strcmp(entry->d_name, RCN_RESTART_IPSET) == 0)
+		{
+			restart_ipset();
+		}
+#endif
 #if defined(APP_TOR)
 		else if (strcmp(entry->d_name, RCN_RESTART_TOR) == 0)
 		{
 			restart_tor();
+		}
+		else if (strcmp(entry->d_name, RCN_RELOAD_TOR) == 0)
+		{
+			reload_tor();
+		}
+		else if (strcmp(entry->d_name, RCN_UPDATE_TOR) == 0)
+		{
+			update_tor();
 		}
 #endif
 #if defined(APP_PRIVOXY)
@@ -1321,6 +1361,10 @@ handle_notifications(void)
 		{
 			restart_vpn_client();
 		}
+		else if (strcmp(entry->d_name, RCN_REAPPLY_VPNCLI) == 0)
+		{
+			reapply_vpn_client();
+		}
 		else if (strcmp(entry->d_name, "start_vpn_client") == 0)
 		{
 			start_vpn_client();
@@ -1329,7 +1373,7 @@ handle_notifications(void)
 		{
 			stop_vpn_client();
 		}
-		else if (strcmp(entry->d_name, "restart_vpn_client") == 0)
+		else if (strcmp(entry->d_name, "RCN_RESTART_VPNCLI") == 0)
 		{
 			restart_vpn_client();
 		}
@@ -1348,6 +1392,18 @@ handle_notifications(void)
 			if (get_ap_mode())
 				update_hosts_ap();
 			restart_dhcpd();
+		}
+#if defined (SUPPORT_IPSET)
+		else if (strcmp(entry->d_name, RCN_FLUSH_IPSET_DHCPD) == 0)
+		{
+			doSystem("sed -n 's#^[[:space:]]*ipset=/.*/##p' /etc/storage/dnsmasq/dnsmasq.ipset"
+				 "| tr ',' '\n' | sort -u"
+				 "| xargs -r -I '{}' ipset -q flush '{}'");
+		}
+#endif
+		else if (strcmp(entry->d_name, RCN_RESTART_DNS) == 0)
+		{
+			restart_dns();
 		}
 		else if (strcmp(entry->d_name, RCN_RESTART_UPNP) == 0)
 		{
@@ -1390,13 +1446,22 @@ handle_notifications(void)
 			reload_nat_modules();
 			restart_firewall();
 		}
-		else if (strcmp(entry->d_name, "restart_firewall_wan") == 0)
+		else if (strcmp(entry->d_name, RCN_RELOAD_FIREWALL) == 0)
 		{
 			restart_firewall();
 		}
 		else if (strcmp(entry->d_name, RCN_RESTART_NTPC) == 0)
 		{
 			notify_watchdog_time();
+#if defined(APP_DNSCRYPT) || defined(APP_STUBBY) || defined(APP_DOH)
+			// updating time servers records in dnsmasq for ntp bypassing DoT/DoH/DNSCrypt
+			if ( nvram_match("dnscrypt_enable", "1" )
+				|| nvram_match("stubby_enable", "1")
+				|| nvram_match("doh_enable", "1") )
+			{
+				restart_dhcpd();
+			}
+#endif
 		}
 		else if (strcmp(entry->d_name, RCN_RESTART_TIME) == 0)
 		{
@@ -1731,6 +1796,16 @@ main(int argc, char **argv)
 		stop_aria();
 	}
 #endif
+#if defined(APP_ZAPRET)
+	else if (!strcmp(base, "restart_zapret")) {
+		restart_zapret();
+	}
+#endif
+#if defined(SUPPORT_IPSET)
+	else if (!strcmp(base, RCN_RESTART_IPSET)) {
+		notify_rc(RCN_RESTART_IPSET);
+	}
+#endif
 	else if (!strcmp(base, "start_ddns")) {
 		start_ddns(1);
 	}
@@ -1739,6 +1814,9 @@ main(int argc, char **argv)
 	}
 	else if (!strcmp(base, "restart_wan")) {
 		notify_rc("manual_wan_reconnect");
+	}
+	else if (!strcmp(base, "update_resolvconf")) {
+		update_resolvconf(0, 0);
 	}
 	else if (!strcmp(base, "restart_dns")) {
 		restart_dns();

@@ -33,11 +33,8 @@ OBJS += vpn_server.o vpn_client.o
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_OPENVPN),y)
 OBJS += vpn_openvpn.o
 endif
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_WIREGUARD),y)
+ifneq (,$(filter y,$(CONFIG_FIRMWARE_INCLUDE_WIREGUARD) $(CONFIG_FIRMWARE_INCLUDE_AMNEZIAWG)))
 OBJS += vpn_wireguard.o
-endif
-ifeq ($(CONFIG_FIRMWARE_INCLUDE_AMNEZIAWG),y)
-OBJS += vpn_amneziawg.o
 endif
 ifeq ($(STORAGE_ENABLED),y)
 OBJS += hotplug_stor.o
@@ -93,7 +90,10 @@ romfs:
 	cd $(INSTALLDIR)/sbin && ln -sf rc ddns_updated
 	cd $(INSTALLDIR)/sbin && ln -sf rc ntpc_updated
 	cd $(INSTALLDIR)/sbin && ln -sf rc ntpc_syncnow
+	cd $(INSTALLDIR)/sbin && ln -sf rc restart_zapret
 	cd $(INSTALLDIR)/sbin && ln -sf rc start_ddns
+	cd $(INSTALLDIR)/sbin && ln -sf rc update_resolvconf
+	cd $(INSTALLDIR)/sbin && ln -sf rc restart_ipset
 	cd $(INSTALLDIR)/sbin && ln -sf rc restart_dns
 	cd $(INSTALLDIR)/sbin && ln -sf rc restart_dhcpd
 	cd $(INSTALLDIR)/sbin && ln -sf rc restart_vpn_server
