@@ -41,6 +41,7 @@
 #include <net/if.h>
 #include <linux/types.h>
 #include <linux/sockios.h>
+#include <ifaddrs.h>
 
 #ifndef __user
 #define __user
@@ -60,6 +61,15 @@
 #define GROUP_FLAG_DELETE 	1
 #define GROUP_FLAG_ADD 		2
 #define GROUP_FLAG_REMOVE 	3
+#define MAX_IFACES		32
+
+struct iface {
+    char name[IFNAMSIZ];
+    char ipv4[INET_ADDRSTRLEN];
+#ifdef USE_IPV6
+    char ipv6[INET6_ADDRSTRLEN];
+#endif
+};
 
 static int apply_cgi_group(webs_t wp, int sid, struct variable *var, const char *groupName, int flag);
 static void nvram_clr_group_temp(struct variable *v);
@@ -72,7 +82,7 @@ static int wl_modified = 0;
 static int rt_modified = 0;
 static u64 restart_needed_bits = 0;
 
-static char post_buf[32768] = {0};
+static char post_buf[262144] = {0};
 static char next_host[128] = {0};
 static char SystemCmd[128] = {0};
 static int  group_del_map[MAX_GROUP_COUNT+2];
@@ -353,8 +363,6 @@ write_textarea_to_file(const char* value, const char* dir_name, const char* file
 			else
 				chmod(real_path, 0644);
 			ret = 1;
-			if (nvram_get_int("nvram_manual") != 1)
-				doSystem("/sbin/mtd_storage.sh %s", "save");
 		}
 	}
 
@@ -723,6 +731,8 @@ ej_dump(int eid, webs_t wp, int argc, char **argv)
 		snprintf(filename, sizeof(filename), "%s/%s", STORAGE_ZAPRET_DIR, file+8);
 	else if (strncmp(file, "privoxy.", 8)==0)
 		snprintf(filename, sizeof(filename), "%s/%s", STORAGE_PRIVOXY_DIR, file+8);
+	else if (strncmp(file, "ipsetes.", 8)==0)
+		snprintf(filename, sizeof(filename), "%s/%s", STORAGE_IPSET_DIR, file+8);
 	else if (strncmp(file, "smbd.", 5)==0)
 		snprintf(filename, sizeof(filename), "%s/%s", STORAGE_SCRIPTS_DIR, file+5);
 	else
@@ -879,6 +889,7 @@ validate_asp_apply(webs_t wp, int sid)
 	char *value;
 	char name[64];
 	char buff[160];
+	int need_mtd_write = 0;
 
 	/* Validate and set variables in table order */
 	for (v = GetVariables(sid); v->name != NULL; ++v) {
@@ -900,58 +911,87 @@ validate_asp_apply(webs_t wp, int sid)
 			const char *file_name = v->name+8;
 
 			if (!strncmp(v->name, "dnsmasq.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_DNSMASQ_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_DNSMASQ_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			} else if (!strncmp(v->name, "scripts.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_SCRIPTS_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_SCRIPTS_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			} else if (!strncmp(v->name, "crontab.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_CRONTAB_DIR, nvram_safe_get("http_username")))
+				if (write_textarea_to_file(value, STORAGE_CRONTAB_DIR, nvram_safe_get("http_username"))) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			}
 #if defined (SUPPORT_HTTPS)
 			else if (!strncmp(v->name, "httpssl.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_HTTPSSL_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_HTTPSSL_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			}
 #endif
 #if defined(APP_OPENVPN)
 			else if (!strncmp(v->name, "ovpnsvr.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_OVPNSVR_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_OVPNSVR_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			} else if (!strncmp(v->name, "ovpncli.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_OVPNCLI_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_OVPNCLI_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
-			}
-#endif
-#if defined(APP_TOR)
-			else if (!strncmp(v->name, "torconf.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_TORCONF_DIR, file_name))
-					restart_needed_bits |= event_mask;
-			}
-#endif
-#if defined(APP_STUBBY)
-			else if (!strncmp(v->name, "stubbyc.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_STUBBY_DIR, file_name))
-					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			}
 #endif
 #if defined(APP_ZAPRET)
 			else if (!strncmp(v->name, "zapretc.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_ZAPRET_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_ZAPRET_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
+			}
+#endif
+#if defined(APP_TOR)
+			else if (!strncmp(v->name, "torconf.", 8)) {
+				if (write_textarea_to_file(value, STORAGE_TORCONF_DIR, file_name)) {
+					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
+			}
+#endif
+#if defined(APP_STUBBY)
+			else if (!strncmp(v->name, "stubbyc.", 8)) {
+				if (write_textarea_to_file(value, STORAGE_STUBBY_DIR, file_name)) {
+					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			}
 #endif
 #if defined(APP_PRIVOXY)
 			else if (!strncmp(v->name, "privoxy.", 8)) {
-				if (write_textarea_to_file(value, STORAGE_PRIVOXY_DIR, file_name))
+				if (write_textarea_to_file(value, STORAGE_PRIVOXY_DIR, file_name)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			}
 #endif
+#if defined(SUPPORT_IPSET)
+			else if (!strncmp(v->name, "ipsetes.", 8)) {
+				if (write_textarea_to_file(value, STORAGE_IPSET_DIR, file_name)) {
+					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
+			}
 #if defined(APP_SMBD)
 			else if (!strncmp(v->name, "smbd.", 5)) {
-				if (write_textarea_to_file(value, STORAGE_SCRIPTS_DIR, file_name-3))
+				if (write_textarea_to_file(value, STORAGE_SCRIPTS_DIR, file_name-3)) {
 					restart_needed_bits |= event_mask;
+					need_mtd_write = 1;
+				}
 			}
 #endif
 			continue;
@@ -1151,6 +1191,9 @@ validate_asp_apply(webs_t wp, int sid)
 		}
 	}
 
+	if (nvram_get_int("nvram_manual") != 1 && need_mtd_write)
+		doSystem("/sbin/mtd_storage.sh %s", "save");
+
 	if (user_changed || pass_changed)
 		auth_nvram_changed = 1;
 
@@ -1162,7 +1205,7 @@ validate_asp_apply(webs_t wp, int sid)
 	if (lanip_changed)
 		validate_nvram_lan_subnet();
 
-	return (nvram_modified || restart_needed_bits) ? 1 : 0;
+	return (nvram_modified || restart_needed_bits || need_mtd_write) ? 1 : 0;
 }
 
 #if 0
@@ -2044,79 +2087,125 @@ nf_values_hook(int eid, webs_t wp, int argc, char **argv)
 static int
 net_iface_list_hook(int eid, webs_t wp, int argc, char **argv)
 {
-	FILE *fp;
-	char ifaces[256];
+	struct ifaddrs *addrs, *ifa;
+	struct iface ifaces[MAX_IFACES] = {0};
+	int count = 0;
 
-	fp = popen("ls -1 /sys/class/net | grep -vE '^(lo|ra[0-9]|rai[0-9]|wds|br[0-9])' | tr '\n' ','", "r");
-	if (fp == NULL) {
+	if (getifaddrs(&addrs) == -1) {
 		return 1;
 	}
 
-	if (fgets(ifaces, sizeof(ifaces), fp) == NULL) {
-		pclose(fp);
-		return 1;
-	}
-	pclose(fp);
+	for (ifa = addrs; ifa; ifa = ifa->ifa_next) {
+		if (!ifa->ifa_name ||
+		    !ifa->ifa_addr ||
+		    strcmp(ifa->ifa_name, "lo") == 0)
+			continue;
 
-	websWrite(wp, "function net_iface_list() { return '%s';}\n", ifaces);
+		int af = ifa->ifa_addr->sa_family;
+
+		if (af != AF_INET
+#ifdef USE_IPV6
+			&& af != AF_INET6
+#endif
+		)
+			continue;
+
+		struct iface *p = NULL;
+
+		for (int i = 0; i < count; i++) {
+			if (strcmp(ifaces[i].name, ifa->ifa_name) == 0) {
+				p = &ifaces[i];
+				break;
+			}
+		}
+
+		if (!p) {
+			if (count >= MAX_IFACES)
+				continue;
+
+			p = &ifaces[count++];
+			snprintf(p->name, sizeof(p->name), "%s", ifa->ifa_name);
+		}
+
+		if (af == AF_INET && !p->ipv4[0]) {
+			struct sockaddr_in *addr = (struct sockaddr_in *)ifa->ifa_addr;
+
+			inet_ntop(AF_INET, &addr->sin_addr, p->ipv4, sizeof(p->ipv4));
+		}
+#ifdef USE_IPV6
+		else if (af == AF_INET6 && !p->ipv6[0]) {
+			struct sockaddr_in6 *addr = (struct sockaddr_in6 *)ifa->ifa_addr;
+
+			if (!IN6_IS_ADDR_LINKLOCAL(&addr->sin6_addr)) {
+				inet_ntop(AF_INET6, &addr->sin6_addr, p->ipv6, sizeof(p->ipv6));
+			}
+		}
+#endif
+	}
+
+	freeifaddrs(addrs);
+
+	int first = 1;
+
+	for (int i = 0; i < count; i++) {
+		struct iface *p = &ifaces[i];
+		const char *ip = p->ipv4;
+
+#ifdef USE_IPV6
+		if (!ip[0])
+			ip = p->ipv6;
+#endif
+
+		if (!ip[0])
+			continue;
+
+		websWrite(wp,
+			  "%s {\"name\": \"%s\", \"ip\": \"%s\"}",
+			  first ? "" : ",\n",
+			  p->name, ip);
+
+		first = 0;
+	}
+
 	return 0;
 }
 
 static int
-net_update_vpnc_wg_state_hook(int eid, webs_t wp, int argc, char **argv)
+get_ipset_list_hook(int eid, webs_t wp, int argc, char **argv)
 {
-#if defined(APP_WIREGUARD) || defined(APP_AMNEZIAWG)
-	const char *wg_bin = NULL;
-	int vpnc_type = nvram_get_int("vpnc_type");
+#if defined(SUPPORT_IPSET)
+	FILE *fp;
+	const char *cmd = "ipset -q -t list | grep -E '^(Name|Number of entries):'";
+	char line[256] = {0};
+	char name[128] = {0};
+	char entries[32] = {0};
+	int first = 1;
+	int waiting_for_entries = 0;
 
-	if (nvram_get_int("vpnc_enable") == 0)
-		return 0;
-	if (vpnc_type == 3) {
-#if defined(APP_WIREGUARD)
-		wg_bin = "/usr/sbin/wg";
-#else
-		return 0;
-#endif
-	} else if (vpnc_type == 4) {
-#if defined(APP_AMNEZIAWG)
-		wg_bin = "/usr/sbin/awg";
-#else
-		return 0;
-#endif
-	} else
-		return 0;
-
-	time_t timestamp = time(NULL);
-	char command[256];
-	snprintf(command, sizeof(command), "%s show '%s' latest-handshakes", wg_bin, IFNAME_CLIENT_WG);
-
-	FILE *fp = popen(command, "r");
-	if (!fp)
+	fp = popen(cmd, "r");
+	if (fp == NULL) {
 		return 1;
+	}
 
-	int vpnc_state_t = nvram_safe_get_int("vpnc_state_t", 0, 0, 2);
-	int wg_state = 0;
-	char result[256];
+	while (fgets(line, sizeof(line), fp)) {
+		line[strcspn(line, "\r\n")] = 0;
 
-	if (fgets(result, sizeof(result), fp)) {
-		char *token = strtok(result, " \t");
-		token = strtok(NULL, " \t\n");
-
-		if (token) {
-			int wg_ts = atoi(token);
-
-			if (wg_ts <= 0)
-				wg_state = 2;
-			else if (timestamp - wg_ts > 300)
-				wg_state = 0;
-			else
-				wg_state = 1;
+		if (strncmp(line, "Name: ", 6) == 0) {
+			sscanf(line + 6, " %127s", name);
+			waiting_for_entries = 1;
+		}
+		else if (strncmp(line, "Number of entries: ", 19) == 0 && waiting_for_entries) {
+			sscanf(line + 19, " %31s", entries);
+			if (!first) {
+				websWrite(wp, ",");
+			}
+			websWrite(wp, "{\"name\": \"%s\", \"entries\": \"%s\"}", name, entries);
+			first = 0;
+			waiting_for_entries = 0;
 		}
 	}
-	pclose(fp);
 
-	if (vpnc_state_t != wg_state)
-		nvram_set_int_temp("vpnc_state_t", wg_state);
+	pclose(fp);
 #endif
 	return 0;
 }
@@ -2209,15 +2298,15 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 #else
 	int found_app_doh = 0;
 #endif
+#if defined(APP_QUIC)
+	int found_app_quic = 1;
+#else
+	int found_app_quic = 0;
+#endif
 #if defined(APP_STUBBY)
 	int found_app_stubby = 1;
 #else
 	int found_app_stubby = 0;
-#endif
-#if defined(APP_ZAPRET)
-	int found_app_zapret = 1;
-#else
-	int found_app_zapret = 0;
 #endif
 #if defined(APP_TOR)
 	int found_app_tor = 1;
@@ -2233,6 +2322,11 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 	int found_app_dnscrypt = 1;
 #else
 	int found_app_dnscrypt = 0;
+#endif
+#if defined(APP_ZAPRET)
+	int found_app_zapret = 1;
+#else
+	int found_app_zapret = 0;
 #endif
 #if defined(SUPPORT_WPAD)
 	int found_support_wpad = 1;
@@ -2258,6 +2352,11 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 	int found_app_iperf3 = 1;
 #else
 	int found_app_iperf3 = 0;
+#endif
+#if defined(SUPPORT_IPSET)
+	int found_support_ipset = 1;
+#else
+	int found_support_ipset = 0;
 #endif
 #if defined(USE_IPV6)
 	int has_ipv6 = 1;
@@ -2414,6 +2513,7 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 		"function found_srv_lprd() { return %d;}\n"
 		"function found_app_sshd() { return %d;}\n"
 		"function found_app_doh() { return %d;}\n"
+		"function found_app_quic() { return %d;}\n"
 		"function found_app_stubby() { return %d;}\n"
 		"function found_app_zapret() { return %d;}\n"
 		"function found_app_tor() { return %d;}\n"
@@ -2421,6 +2521,7 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 		"function found_app_dnscrypt() { return %d;}\n"
 		"function found_support_wpad() { return %d;}\n"
 		"function found_support_zram() { return %d;}\n"
+		"function found_support_ipset() { return %d;}\n"
 		"function found_app_xupnpd() { return %d;}\n"
 		"function found_app_vlmcsd() { return %d;}\n"
 		"function found_app_iperf3() { return %d;}\n",
@@ -2441,6 +2542,7 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 		found_srv_lprd,
 		found_app_sshd,
 		found_app_doh,
+		found_app_quic,
 		found_app_stubby,
 		found_app_zapret,
 		found_app_tor,
@@ -2448,6 +2550,7 @@ ej_firmware_caps_hook(int eid, webs_t wp, int argc, char **argv)
 		found_app_dnscrypt,
 		found_support_wpad,
 		found_support_zram,
+		found_support_ipset,
 		found_app_xupnpd,
 		found_app_vlmcsd,
 		found_app_iperf3
@@ -3269,43 +3372,27 @@ apply_cgi(const char *url, webs_t wp)
 		websRedirect(wp, current_url);
 		return 0;
 	}
-#if defined(APP_WIREGUARD) || defined(APP_AMNEZIAWG)
-	else if (!strcmp(value, " wg_action ") || !strcmp(value, " awg_action "))
+#if defined(APP_WIREGUARD)
+	else if (!strcmp(value, " wg_action "))
 	{
 		if (!get_login_safe())
 			return 0;
 
 		FILE *fp;
-		const char *wg_binary = NULL;
 		char command[256];
 		char result[256];
 		char *action = websGetVar(wp, "action", "");
 		char *privkey = websGetVar(wp, "privkey", "");
 
-		if (!strcmp(value, " awg_action ")) {
-#if defined(APP_AMNEZIAWG)
-			wg_binary = "/usr/sbin/awg";
-#else
-			return 0;
-#endif
-		} else {
-#if defined(APP_WIREGUARD)
-			wg_binary = "/usr/sbin/wg";
-#elif defined(APP_AMNEZIAWG)
-			wg_binary = "/usr/sbin/awg";
-#else
-			return 0;
-#endif
-		}
 
 		if (strcmp(action, "genkey") == 0) {
-			snprintf(command, sizeof(command), "%s genkey", wg_binary);
+			snprintf(command, sizeof(command), "/usr/sbin/wg genkey");
 		} else
 		if (strcmp(action, "genpsk") == 0) {
-			snprintf(command, sizeof(command), "%s genpsk", wg_binary);
+			snprintf(command, sizeof(command), "/usr/sbin/wg genpsk");
 		} else
 		if (strcmp(action, "pubkey") == 0) {
-			snprintf(command, sizeof(command), "echo '%s' | %s pubkey", privkey, wg_binary);
+			snprintf(command, sizeof(command), "echo '%s' | /usr/sbin/wg pubkey", privkey);
 		} else
 			return 0;
 
@@ -3318,8 +3405,6 @@ apply_cgi(const char *url, webs_t wp)
 		if (*result) websWrite(wp, result);
 		return 0;
 	}
-#endif
-#if defined(APP_WIREGUARD)
 	else if (!strcmp(value, " ExportWGConf "))
 	{
 		char *common_name = websGetVar(wp, "common_name", "");
@@ -3990,6 +4075,10 @@ struct mime_handler mime_handlers[] = {
 	/* DNSCrypt proxy resolvers file */
 	{ "**.csv", "text/csv", NULL, NULL, do_file, 0 }, // qwe
 #endif
+#if defined(APP_DOH) || defined(APP_STUBBY)
+	/* DoT/DoH resolvers file */
+	{ "**.json", "application/json", no_cache_IE, NULL, do_file, 0 },
+#endif
 #if defined(SUPPORT_WPAD)
 	/* Support wpad.dat file */
 	{ "wpad.da", "application/x-ns-proxy-autoconfig", no_cache_IE, NULL, do_file, 0 }, // qwe
@@ -4277,6 +4366,6 @@ struct ej_handler ej_handlers[] =
 	{ "openvpn_srv_cert_hook", openvpn_srv_cert_hook},
 	{ "openvpn_cli_cert_hook", openvpn_cli_cert_hook},
 	{ "net_iface_list", net_iface_list_hook},
-	{ "net_update_vpnc_wg_state", net_update_vpnc_wg_state_hook},
+	{ "get_ipset_list_hook", get_ipset_list_hook},
 	{ NULL, NULL }
 };
