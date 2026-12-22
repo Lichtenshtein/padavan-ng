@@ -1,0 +1,13 @@
+# Custom user servers file for dnsmasq
+
+### Example:
+# server=/mit.ru/izmuroma.ru/10.25.11.30
+
+### Use time server update bypassing DoT/DoH
+# server=/ntp.org/time.cloudflare.com/time.google.com/time.in.ua/8.8.8.8#53
+
+### OpenNIC domains resolve
+# server=/lib/bit/free/emc/coin/bazar/bbs/chan/dyn/fur/geek/indy/libre/neo/null/pirate/66.103.201.196#53
+
+### Tor Onion domains resolve
+# server=/onion/127.0.0.1#9053
