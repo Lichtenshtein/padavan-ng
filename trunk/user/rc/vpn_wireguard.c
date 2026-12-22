@@ -22,35 +22,80 @@
 int
 start_wireguard_server(void)
 {
-    return doSystem("/usr/bin/wgs.sh %s", "start");
+    int ret = eval("/usr/bin/wgs.sh", "start");
+    if (ret == 0)
+        set_vpn_balancing(IFNAME_SERVER_WG, 1);
+    return ret;
 }
 
 void
 stop_wireguard_server(void)
 {
-    doSystem("/usr/bin/wgs.sh %s", "stop");
+    eval("/usr/bin/wgs.sh", "stop");
 }
 
 void
 restart_wireguard_server(void)
 {
-    doSystem("/usr/bin/wgs.sh %s", "restart");
+    eval("/usr/bin/wgs.sh", "restart");
+}
+
+int
+is_enabled_wireguard_client(void)
+{
+    return (nvram_get_int("vpnc_enable") == 1 && nvram_get_int("vpnc_type") == 3);
 }
 
 int
 start_wireguard_client(void)
 {
-    return doSystem("/usr/bin/wgc.sh %s", "start");
+    nvram_set_temp("wg_log_reduce_t", "");
+    int ret = eval("/usr/bin/wgc.sh", "start");
+    if (ret == 0)
+    {
+        set_vpn_balancing(IFNAME_CLIENT_WG, 0);
+    }
+    return ret;
 }
 
 void
 stop_wireguard_client(void)
 {
-    doSystem("/usr/bin/wgc.sh %s", "stop");
+    eval("/usr/bin/wgc.sh", "stop");
+}
+
+int
+restart_wireguard_client(void)
+{
+    return eval("/usr/bin/wgc.sh", "restart");
 }
 
 void
-restart_wireguard_client(void)
+reload_wireguard_client(void)
 {
-    doSystem("/usr/bin/wgc.sh %s", "restart");
+    char *lan_ip = nvram_safe_get("lan_ipaddr_t");
+
+    // update ipset + fw rules
+    if (is_enabled_wireguard_client()) {
+        eval("/usr/bin/wgc.sh", "reload");
+
+        if (is_valid_ipv4(lan_ip))
+            flush_conntrack_table(lan_ip);
+    }
+}
+
+void
+update_wireguard_client(void)
+{
+    // update fw rules
+    if (is_enabled_wireguard_client())
+        eval("/usr/bin/wgc.sh", "update");
+}
+
+void
+watchdog_wireguard_client(void)
+{
+    // check connection status
+    if (is_enabled_wireguard_client())
+        doSystem("/usr/bin/wgc.sh watchdog &");
 }

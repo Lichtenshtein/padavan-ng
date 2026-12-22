@@ -181,6 +181,11 @@ start_vpn_server(void)
 		return start_wireguard_server();
 #endif
 
+	if (i_type > 1) {
+		nvram_set_int("vpns_enable", 0);
+		return 1;
+	}
+
 	mkdir("/tmp/ppp", 0777);
 	symlink("/sbin/rc", VPNS_PPP_UP_SCRIPT);
 	symlink("/sbin/rc", VPNS_PPP_DW_SCRIPT);
@@ -377,7 +382,7 @@ vpns_route_to_remote_lan(const char *cname, char *ifname, char *gw, int add)
 {
 	int i, i_max;
 	char *acl_user, *acl_rnet, *acl_rmsk, *lnet, *lmsk;
-	char acl_user_var[16], acl_rnet_var[16], acl_rmsk_var[16];
+	char acl_user_var[32], acl_rnet_var[16], acl_rmsk_var[16];
 
 	lnet = nvram_safe_get("lan_ipaddr");
 	lmsk = nvram_safe_get("lan_netmask");

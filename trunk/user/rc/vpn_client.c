@@ -72,7 +72,7 @@ start_vpn_client(void)
 	vpnc_peer = nvram_safe_get("vpnc_peer");
 	vpnc_wg_peer = nvram_safe_get("vpnc_wg_peer_endpoint");
 
-	if (strlen((i_type == 3 || i_type == 4) ? vpnc_wg_peer : vpnc_peer) < 1) {
+	if (strlen(i_type == 3 ? vpnc_wg_peer : vpnc_peer) < 1) {
 		logmessage(VPNC_LOG_NAME, "Unable to start - remote server host is not defined!");
 		return 1;
 	}
@@ -81,19 +81,20 @@ start_vpn_client(void)
 	nvram_set_temp("vpnc_dom_t", "");
 	nvram_set_int_temp("vpnc_state_t", 0);
 
-	i_type = nvram_get_int("vpnc_type");
 #if defined(APP_WIREGUARD)
 	if (i_type == 3)
 		return start_wireguard_client();
-#endif
-#if defined(APP_AMNEZIAWG)
-	if (i_type == 4)
-		return start_amneziawg_client();
 #endif
 #if defined(APP_OPENVPN)
 	if (i_type == 2)
 		return start_openvpn_client();
 #endif
+
+	if (i_type > 1) {
+		nvram_set_int("vpnc_enable", 0);
+		return 1;
+	}
+
 	vpnc_opt = VPN_CLIENT_PPPD_OPTIONS;
 
 	mkdir("/tmp/ppp", 0777);
@@ -234,9 +235,6 @@ stop_vpn_client(void)
 #if defined(APP_WIREGUARD)
 	stop_wireguard_client();
 #endif
-#if defined(APP_AMNEZIAWG)
-	stop_amneziawg_client();
-#endif
 
 	nvram_set_int_temp("l2tp_cli_t", 0);
 	nvram_set_int_temp("vpnc_state_t", 0);
@@ -276,6 +274,21 @@ restart_vpn_client(void)
 	/* restore L2TP WAN client or L2TP VPNS */
 	if (xl2tpd_killed_vpnc && (nvram_match("l2tp_wan_t", "1") || nvram_match("l2tp_srv_t", "1")))
 		safe_start_xl2tpd();
+}
+
+void
+reapply_vpn_client(void)
+{
+        int i_type;
+
+        if (nvram_invmatch("vpnc_enable", "1") || get_ap_mode())
+                return;
+
+        i_type = nvram_get_int("vpnc_type");
+#if defined(APP_WIREGUARD)
+        if (i_type == 3)
+                reload_wireguard_client();
+#endif
 }
 
 void

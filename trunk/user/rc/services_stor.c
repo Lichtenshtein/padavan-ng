@@ -176,10 +176,7 @@ run_ftp(void)
 	write_vsftpd_conf();
 
 	eval("/sbin/vsftpd");
-#if defined (SUPPORT_FTPD_SSL)
-	if (nvram_get_int("st_ftp_ssl_mode") != 0)
-		eval("/sbin/vsftpd", "-olisten_port=990", "-oimplicit_ssl=YES");
-#endif
+
 	if (is_ftp_run())
 		logmessage("FTP server", "daemon is started");
 }
@@ -188,7 +185,7 @@ void
 control_ftp_fw(int is_run_before)
 {
 	if (!is_run_before && is_ftp_run() && nvram_match("ftpd_wopen", "1") && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 
 void
@@ -564,8 +561,8 @@ void run_samba(void)
  			eval("/sbin/wsdd2", "-d", "-w", "-i", "br0");
 	}
 
-	if (pids("wsdd2"))
-		logmessage("WSDD2", "daemon is started");
+//	if (pids("wsdd2"))
+//		logmessage("WSDD2", "daemon is started");
 }
 
 void restart_smbd(void)
@@ -984,7 +981,7 @@ void restart_torrent(void)
 	is_run_after = is_torrent_run();
 
 	if ((is_run_after != is_run_before) && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 #endif
 
@@ -1049,7 +1046,7 @@ void restart_aria(void)
 	is_run_after = is_aria_run();
 
 	if ((is_run_after != is_run_before) && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 #endif
 
@@ -1234,7 +1231,7 @@ stop_stor_apps(void)
 #endif
 
 	if (need_restart_fw && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 
 void
@@ -1266,7 +1263,7 @@ start_stor_apps(void)
 #endif
 
 	if (need_restart_fw && nvram_match("fw_enable_x", "1"))
-		restart_firewall();
+		notify_rc(RCN_RELOAD_FIREWALL);
 }
 
 static void

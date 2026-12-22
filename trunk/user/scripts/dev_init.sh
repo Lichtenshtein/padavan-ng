@@ -7,8 +7,9 @@ mount -t sysfs sysfs /sys
 size_tmp="50%"
 size_var="4M"
 if [ "$1" == "-l" ]; then
-	size_tmp="24M"
+	size_tmp="16M"
 	size_var="1M"
+	[ -x /usr/sbin/tor ] && size_tmp="24M"
 fi
 
 mount -t tmpfs tmpfs /dev   -o size=8K

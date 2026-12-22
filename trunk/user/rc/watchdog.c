@@ -68,6 +68,8 @@ static int ntpc_timer = -1;
 static int ntpc_server_idx = 0;
 static int ntpc_tries = 0;
 
+static int ipset_timer = -1;
+
 static int httpd_missing = 0;
 static int dnsmasq_missing = 0;
 
@@ -350,7 +352,14 @@ refresh_ntp(void)
 	result = eval("/usr/sbin/ntpd", "-qt", "-S", NTPC_DONE_SCRIPT, "-p", ntp_server);
 
 	logmessage("NTP Client", "Synchronizing time to %s.", ntp_server);
+
 	return result;
+}
+
+int
+ntpc_syncnow_main(int argc, char *argv[])
+{
+	return refresh_ntp();
 }
 
 int
@@ -391,6 +400,28 @@ ntpc_handler(void)
 	}
 }
 
+#if defined (SUPPORT_IPSET)
+static void
+ipset_handler(void)
+{
+	int ipset_period = nvram_get_int("ipset_period");
+
+	if (ipset_period < 1)
+		return;
+
+	if (ipset_period > 336)
+		ipset_period = 336; // max two weeks
+
+	ipset_period = ipset_period * 360;
+
+	// update ipset every period time
+	ipset_timer = (ipset_timer + 1) % ipset_period;
+	if (ipset_timer == 0) {
+		notify_rc(RCN_RESTART_IPSET);
+	}
+}
+#endif
+
 static void
 inet_handler(int is_ap_mode)
 {
@@ -408,6 +439,12 @@ inet_handler(int is_ap_mode)
 		{
 			/* sync time to ntp server if necessary */
 			ntpc_handler();
+#if defined (SUPPORT_IPSET)
+			ipset_handler();
+#endif
+#if defined (APP_WIREGUARD)
+			watchdog_wireguard_client();
+#endif
 		}
 	}
 	else
@@ -1062,15 +1099,14 @@ ntpc_updated_main(int argc, char *argv[])
 		logmessage("NTP Client", "System time changed, offset: %ss", offset);
 		sleep(5);
 		nvram_set_int("ntp_ready", 1);
+		if (atoi(offset) > 86400) { /* more than one day */
+			notify_rc(RCN_RESTART_DOH);
+			notify_rc(RCN_RESTART_STUBBY);
+			notify_rc(RCN_RESTART_DNSCRYPT);
+		}
 	}
 
 	return 0;
-}
-
-int
-ntpc_syncnow_main(int argc, char *argv[])
-{
-	return refresh_ntp();
 }
 
 static void
@@ -1144,8 +1180,9 @@ watchdog_on_timer(void)
 	httpd_process_check();
 
 	/* DNS/DHCP server check */
-	if (!is_ap_mode)
+	if (!is_ap_mode) {
 		dnsmasq_process_check();
+	}
 
 	inet_handler(is_ap_mode);
 
