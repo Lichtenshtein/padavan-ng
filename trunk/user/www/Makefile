@@ -6,8 +6,19 @@ ROMFS_DIR = $(ROOTDIR)/romfs
 
 include $(ROOTDIR)/user/shared/boards.mk
 
-PROJECT_HOME_URL="https:\/\/gitlab.com\/hadzhioglu\/padavan-ng"
-LABEL_COPYRIGHT_TEXT="© 2011-`date +'%Y'` Padavan \& N56U Project Community. Firmware Compilation Time: `date +'%d.%m.%Y %H:%M:%S'`"
+PROJECT_HOME_URL_PADAVAN    = "https:\/\/bitbucket.org\/padavan\/rt-n56u"
+PROJECT_HOME_URL_LINARO     = "https:\/\/gitlab.com\/padavan-ng\/padavan-ng"
+PROJECT_HOME_URL_ALXDM      = "https:\/\/gitlab.com\/dm38\/padavan-ng"
+PROJECT_HOME_URL_HADZHIOGLU = "https:\/\/gitlab.com\/hadzhioglu\/padavan-ng"
+PROJECT_HOME_URL_NIL        = "https:\/\/github.com\/nilabsent\/padavan-ng"
+PROJECT_HOME_URL            = $(PROJECT_HOME_URL_NIL)
+
+LABEL_COPYRIGHT_TEXT = '© 2011-'`date +'%Y'`' <a href='$(PROJECT_HOME_URL_PADAVAN)' target="_blank">Padavan<\/a> \& N56U Project Community \
+                        \& <a href='$(PROJECT_HOME_URL_LINARO)' target="_blank">Linaro<\/a> \
+                        \& <a href='$(PROJECT_HOME_URL_ALXDM)' target="_blank">Alxdm<\/a> \
+                        \& <a href='$(PROJECT_HOME_URL_HADZHIOGLU)' target="_blank">Hadzhioglu<\/a> \
+                        \& <a href='$(PROJECT_HOME_URL_NIL)' target="_blank">nil<\/a>. \
+                        Firmware Compilation Time: '`date +'%d.%m.%Y %H:%M:%S'`
 
 BOARD_PATTERN=s/ZVMODELVZ/$(CONFIG_FIRMWARE_PRODUCT_ID)/g
 COPYR_PATTERN=s/ZVCOPYRVZ/$(LABEL_COPYRIGHT_TEXT)/g
@@ -25,6 +36,12 @@ romfs:
 	echo "ASUSTeK" > $(ROMFS_DIR)/www/httpd_check.htm
 	cd $(ROMFS_DIR)/www && ln -sf /opt/share/www/custom custom
 	cp dict/EN.header $(ROMFS_DIR)/www
+ifeq ($(CONFIG_FIRMWARE_INCLUDE_VENDOR_LOGO),y)
+	cp -f logo/$(CONFIG_VENDOR).png $(ROMFS_DIR)/www/bootstrap/img/logo.png \
+		|| cp -f logo/padavan.png $(ROMFS_DIR)/www/bootstrap/img/logo.png
+else
+	cp -f logo/padavan.png $(ROMFS_DIR)/www/bootstrap/img/logo.png
+endif
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_DNSCRYPT),y)
 	cd $(ROMFS_DIR)/www && ln -sf /usr/share/dnscrypt-proxy/dnscrypt-resolvers.csv dnscrypt-resolvers.csv
 endif
@@ -145,6 +162,28 @@ ifneq ($(STORAGE_ENABLED),y)
 	rm -rf $(INSTALLDIR)/www/aidisk
 	rm -rf $(INSTALLDIR)/www/images/AiDisk
 	rm -rf $(INSTALLDIR)/www/images/Tree
+endif
+ifneq ($(CONFIG_FIRMWARE_INCLUDE_DNSCRYPT),y)
+	rm -f $(INSTALLDIR)/www/Advanced_Services_DNSCrypt.asp
+endif
+ifneq ($(CONFIG_FIRMWARE_INCLUDE_DOH),y)
+	rm -f $(INSTALLDIR)/www/Advanced_Services_DoH.asp
+endif
+ifneq ($(CONFIG_FIRMWARE_INCLUDE_STUBBY),y)
+	rm -f $(INSTALLDIR)/www/Advanced_Services_DoT.asp
+endif
+ifeq (,$(filter y,$(CONFIG_FIRMWARE_INCLUDE_TOR) \
+		$(CONFIG_FIRMWARE_INCLUDE_SSREDIR) \
+		$(CONFIG_FIRMWARE_INCLUDE_SSLOCAL) \
+		$(CONFIG_FIRMWARE_INCLUDE_PRIVOXY)))
+	rm -f $(INSTALLDIR)/www/Advanced_Services_Proxy.asp
+endif
+ifeq (,$(filter y,$(CONFIG_FIRMWARE_INCLUDE_ZAPRET) \
+		$(CONFIG_FIRMWARE_INCLUDE_ZAPRET2)))
+	rm -f $(INSTALLDIR)/www/Advanced_Services_Zapret.asp
+endif
+ifneq ($(CONFIG_FIRMWARE_INCLUDE_IPSET),y)
+	rm -f $(INSTALLDIR)/www/Advanced_Services_IPSet.asp
 endif
 
 clean:
