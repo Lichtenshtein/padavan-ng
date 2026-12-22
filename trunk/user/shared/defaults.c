@@ -159,7 +159,7 @@ struct nvram_pair router_defaults[] = {
 	{ "wl_country_code", DEF_WLAN_5G_CC },		/* Country Code (default obtained from driver) */
 	{ "wl_ssid", DEF_WLAN_5G_SSID },		/* Service set ID (network name) */
 #if BOARD_HAS_5G_11AC
-	{ "wl_gmode", "3" },			/* N/AC Mixed */
+	{ "wl_gmode", "4" },			/* A/N/AC Mixed */
 #else
 	{ "wl_gmode", "2" },			/* A/N Mixed */
 #endif
@@ -502,18 +502,32 @@ struct nvram_pair router_defaults[] = {
 	{ "dhcp_end", DEF_LAN_DHCP_END },	/* Last assignable DHCP address */
 	{ "dhcp_enable_x", "1" },
 	{ "dhcp_lease", "86400" },
+	{ "dhcp_all_servers", "1" },
+	{ "dhcp_strict_order", "0" },
+	{ "dhcp_filter_aaaa", "0" },
+	{ "dns_ipv4_priority", "0" },
+	{ "force_redirect_dns", "0" },
+	{ "dhcp_stop_dns_rebind", "0" },
+	{ "dhcp_proxy_dnssec", "0" },
+
+#if BOARD_RAM_SIZE > 128
+	{ "dhcp_cache_size", "1536" },
+#elif BOARD_RAM_SIZE > 64
+	{ "dhcp_cache_size", "1024" },
+#elif BOARD_RAM_SIZE > 32
+	{ "dhcp_cache_size", "512" },
+#elif BOARD_RAM_SIZE > 16
+	{ "dhcp_cache_size", "256" },
+#else
+	{ "dhcp_cache_size", "160" },
+#endif
+
 	{ "dhcp_gateway_x", "" },
 	{ "dhcp_dns1_x", "" },
 	{ "dhcp_dns2_x", "" },
 	{ "dhcp_dns3_x", "" },
 	{ "dhcp_dnsv6_x", "" },
 	{ "dhcp_wins_x", "" },
-	{ "redirect_all_dns", "0" },		/* Redirect all clients DNS requests */
-	{ "dhcp_filter_aaaa", "0" },
-	{ "dhcp_all_servers", "1" },
-	{ "dhcp_strict_order", "0" },
-	{ "dhcp_stop_dns_rebind", "0" },
-	{ "dhcp_proxy_dnssec", "0" },
 	{ "dhcp_verbose", "0" },		/* 0 : quiet, 1: verbose DHCP, 2: verbose DHCPv6, 3: verbose all */
 	{ "dhcp_static_x", "0" },
 	{ "dhcp_static_arp", "0" },
@@ -596,12 +610,12 @@ struct nvram_pair router_defaults[] = {
 	{ "di_lost_delay", "10" },
 	{ "di_lost_action", "0" },
 	{ "di_recon_pause", "0" },
-	{ "di_addr0", "1.1.1.1" },
-	{ "di_addr1", "8.8.8.8" },
-	{ "di_addr2", "9.9.9.9" },
-	{ "di_addr3", "1.0.0.1" },
+	{ "di_addr0", "8.8.8.8" },
+	{ "di_addr1", "1.1.1.1" },
+	{ "di_addr2", "77.88.8.8" },
+	{ "di_addr3", "9.9.9.9" },
 	{ "di_addr4", "8.8.4.4" },
-	{ "di_addr5", "149.112.112.112" },
+	{ "di_addr5", "208.67.222.222" },
 	{ "di_port0", "53" },
 	{ "di_port1", "53" },
 	{ "di_port2", "53" },
@@ -623,43 +637,59 @@ struct nvram_pair router_defaults[] = {
 	{ "wins_enable", "0" },
 #if defined (APP_DOH)
 	{ "doh_enable", "0" },
-	{ "doh_server1", "https://freedns.controld.com/x-1hosts-lite" },
-	{ "doh_server2", "https://sky.rethinkdns.com/1:AAQCAA==" },
-	{ "doh_server3", "" },
-	{ "doh_server4", "" },
-	{ "doh_opt1_1", "-u nobody -g nogroup -d -4 -v" },
-	{ "doh_opt2_1", "1.1.1.1,8.8.8.8,9.9.9.9,208.67.222.222" },
-	{ "doh_opt1_2", "-u nobody -g nogroup -d -4 -v" },
-	{ "doh_opt2_2", "1.1.1.1,8.8.8.8,9.9.9.9,208.67.222.222" },
-	{ "doh_opt1_3", "" },
-	{ "doh_opt2_3", "" },
-	{ "doh_opt1_4", "" },
-	{ "doh_opt2_4", "" },
+	{ "doh_server0", "https://dns.google/dns-query" },
+	{ "doh_server1", "https://unfiltered.adguard-dns.com/dns-query" },
+	{ "doh_server2", "https://freedns.controld.com/uncensored" },
+	{ "doh_server3", "https://mozilla.cloudflare-dns.com/dns-query" },
+	{ "doh_quic", "0" },
+	{ "doh_bootstrap_dns", "1.1.1.1,8.8.8.8,9.9.9.9,208.67.222.222,77.88.8.8" },
+	{ "doh_listen_port", "5053" },
+	{ "doh_listen_mode", "0" },
+	{ "doh_mode", "1" },
 #endif
 #if defined (APP_STUBBY)
 	{ "stubby_enable", "0" },
-	{ "stubby_opt", "" },
+	{ "stubby_server0", "dns.google" },
+	{ "stubby_server1", "" },
+	{ "stubby_server2", "" },
+	{ "stubby_server3", "" },
+	{ "stubby_server_ip0", "8.8.8.8" },
+	{ "stubby_server_ip1", "" },
+	{ "stubby_server_ip2", "" },
+	{ "stubby_listen_port", "5453" },
+	{ "stubby_listen_mode", "0" },
+	{ "stubby_round_robin", "1" },
+	{ "stubby_mode", "1" },
 #endif
 #if defined (APP_ZAPRET)
 	{ "zapret_enable", "0" },
 	{ "zapret_iface", "" },
 	{ "zapret_log", "0" },
-	{ "zapret_clients", "192.168.1.0/24" },
+	{ "zapret_clients", "192.168.1.0/24,10.8.0.0/24" },
 	{ "zapret_clients_allowed", "" },
+	{ "zapret_ipset_exclude", "" },
 #endif
 #if defined (APP_TOR)
 	{ "tor_enable", "0" },
+	{ "tor_proxy_mode", "0" }, // transparent proxy: 0 - disabled, 1 - redirect allowed, 2 - redirect all
+	{ "tor_clients", "192.168.1.0/24,10.8.0.0/24" },
+	{ "tor_clients_allowed", "" },
+#if defined(SUPPORT_IPSET)
+	{ "tor_ipset_allowed", "tor" },
+#endif
 #endif
 #if defined (APP_PRIVOXY)
 	{ "privoxy_enable", "0" },
 #endif
 #if defined (APP_DNSCRYPT)
 	{ "dnscrypt_enable", "0" },
-	{ "dnscrypt_resolver", "cisco" },
-	{ "dnscrypt_ipaddr", "127.0.0.1" },
-	{ "dnscrypt_port", "65053" },
-	{ "dnscrypt_force_dns", "0" },
-	{ "dnscrypt_options", "-e 4096 -S -m 0" },
+	{ "dnscrypt_resolver0", "cisco" },
+	{ "dnscrypt_resolver1", "" },
+	{ "dnscrypt_resolver2", "" },
+	{ "dnscrypt_resolver3", "" },
+	{ "dnscrypt_listen_mode", "0" },
+	{ "dnscrypt_listen_port", "65053" },
+	{ "dnscrypt_mode", "1" },
 #endif
 #if defined (APP_VLMCSD)
 	{ "vlmcsd_enable", "0" },
@@ -804,6 +834,15 @@ struct nvram_pair router_defaults[] = {
 	{ "vpnc_sfw", "0" },
 	{ "vpnc_dgw", "0" },
 
+	{ "vpnc_clients", "192.168.1.0/24,10.8.0.0/24" },
+	{ "vpnc_clients_allowed", "" },
+#if defined(SUPPORT_IPSET)
+	{ "vpnc_ipset_allowed", "unblock" },
+	{ "vpnc_ipset_exclude", "" },
+	{ "ipset_enable", "0" },
+	{ "ipset_period", "24" },
+#endif
+
 	{ "vpns_ov_mode", "1" },
 	{ "vpns_ov_prot", "1" },
 	{ "vpns_ov_port", "1194" },
@@ -829,10 +868,8 @@ struct nvram_pair router_defaults[] = {
 	{ "vpns_wg_private", "" },
 	{ "vpns_wg_public", "" },
 	{ "vpns_wg_ext_addr", "" },
-	{ "vpns_wg_mtu", "1420" },
-#endif
-#if defined (APP_WIREGUARD) || defined (APP_AMNEZIAWG)
-	{ "vpnc_wg_mtu", "1420" },
+	{ "vpns_wg_mtu", "1280" },
+	{ "vpnc_wg_mtu", "1280" },
 	{ "vpnc_wg_if_addr", "" },
 	{ "vpnc_wg_if_private", "" },
 	{ "vpnc_wg_if_preshared", "" },
@@ -841,18 +878,35 @@ struct nvram_pair router_defaults[] = {
 	{ "vpnc_wg_peer_public", "" },
 	{ "vpnc_wg_peer_endpoint", "" },
 	{ "vpnc_wg_peer_port", "51820" },
-	{ "vpnc_wg_peer_keepalive", "" },
-	{ "vpnc_wg_peer_allowedips", "" },
-	{ "vpnc_awg_jc", "" },
-	{ "vpnc_awg_jmin", "" },
-	{ "vpnc_awg_jmax", "" },
-	{ "vpnc_awg_s1", "" },
-	{ "vpnc_awg_s2", "" },
-	{ "vpnc_awg_h1", "" },
-	{ "vpnc_awg_h2", "" },
-	{ "vpnc_awg_h3", "" },
-	{ "vpnc_awg_h4", "" },
+	{ "vpnc_wg_peer_keepalive", "25" },
+	{ "vpnc_wg_peer_allowedips", "0.0.0.0/0, ::/0" },
+#endif
+#if defined (APP_AMNEZIAWG)
 	{ "vpnc_awg_i1", "" },
+	{ "vpnc_awg_i2", "" },
+	{ "vpnc_awg_i3", "" },
+	{ "vpnc_awg_i4", "" },
+	{ "vpnc_awg_i5", "" },
+	{ "vpnc_awg_jc", "4" },
+	{ "vpnc_awg_jmin", "16" },
+	{ "vpnc_awg_jmax", "64" },
+	{ "vpnc_awg_h1", "1" },
+	{ "vpnc_awg_h2", "2" },
+	{ "vpnc_awg_h3", "3" },
+	{ "vpnc_awg_h4", "4" },
+	{ "vpnc_awg_s1", "0" },
+	{ "vpnc_awg_s2", "0" },
+	{ "vpnc_awg_s3", "0" },
+	{ "vpnc_awg_s4", "0" },
+	{ "vpnc_awg_contentpaddingaddition", "0" },
+	{ "vpnc_awg_rekeyaftertime", "120" },
+	{ "vpnc_awg_rekeytimeout", "5" },
+	{ "vpnc_awg_rejectaftertime", "180" },
+	{ "vpnc_awg_keepalivetimeout", "10" },
+	{ "vpnc_awg_maxhandshakeattempts", "3" },
+	{ "vpnc_awg_headerprotectionkey", "" },
+	{ "vpnc_awg_randomtrailers", "0" },
+	{ "vpnc_awg_disablecookies", "0" },
 #endif
 	{ 0, 0 }
 };

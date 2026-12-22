@@ -33,22 +33,24 @@
 #define DEF_LAN_DHCP_END	"192.168.1.244"
 #define DEF_LAN_MASK		"255.255.255.0"
 
-#define DEF_WLAN_2G_CC		"UA"
-#define DEF_WLAN_5G_CC		"UA"
-#define DEF_WLAN_2G_SSID	"Padavan_2.4GHz"
-#define DEF_WLAN_5G_SSID	"Padavan_5GHz"
-#define DEF_WLAN_2G_GSSID	"Padavan_GUEST_2.4GHz"
-#define DEF_WLAN_5G_GSSID	"Padavan_GUEST_5GHz"
+#define STR(x) #x
+
+#define DEF_WLAN_2G_CC		"RU"
+#define DEF_WLAN_5G_CC		"RU"
+#define DEF_WLAN_2G_SSID	STR(CONFIG_VENDOR) "_" BOARD_NAME
+#define DEF_WLAN_5G_SSID	STR(CONFIG_VENDOR) "_" BOARD_NAME "_5G"
+#define DEF_WLAN_2G_GSSID	STR(CONFIG_VENDOR) "_" BOARD_NAME "_GUEST"
+#define DEF_WLAN_5G_GSSID	STR(CONFIG_VENDOR) "_" BOARD_NAME "_GUEST_5G"
 #define DEF_WLAN_2G_PSK		"1234567890"
 #define DEF_WLAN_5G_PSK		"1234567890"
 
 #define DEF_ROOT_PASSWORD	"admin"
 #define DEF_SMB_WORKGROUP	"WORKGROUP"
-#define DEF_TIMEZONE		"EET-2EETDST"
-#define DEF_NTP_SERVER0		"pool.ntp.org"
-#define DEF_NTP_SERVER1		"time.cloudflare.com"
-#define DEF_NTP_SERVER2		"time.google.com"
-#define DEF_NTP_SERVER3		"time.in.ua"
+#define DEF_TIMEZONE		"<+04>-4"
+#define DEF_NTP_SERVER0		"ru.pool.ntp.org"
+#define DEF_NTP_SERVER1		"ntp0.ntp-servers.net"
+#define DEF_NTP_SERVER2		"time.cloudflare.com"
+#define DEF_NTP_SERVER3		"time.google.com"
 #ifdef SUPPORT_OPENSSL_EC
 #define DEF_HTTPS_CIPH_LIST	"ECDH+CHACHA20:ECDH+AESGCM:DH+AESGCM:DH+AES256:DH+AES:DH+3DES:RSA+AES:RSA+3DES:!ADH:!MD5:!DSS"
 #else

@@ -18,28 +18,42 @@
 #ifndef NOTIFY_RC_H
 #define NOTIFY_RC_H
 
-#define RCN_RESTART_FIREWALL		"restart_firewall"
+#define RCN_RESTART_FIREWALL	"restart_firewall"
+#define RCN_RELOAD_FIREWALL		"restart_firewall_wan"
 #define RCN_RESTART_DHCPD		"restart_dhcpd"
+#define RCN_FLUSH_IPSET_DHCPD	"flush_ipset_dhcpd"
+#define RCN_RESTART_DNS			"restart_dns"
 #define RCN_RESTART_RADV		"restart_radv"
 #define RCN_RESTART_DDNS		"restart_ddns"
 #define RCN_RESTART_UPNP		"restart_upnp"
 #define RCN_RESTART_TIME		"restart_time"
 #define RCN_RESTART_NTPC		"restart_ntpc"
 #define RCN_RESTART_SYSLOG		"restart_syslog"
-#define RCN_RESTART_NETFILTER		"restart_netfilter"
+#define RCN_RESTART_NETFILTER	"restart_netfilter"
 #define RCN_REAPPLY_VPNSVR		"reapply_vpn_server"
 #define RCN_RESTART_VPNSVR		"restart_vpn_server"
+#define RCN_REAPPLY_VPNCLI		"reapply_vpn_client"
 #define RCN_RESTART_VPNCLI		"restart_vpn_client"
+#define RCN_START_VPNCLI		"start_vpn_client"
 #define RCN_RESTART_WIFI2		"restart_wifi_rt"
 #define RCN_RESTART_WIFI5		"restart_wifi_wl"
-#define RCN_RESTART_SWITCH_CFG		"restart_switch_config"
-#define RCN_RESTART_SWITCH_VLAN		"restart_switch_vlan"
+#define RCN_RESTART_SWITCH_CFG	"restart_switch_config"
+#define RCN_RESTART_SWITCH_VLAN	"restart_switch_vlan"
 #define RCN_RESTART_LAN			"restart_whole_lan"
 #define RCN_RESTART_WAN			"restart_whole_wan"
 #define RCN_RESTART_IPV6		"restart_ipv6"
 #define RCN_RESTART_HTTPD		"restart_httpd"
 #define RCN_RESTART_TELNETD		"restart_telnetd"
 #define RCN_RESTART_SSHD		"restart_sshd"
+#define RCN_RESTART_DOH			"restart_doh"
+#define RCN_RESTART_STUBBY		"restart_stubby"
+#define RCN_RESTART_ZAPRET		"restart_zapret"
+#define RCN_RESTART_TOR			"restart_tor"
+#define RCN_RELOAD_TOR			"reload_tor"
+#define RCN_UPDATE_TOR			"update_tor"
+#define RCN_RESTART_ZRAM		"restart_zram"
+#define RCN_RESTART_PRIVOXY		"restart_privoxy"
+#define RCN_RESTART_DNSCRYPT	"restart_dnscrypt"
 #define RCN_RESTART_WINS		"restart_wins"
 #define RCN_RESTART_LLTD		"restart_lltd"
 #define RCN_RESTART_ADSC		"restart_adsc"
@@ -59,21 +73,38 @@
 #define RCN_RESTART_DMS			"restart_dms"
 #define RCN_RESTART_TRMD		"restart_trmd"
 #define RCN_RESTART_ARIA		"restart_aria"
-#define RCN_RESTART_ZRAM		"restart_zram"
-#define RCN_RESTART_DOH			"restart_doh"
-#define RCN_RESTART_STUBBY		"restart_stubby"
-#define RCN_RESTART_ZAPRET		"restart_zapret"
-#define RCN_RESTART_TOR			"restart_tor"
-#define RCN_RESTART_PRIVOXY		"restart_privoxy"
-#define RCN_RESTART_DNSCRYPT		"restart_dnscrypt"
 #define RCN_RESTART_VLMCSD		"restart_vlmcsd"
 #define RCN_RESTART_IPERF3		"restart_iperf3"
 #define RCN_RESTART_REBOOT		"restart_reboot"
+#define RCN_RESTART_IPSET		"restart_ipset"
 
 ////////////////////////////////////////////////////////////
 
 #define DIR_RC_NOTIFY			"/tmp/rc_notification"
 #define DIR_RC_INCOMPLETE		"/tmp/rc_action_incomplete"
+
+#ifndef NAME_MAX
+#define NAME_MAX			255
+#endif
+
+#define MAX_MARKERS			16
+#define MAX_COVERS			16
+
+typedef struct {
+	const char *name;
+	const char *covers[MAX_COVERS];
+} marker_rule_t;
+
+/*
+ * Table of overlap actions
+ * "strong" marker -> which "weak" ones does it overlap
+ */
+static const marker_rule_t marker_rules[] = {
+	{ RCN_RESTART_DHCPD, { RCN_RESTART_DNS, NULL } },
+	{ RCN_RESTART_NETFILTER, { RCN_RESTART_FIREWALL, RCN_RELOAD_FIREWALL, NULL } },
+	{ RCN_RESTART_FIREWALL, { RCN_RELOAD_FIREWALL, NULL } },
+	{ NULL, { NULL } }
+};
 
 extern void notify_rc(const char *event_name);
 extern void notify_rc_and_wait(const char *event_name, int wait_sec);

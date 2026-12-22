@@ -5,6 +5,7 @@
 ########################################################
 ### tune linux kernel
 ########################################################
+
 # backlog for UNIX sockets
 echo 64       > /proc/sys/net/unix/max_dgram_qlen
 
@@ -47,3 +48,5 @@ echo 0        > /proc/sys/vm/panic_on_oom
 
 # mount -o remount,size=50M /tmp
 # modprobe usbserial.ko
+
+# nvram settmp dhcp_cache_size=4096
