@@ -708,7 +708,20 @@ fi
 LOG_LEVEL="$(nvram get zapret_log)"
 CLIENTS_ALLOWED="$(nvram get zapret_clients_allowed | tr -s ',' '\n')"
 
-STRATEGY_FILE="${STRATEGY_FILE}$(nvram get zapret_strategy)"
+STRATEGY_SELECTOR="$(nvram get zapret_strategy)"
+if [ -n "$STRATEGY_SELECTOR" ]; then
+    # Numbered profiles remain user-selectable from persistent storage.
+    STRATEGY_FILE="${CONF_DIR}/strategy${STRATEGY_SELECTOR}"
+else
+    # The empty selector means the built-in NFQWS2-Keenetic default profile.
+    # Keep a customized persistent NFQWS2 profile, but do not feed a legacy
+    # NFQWS (pre-NFQWS2) strategy to nfqws2 after a firmware upgrade.
+    if [ -s "${CONF_DIR}/strategy" ] && grep -q "^[^#]*[-][-]lua-desync" "${CONF_DIR}/strategy"; then
+        STRATEGY_FILE="${CONF_DIR}/strategy"
+    elif [ -s "${CONF_DIR_EXAMPLE}/strategy" ]; then
+        STRATEGY_FILE="${CONF_DIR_EXAMPLE}/strategy"
+    fi
+fi
 set_strategy_file "$2"
 
 TCP_PORTS=$(get_strategy_ports tcp)
