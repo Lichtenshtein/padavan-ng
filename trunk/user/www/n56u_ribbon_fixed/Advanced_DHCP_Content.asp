@@ -27,7 +27,7 @@ var $j = jQuery.noConflict();
 $j(document).ready(function() {
 	init_itoggle('dhcp_enable_x');
 	init_itoggle('lan_dhcpd_x');
-	init_itoggle('redirect_all_dns');
+	init_itoggle('force_redirect_dns');
 	init_itoggle('dhcp_filter_aaaa');
 	init_itoggle('dhcp_all_servers');
 	init_itoggle('dhcp_strict_order');
@@ -35,6 +35,7 @@ $j(document).ready(function() {
 	init_itoggle('dhcp_proxy_dnssec');
 	init_itoggle('dhcp_static_x', change_dhcp_static_enabled);
 	init_itoggle('dhcp_static_arp');
+	init_itoggle('dns_ipv4_priority');
 });
 
 </script>
@@ -62,11 +63,13 @@ function initial(){
 	show_footer();
 	showtext($("LANIP"), '<% nvram_get_x("", "lan_ipaddr"); %>');
 
+	showhide_div('row_dipset', found_support_ipset());
+
 	if(get_ap_mode()){
 		showhide_div('row_dhcpd_rt', 0);
 		showhide_div('row_dhcpd_ap', 1);
 		showhide_div('row_domain', 0);
-		showhide_div('row_redirect_all_dns', 0);
+		showhide_div('row_force_redirect_dns', 0);
 		showhide_div('row_dhcp_filter_aaaa', 0);
 		showhide_div('row_dhcp_all_servers', 0);
 		showhide_div('row_dhcp_strict_order', 0);
@@ -75,6 +78,7 @@ function initial(){
 		showhide_div('row_dservers', 0);
 		showhide_div('row_dhcpconf', 0);
 		showhide_div('row_hosts', 0);
+		showhide_div('row_dipset', 0);
 	}
 	if(!found_support_wpad()){
 		showhide_div('row_wpad', 0);
@@ -94,6 +98,8 @@ function initial(){
 	if (!support_ipv6()){
 		document.form.dhcp_verbose.remove(2);
 		document.form.dhcp_verbose.remove(2);
+		showhide_div('row_dhcp_filter_aaaa', 0);
+		showhide_div('row_dns_ipv4_priority', 0);
 	}
 
 	load_body();
@@ -134,6 +140,9 @@ function validForm(){
 		return false;
 
 	if(!validate_range(document.form.dhcp_lease, 120, 604800))
+		return false;
+
+	if(!validate_range(document.form.dhcp_cache_size, 0, 10000))
 		return false;
 
 	var lan_addr = document.form.lan_ipaddr.value;
@@ -498,7 +507,7 @@ function changeBgColor(obj, num){
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,5,10);"><#LANHostConfig_x_LDNSServer6_itemname#> :</th>
+                                            <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,5,10);"><#LANHostConfig_x_LDNSServer6_itemname#></a>:</th>
                                             <td>
                                                 <input type="text" maxlength="40" class="input" size="15" name="dhcp_dnsv6_x" value="<% nvram_get_x("", "dhcp_dnsv6_x"); %>" onKeyPress="return is_string(this,event);" />
                                             </td>
@@ -509,17 +518,24 @@ function changeBgColor(obj, num){
                                                 <input type="text" maxlength="15" class="input" size="15" name="dhcp_wins_x" value="<% nvram_get_x("", "dhcp_wins_x"); %>" onkeypress="return is_ipaddr(this,event);" />
                                             </td>
                                         </tr>
-                                        <tr id="row_redirect_all_dns">
+                                        <tr>
+                                            <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,5,20);"><#LANHostConfig_CacheSize_itemname#></a></th>
+                                            <td>
+                                                <input type="text" maxlength="6" size="6" name="dhcp_cache_size" class="input" value="<% nvram_get_x("", "dhcp_cache_size"); %>" onKeyPress="return is_number(this,event);">
+                                                &nbsp;<span style="color:#888;">[ 0..10000 ]</span>
+                                            </td>
+                                        </tr>				
+                                        <tr id="row_force_redirect_dns">
                                             <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,5,12);"><#LANHostConfig_ForceDNS_itemname#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
-                                                    <div id="redirect_all_dns_on_of">
-                                                        <input type="checkbox" id="redirect_all_dns_fake" <% nvram_match_x("", "redirect_all_dns", "1", "value=1 checked"); %><% nvram_match_x("", "redirect_all_dns", "0", "value=0"); %>>
+                                                    <div id="force_redirect_dns_on_of">
+                                                        <input type="checkbox" id="force_redirect_dns_fake" <% nvram_match_x("", "force_redirect_dns", "1", "value=1 checked"); %><% nvram_match_x("", "force_redirect_dns", "0", "value=0"); %>>
                                                     </div>
                                                 </div>
                                                 <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" value="1" name="redirect_all_dns" id="redirect_all_dns_1" <% nvram_match_x("", "redirect_all_dns", "1", "checked"); %>><#checkbox_Yes#>
-                                                    <input type="radio" value="0" name="redirect_all_dns" id="redirect_all_dns_0" <% nvram_match_x("", "redirect_all_dns", "0", "checked"); %>><#checkbox_No#>
+                                                    <input type="radio" value="1" name="force_redirect_dns" id="force_redirect_dns_1" <% nvram_match_x("", "force_redirect_dns", "1", "checked"); %>><#checkbox_Yes#>
+                                                    <input type="radio" value="0" name="force_redirect_dns" id="force_redirect_dns_0" <% nvram_match_x("", "force_redirect_dns", "0", "checked"); %>><#checkbox_No#>
                                                 </div>
                                            </td>
                                         </tr>
@@ -534,6 +550,20 @@ function changeBgColor(obj, num){
                                                 <div style="position: absolute; margin-left: -10000px;">
                                                     <input type="radio" value="1" name="dhcp_filter_aaaa" id="dhcp_filter_aaaa_1" <% nvram_match_x("", "dhcp_filter_aaaa", "1", "checked"); %> /><#checkbox_Yes#>
                                                     <input type="radio" value="0" name="dhcp_filter_aaaa" id="dhcp_filter_aaaa_0" <% nvram_match_x("", "dhcp_filter_aaaa", "0", "checked"); %> /><#checkbox_No#>
+                                                </div>
+                                           </td>
+                                        </tr>
+                                        <tr id="row_dns_ipv4_priority">
+                                            <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,5,21);"><#LANHostConfig_DNSIPV4Priority_itemname#></a></th>
+                                            <td>
+                                                <div class="main_itoggle">
+                                                    <div id="dns_ipv4_priority_on_of">
+                                                        <input type="checkbox" id="dns_ipv4_priority_fake" <% nvram_match_x("", "dns_ipv4_priority", "1", "value=1 checked"); %><% nvram_match_x("", "dns_ipv4_priority", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" value="1" name="dns_ipv4_priority" id="dns_ipv4_priority_1" <% nvram_match_x("", "dns_ipv4_priority", "1", "checked"); %>><#checkbox_Yes#>
+                                                    <input type="radio" value="0" name="dns_ipv4_priority" id="dns_ipv4_priority_0" <% nvram_match_x("", "dns_ipv4_priority", "0", "checked"); %>><#checkbox_No#>
                                                 </div>
                                            </td>
                                         </tr>
@@ -635,15 +665,23 @@ function changeBgColor(obj, num){
                                             </td>
                                         </tr>
                                         <tr id="row_hosts">
-                                            <td colspan="2" style="padding-bottom: 0px;">
+                                            <td colspan="2">
                                                 <a href="javascript:spoiler_toggle('spoiler_hosts')"><span><#CustomConf#> "hosts"</span></a>
                                                 <div id="spoiler_hosts" style="display:none;">
                                                     <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="dnsmasq.hosts" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("dnsmasq.hosts",""); %></textarea>
                                                 </div>
                                             </td>
                                         </tr>
+                                        <tr id="row_dipset">
+                                            <td colspan="2">
+                                                <a href="javascript:spoiler_toggle('spoiler_dipset')"><span><#CustomConf#> "dnsmasq.ipset"</span></a>
+                                                <div id="spoiler_dipset" style="display:none;">
+                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="32768" class="span12" name="dnsmasq.dnsmasq.ipset" style="resize: none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("dnsmasq.dnsmasq.ipset",""); %></textarea>
+                                                </div>
+                                            </td>
+                                        </tr>
                                         <tr id="row_wpad">
-                                            <td colspan="2" style="padding-bottom: 0px;">
+                                            <td colspan="2">
                                                 <a href="javascript:spoiler_toggle('spoiler_wpad')"><span><#LANHostConfig_WPAD#> "wpad.dat"</span></a>
                                                 <div id="spoiler_wpad" style="display:none;">
                                                     <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="scripts.wpad.dat" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("scripts.wpad.dat",""); %></textarea>

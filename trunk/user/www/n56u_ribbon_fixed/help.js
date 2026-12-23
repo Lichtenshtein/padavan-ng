@@ -30,7 +30,9 @@ helpcontent[5] = new Array("",
 				"<#LANHostConfig_DHCPStopDNSRebind_itemdesc#>",
 				"<#LANHostConfig_DHCPProxyDNSSEC_itemdesc#>",
 				"<#LANHostConfig_ManualDHCPEnable_itemdesc#>",
-				"<#LANHostConfig_ManualARP_itemdesc#>");
+				"<#LANHostConfig_ManualARP_itemdesc#>",
+				"<#LANHostConfig_CacheSize_itemdesc#>",
+				"<#LANHostConfig_DNSIPV4Priority_itemdesc#>");
 helpcontent[6] = new Array("",
 				"<#RHELP_desc4#>",
 				"<#RHELP_desc5#>",

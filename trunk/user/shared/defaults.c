@@ -660,6 +660,7 @@ struct nvram_pair router_defaults[] = {
 	{ "stubby_listen_mode", "0" },
 	{ "stubby_round_robin", "1" },
 	{ "stubby_mode", "1" },
+	{ "stubby_opt", "" },
 #endif
 #if defined (APP_ZAPRET)
 	{ "zapret_enable", "0" },

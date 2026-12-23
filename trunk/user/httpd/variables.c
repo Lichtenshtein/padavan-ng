@@ -566,6 +566,7 @@
 			{"stubby_listen_mode", "", NULL, EVM_RESTART_STUBBY|EVM_RESTART_DHCPD},
 			{"stubby_round_robin", "", NULL, EVM_RESTART_STUBBY},
 			{"stubby_mode", "", NULL, EVM_RESTART_STUBBY|EVM_RESTART_DHCPD},
+			{"stubby_opt", "", NULL, EVM_RESTART_STUBBY},
 #endif
 #if defined(APP_ZAPRET)
 			{"zapret_enable", "", NULL, EVM_RESTART_ZAPRET},

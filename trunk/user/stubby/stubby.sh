@@ -132,7 +132,7 @@ start_service()
         error "failed to start: $res"
     else
         # Run in background (-g daemon mode)
-        $STUBBY_BIN -g
+        $STUBBY_BIN -g $(nvram get stubby_opt)
         sleep 1
         if pgrep -x "$(basename "$STUBBY_BIN")" 2>&1 >/dev/null; then
             log "started, version $($STUBBY_BIN -V | awk '{print $2}'), listening on $LISTEN_ADDR:$LISTEN_PORT"

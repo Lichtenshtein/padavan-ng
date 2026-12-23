@@ -136,7 +136,12 @@ function validate_ip6addr(o){
 
 	if (!regex.test(o.value)){
 		alert(o.value + " - " + "<#IP6_hint_addr#>");
-		o.focus();
+		var onblurevent=o.onblur;
+		o.onblur = "";
+		setTimeout(function(){
+			o.focus();
+			o.onblur=onblurevent;
+		}, 0);
 		return false;
 	}
 
@@ -151,7 +156,12 @@ function validate_ip6_part(o){
 
 	if (!regex.test(o.value)){
 		alert(o.value + " - " + "<#IP6_hint_addr#>");
-		o.focus();
+		var onblurevent=o.onblur;
+		o.onblur = "";
+		setTimeout(function(){
+			o.focus();
+			o.onblur=onblurevent;
+		}, 0);
 		return false;
 	}
 
@@ -255,7 +265,7 @@ function change_ip6_service(){
 
 	showhide_div('row_wan_type', ip6on);
 	showhide_div('row_wan_if', (pppif && ip6on));
-	showhide_div('tbl_ip6_wan', ip6on);
+	showhide_div('tbl_ip6_wan', ip6on && (ip6_con!="6to4"));
 	showhide_div('tbl_ip6_dns', ip6on);
 	showhide_div('tbl_ip6_lan', ip6on);
 
