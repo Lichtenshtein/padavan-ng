@@ -15,6 +15,9 @@ LISTEN_MODE="$(nvram get dnscrypt_listen_mode)"
 # Default value if NVRAM is empty
 [ -z "$LISTEN_PORT" ] && LISTEN_PORT="65053"
 
+# Options from Hadzhioglu's version
+DNSCRYPT_OPT=$(nvram get dnscrypt_options)
+
 log()
 {
     [ -n "$*" ] || return
@@ -47,7 +50,7 @@ func_start()
         local resolver="$2"
         [ -n "$resolver" ] || return
 
-        local res=$($DNSCRYPT_BIN -R "$resolver" -a "$LISTEN_ADDR:$port" -u nobody -d -e 4096 -m 3 2>&1)
+        local res=$($DNSCRYPT_BIN -R "$resolver" -a "$LISTEN_ADDR:$port" -u nobody -d $DNSCRYPT_OPT 2>&1)
         if pgrep -f "$DNSCRYPT_BIN -R $resolver " >/dev/null 2>&1; then
             if [ ! -f "$PID_FILE" ]; then
                 local ver=$($DNSCRYPT_BIN -V 2>/dev/null | head -n1)

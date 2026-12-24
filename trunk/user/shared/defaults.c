@@ -691,6 +691,7 @@ struct nvram_pair router_defaults[] = {
 	{ "dnscrypt_listen_mode", "0" },
 	{ "dnscrypt_listen_port", "65053" },
 	{ "dnscrypt_mode", "1" },
+	{ "dnscrypt_options", "-e 4096 -S -m 3" },
 #endif
 #if defined (APP_VLMCSD)
 	{ "vlmcsd_enable", "0" },

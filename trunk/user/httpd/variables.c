@@ -619,6 +619,7 @@
 			{"dnscrypt_listen_mode", "", NULL, EVM_RESTART_DNSCRYPT|EVM_RESTART_DHCPD},
 			{"dnscrypt_listen_port", "", NULL, EVM_RESTART_DNSCRYPT|EVM_RESTART_DHCPD},
 			{"dnscrypt_mode", "", NULL, EVM_RESTART_DNSCRYPT|EVM_RESTART_DHCPD},
+			{"dnscrypt_options", "", NULL, EVM_RESTART_DNSCRYPT},
 #endif
 #if defined (SUPPORT_WPAD)
 			{"scripts.wpad.dat", "File", NULL, EVM_BLOCK_UNSAFE},
