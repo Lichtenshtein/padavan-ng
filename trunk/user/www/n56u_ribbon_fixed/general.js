@@ -421,17 +421,26 @@ function is_number(o,e) {
 
 function validate_range(o, min, max) {
     var i;
+    var onblurevent=o.onblur;
     for (i = 0; i < o.value.length; i++) {
         if (o.value.charAt(i) < '0' || o.value.charAt(i) > '9') {
             alert('<#JS_validrange#> ' + min + ' <#JS_validrange_to#> ' + max);
-            o.focus();
+            o.onblur = "";
+            setTimeout(function(){
+                o.focus();
+                o.onblur=onblurevent;
+            }, 0);
             o.select();
             return false;
         }
     }
     if (o.value < min || o.value > max) {
         alert('<#JS_validrange#> ' + min + ' <#JS_validrange_to#> ' + max);
-        o.focus();
+        o.onblur = "";
+        setTimeout(function(){
+            o.focus();
+            o.onblur=onblurevent;
+        }, 0);
         o.select();
         return false;
     }
@@ -1342,4 +1351,10 @@ function checkSSID(e) {
 
         e.target.value = str;
     }
+}
+
+function declOfNum(n, titles) {
+        n = Math.abs(Number(n));
+        const cases = [2, 0, 1, 1, 1, 2];
+        return titles[(n % 100 > 4 && n % 100 < 20) ? 2 : cases[(n % 10 < 5) ? n % 10 : 5]];
 }
