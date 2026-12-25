@@ -551,6 +551,7 @@
 			{"doh_listen_port", "", NULL, EVM_RESTART_DOH|EVM_RESTART_DHCPD},
 			{"doh_listen_mode", "", NULL, EVM_RESTART_DOH|EVM_RESTART_DHCPD},
 			{"doh_mode", "", NULL, EVM_RESTART_DOH|EVM_RESTART_DHCPD},
+			{"doh_options", "", NULL, EVM_RESTART_DOH|EVM_RESTART_DHCPD},
 #endif
 #if defined(APP_STUBBY)
 			{"stubby_enable", "", NULL, EVM_RESTART_STUBBY|EVM_RESTART_DHCPD},

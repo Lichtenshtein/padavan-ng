@@ -15,6 +15,8 @@ STUBBY_ROUND_ROBIN="$(nvram get stubby_round_robin)"
 # 0,1: Strict; 2,3: Opportunistic
 STUBBY_MODE="$(nvram get stubby_mode)"
 
+STUBBY_OPTIONS="$(nvram get stubby_opt)"
+
 # --- Safe defaults if the old NVRAM does not already have these variables ---
 [ -z "$LISTEN_PORT" ] && LISTEN_PORT="65054"
 [ -z "$STUBBY_ROUND_ROBIN" ] && STUBBY_ROUND_ROBIN="1"
@@ -132,7 +134,7 @@ start_service()
         error "failed to start: $res"
     else
         # Run in background (-g daemon mode)
-        $STUBBY_BIN -g $(nvram get stubby_opt)
+        $STUBBY_BIN -g $STUBBY_OPTIONS
         sleep 1
         if pgrep -x "$(basename "$STUBBY_BIN")" 2>&1 >/dev/null; then
             log "started, version $($STUBBY_BIN -V | awk '{print $2}'), listening on $LISTEN_ADDR:$LISTEN_PORT"

@@ -646,6 +646,7 @@ struct nvram_pair router_defaults[] = {
 	{ "doh_listen_port", "5053" },
 	{ "doh_listen_mode", "0" },
 	{ "doh_mode", "1" },
+	{ "doh_options", "-T 20 -4 -m 118" },
 #endif
 #if defined (APP_STUBBY)
 	{ "stubby_enable", "0" },

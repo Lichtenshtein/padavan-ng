@@ -11,10 +11,10 @@
 <link rel="stylesheet" type="text/css" href="/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" type="text/css" href="/bootstrap/css/main.css">
 <link rel="stylesheet" type="text/css" href="/bootstrap/css/engage.itoggle.css">
-<link rel="stylesheet" type="text/css" href="/jquery.multiSelectDropdown.css">
+//<link rel="stylesheet" type="text/css" href="/jquery.multiSelectDropdown.css">
 
 <script type="text/javascript" src="/jquery.js"></script>
-<script type="text/javascript" src="/jquery.multiSelectDropdown.js"></script>
+//<script type="text/javascript" src="/jquery.multiSelectDropdown.js"></script>
 <script type="text/javascript" src="/bootstrap/js/bootstrap.min.js"></script>
 <script type="text/javascript" src="/bootstrap/js/engage.itoggle.min.js"></script>
 <script type="text/javascript" src="/state.js"></script>
@@ -33,12 +33,6 @@ $j(document).ready(function() {
 	init_itoggle('adsc_enable');
 	init_itoggle('crond_enable', change_crond_enabled);
 	init_itoggle('watchdog_cpu');
-	init_itoggle('doh_enable', change_doh_enabled);
-	init_itoggle('stubby_enable', change_stubby_enabled);
-	init_itoggle('zapret_enable', change_zapret_enabled);
-	init_itoggle('tor_enable', change_tor_enabled);
-	init_itoggle('privoxy_enable', change_privoxy_enabled);
-
 	init_itoggle('vlmcsd_enable');
 	init_itoggle('iperf3_enable');
 });
@@ -94,65 +88,6 @@ function initial(){
 	if(!found_app_iperf3()){
 		showhide_div('row_iperf3', 0);
 	}
-
-	if(found_app_doh() || found_app_stubby() || found_app_zapret() || found_app_tor() || found_app_privoxy() ){
-		showhide_div('tbl_anon', 1);
-	}
-
-	$j('#doh_server_list1 option').clone().appendTo('#doh_server_list2');
-	$j('#doh_server_list1 option').clone().appendTo('#doh_server_list3');
-	$j('#doh_server_list1 option').clone().appendTo('#doh_server_list4');
-
-// fix for firefox
-	$j('#doh_server_list1').prop('selectedIndex', -1)
-	$j('#doh_server_list2').prop('selectedIndex', -1)
-	$j('#doh_server_list3').prop('selectedIndex', -1)
-	$j('#doh_server_list4').prop('selectedIndex', -1)
-
-	if(!found_app_doh()){
-		showhide_div('row_doh', 0);
-		showhide_div('row_doh_conf1', 0);
-		showhide_div('row_doh_conf2', 0);
-		showhide_div('row_doh_conf3', 0);
-		showhide_div('row_doh_conf4', 0);
-		showhide_div('row_doh_conf5', 0);
-		showhide_div('row_doh_conf6', 0);
-		showhide_div('row_doh_conf7', 0);
-		showhide_div('row_doh_conf8', 0);
-	}else{
-		change_doh_enabled();
-	}
-
-	if(!found_app_stubby()){
-		showhide_div('row_stubby', 0);
-		showhide_div('row_stubby_service', 0);
-	}else{
-		change_stubby_enabled();
-	}
-
-	if(!found_app_zapret()){
-		showhide_div('row_zapret', 0);
-		showhide_div('row_zapret_service', 0);
-	}else{
-		change_zapret_enabled();
-	}
-
-	if(!found_app_tor()){
-		showhide_div('row_tor', 0);
-		showhide_div('row_tor_conf', 0);
-	}else{
-		change_tor_enabled();
-	}
-
-	if(!found_app_privoxy()){
-		showhide_div('row_privoxy', 0);
-		showhide_div('row_privoxy_conf', 0);
-		showhide_div('row_privoxy_action', 0);
-		showhide_div('row_privoxy_filter', 0);
-		showhide_div('row_privoxy_trust', 0);
-	}else
-		change_privoxy_enabled();
-
 }
 
 function applyRule(){
@@ -164,41 +99,6 @@ function applyRule(){
 		document.form.next_page.value = "";
 
 		document.form.submit();
-	}
-
-	if(!found_app_doh()){
-		showhide_div('row_doh', 0);
-		showhide_div('row_doh_conf1', 0);
-		showhide_div('row_doh_conf2', 0);
-		showhide_div('row_doh_conf3', 0);
-		showhide_div('row_doh_conf4', 0);
-		showhide_div('row_doh_conf5', 0);
-		showhide_div('row_doh_conf6', 0);
-		showhide_div('row_doh_conf7', 0);
-		showhide_div('row_doh_conf8', 0);
-	}
-
-	if(!found_app_stubby()){
-		showhide_div('row_stubby', 0);
-		showhide_div('row_stubby_service', 0);
-	}
-
-	if(!found_app_zapret()){
-		showhide_div('row_zapret', 0);
-		showhide_div('row_zapret_service', 0);
-	}
-
-	if(!found_app_tor()){
-		showhide_div('row_tor', 0);
-		showhide_div('row_tor_conf', 0);
-	}
-
-	if(!found_app_privoxy()){
-		showhide_div('row_privoxy', 0);
-		showhide_div('row_privoxy_conf', 0);
-		showhide_div('row_privoxy_action', 0);
-		showhide_div('row_privoxy_filter', 0);
-		showhide_div('row_privoxy_trust', 0);
 	}
 }
 
@@ -245,32 +145,6 @@ function textarea_https_enabled(v){
 
 function textarea_sshd_enabled(v){
 	inputCtrl(document.form['scripts.authorized_keys'], v);
-}
-
-function textarea_stubby_enabled(v){
-	inputCtrl(document.form['stubbyc.stubby.yml'], v);
-}
-
-function textarea_zapret_enabled(v){
-	for (const i of ["", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
-		inputCtrl(document.form['zapretc.strategy' + i], v);
-	}
-	zapret_strategy_change(document.form.zapret_strategy, v);
-	inputCtrl(document.form['zapretc.user.list'], v);
-	inputCtrl(document.form['zapretc.auto.list'], v);
-	inputCtrl(document.form['zapretc.exclude.list'], v);
-	inputCtrl(document.form['zapretc.post_script.sh'], v);
-}
-
-function textarea_tor_enabled(v){
-	inputCtrl(document.form['torconf.torrc'], v);
-}
-
-function textarea_privoxy_enabled(v){
-	inputCtrl(document.form['privoxy.config'], v);
-	inputCtrl(document.form['privoxy.user.action'], v);
-	inputCtrl(document.form['privoxy.user.filter'], v);
-	inputCtrl(document.form['privoxy.user.trust'], v);
 }
 
 function textarea_crond_enabled(v){
@@ -364,129 +238,12 @@ function change_wins_enabled(){
 	showhide_div('row_smb_lmb', v);
 }
 
-function change_doh_enabled(){
-	var v = document.form.doh_enable[0].checked;
-	showhide_div('row_doh_conf1', v);
-	showhide_div('row_doh_conf2', v);
-	showhide_div('row_doh_conf3', v);
-	showhide_div('row_doh_conf4', v);
-	showhide_div('row_doh_conf5', v);
-	showhide_div('row_doh_conf6', v);
-	showhide_div('row_doh_conf7', v);
-	showhide_div('row_doh_conf8', v);
-}
-
-function on_doh_select_change(selectObject, i){
-	if ( !$j(selectObject).val() ) return false;
-	$j('input[name=' + "doh_server" + i +']').val($j(selectObject).val()).focus();
-}
-
-function change_stubby_enabled(){
-	var v = document.form.stubby_enable[0].checked;
-	showhide_div('row_stubby_service', v);
-	if (!login_safe())
-		v = 0;
-	textarea_stubby_enabled(v);
-}
-
-function change_zapret_enabled(){
-	var v = document.form.zapret_enable[0].checked;
-	showhide_div('row_zapret_service', v);
-	if (!login_safe()) v = 0;
-	textarea_zapret_enabled(v);
-
-	var zapret_iface = "<% nvram_get_x("", "zapret_iface"); %>";
-	zapret_iface.replace(/\s+/g, '');
-	var iface = net_iface_list();
-
-	const map_zapret_iface = zapret_iface.split(',').map(word => word);
-	const map_iface = iface.split(',').map(word => word);
-	iface = map_iface.filter(word => !map_zapret_iface.includes(word)).join(',').replace(/\s+/g, '');
-
-	const data_iface = [
-		...zapret_iface.split(',').filter(Boolean).map(text => ({text, checked: true})),
-		...iface.split(',').filter(Boolean).map(text => ({text, checked: false}))
-	];
-
-	$j('#zapret_iface_list').multiSelectDropdown({
-		items: data_iface,
-		placeholder: "<#APChnAuto#>",
-		width: '220px',
-		allowDelete: false,
-		allowAdd: false,
-		addSuggestionText: '<#CTL_add#>',
-		removeSpaces: true,
-		allowedItems: '^[a-zA-Z0-9-_.:]+$',
-		allowedAlert: '<#JS_field_noletter#>',
-		onChange: function(selected){
-			document.form.zapret_iface.value = selected.join(',');
-		}
-	});
-
-	var zapret_clients_allowed = "<% nvram_get_x("", "zapret_clients_allowed"); %>";
-	zapret_clients_allowed.replace(/\s+/g, '');
-	var zapret_clients = "<% nvram_get_x("", "zapret_clients"); %>";
-
-	const map_zapret_clients_allowed = zapret_clients_allowed.split(',').map(word => word);
-	const map_zapret_clients = zapret_clients.split(',').map(word => word);
-	zapret_clients = map_zapret_clients.filter(word => !zapret_clients_allowed.includes(word)).join(',').replace(/\s+/g, '');
-
-	const data_clients = [
-		...zapret_clients_allowed.split(',').filter(Boolean).map(text => ({text, checked: true})),
-		...zapret_clients.split(',').filter(Boolean).map(text => ({text, checked: false}))
-	];
-
-	$j('#zapret_clients_list').multiSelectDropdown({
-		items: data_clients,
-		placeholder: "<#ZapretWORestrictions#>",
-		width: '220px',
-		allowDelete: true,
-		allowAdd: true,
-		addSuggestionText: '<#CTL_add#>',
-		removeSpaces: true,
-		allowedItems: '^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([0-9]|[1-2][0-9]|3[0-2]))?$',
-		allowedAlert: '<#LANHostConfig_x_DDNS_alarm_9#>',
-		onChange: function(selected){
-			document.form.zapret_clients_allowed.value = selected.join(',');
-			document.form.zapret_clients.value = this.multiSelectDropdown('getAllItems').map(item => item.text).join(',');
-		}
-	});
-}
-
-function change_tor_enabled(){
-	var v = document.form.tor_enable[0].checked;
-	showhide_div('row_tor_conf', v);
-	if (!login_safe())
-		v = 0;
-	textarea_tor_enabled(v);
-}
-
-function change_privoxy_enabled(){
-	var v = document.form.privoxy_enable[0].checked;
-	showhide_div('row_privoxy_conf', v);
-	showhide_div('row_privoxy_action', v);
-	showhide_div('row_privoxy_filter', v);
-	showhide_div('row_privoxy_trust', v);
-	if (!login_safe())
-		v = 0;
-	textarea_privoxy_enabled(v);
-}
-
-
-
 function change_crond_enabled(){
 	var v = document.form.crond_enable[0].checked;
 	showhide_div('row_crontabs', v);
 	if (!login_safe())
 		v = 0;
 	textarea_crond_enabled(v);
-}
-
-function zapret_strategy_change(o, v) {
-	for (const i of ["", 0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) {
-		showhide_div('zapretc.strategy' + i, 0);
-	}
-	if (v == 1) showhide_div('zapretc.strategy' + o.value, 1);
 }
 
 </script>
@@ -545,7 +302,7 @@ function zapret_strategy_change(o, v) {
                 <div class="row-fluid">
                     <div class="span12">
                         <div class="box well grad_colour_dark_blue">
-                            <h2 class="box_head round_top"><#menu5_6#> - <#menu5_6_5#></h2>
+                            <h2 class="box_head round_top"><#menu5_6_5#> - <#Services_Menu_1#></h2>
                             <div class="round_bottom">
                                 <div class="row-fluid">
                                     <div id="tabMenu" class="submenuBlock"></div>
@@ -749,358 +506,6 @@ function zapret_strategy_change(o, v) {
                                                 </select>
                                             </td>
                                         </tr>
-                                    </table>
-
-                                    <table width="100%" cellpadding="4" cellspacing="0" class="table" id="tbl_anon" style="display:none">
-                                        <tr>
-                                            <th colspan="2" style="background-color: #E3E3E3;"><#Adm_System_anon#></th>
-                                        </tr>
-                                        <tr id="row_doh">
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 1);"><#Adm_Svc_doh#></a></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                    <div id="doh_enable_on_of">
-                                                        <input type="checkbox" id="doh_enable_fake" <% nvram_match_x("", "doh_enable", "1", "value=1 checked"); %><% nvram_match_x("", "doh_enable", "0", "value=0"); %>>
-                                                    </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" name="doh_enable" id="doh_enable_1" class="input" value="1" <% nvram_match_x("", "doh_enable", "1", "checked"); %>/><#checkbox_Yes#>
-                                                    <input type="radio" name="doh_enable" id="doh_enable_0" class="input" value="0" <% nvram_match_x("", "doh_enable", "0", "checked"); %>/><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf1" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">DoH Server 1:</span>
-                                                <input type="text" maxlength="60" class="input" size="10" style="width: 354px;" name="doh_server1" value="<% nvram_get_x("", "doh_server1"); %>" onkeypress="return is_string(this,event);"/>
-                                                <select class="input" id="doh_server_list1" style="max-width:20px;" onchange="on_doh_select_change(this, 1)" onclick="this.selectedIndex=-1;">
-                                                    <option value="https://dns.adguard-dns.com/dns-query">Adguard: ads and trackers</option>
-                                                    <option value="https://family.adguard-dns.com/dns-query">Adguard: family filter</option>
-                                                    <option value="https://unfiltered.adguard-dns.com/dns-query">Adguard: unfiltered</option>
-                                                    <option value="https://blitz.ahadns.com/1:1">AhaDNS: ads, malware, privacy</option>
-                                                    <option value="https://blitz.ahadns.com/1:27">AhaDNS: no-Google</option>
-                                                    <option value="https://blitz.ahadns.com/1:4">AhaDNS: privacy</option>
-                                                    <option value="https://blitz.ahadns.com/1:5">AhaDNS: privacy strict</option>
-                                                    <option value="https://dns.alidns.com/dns-query">Ali DNS</option>
-                                                    <option value="https://dns.bebasid.com/dns-query">BebasDNS</option>
-                                                    <option value="https://antivirus.bebasid.com/dns-query">BebasDNS: antivirus</option>
-                                                    <option value="https://internetsehat.bebasid.com/dns-query">BebasDNS: family</option>
-                                                    <option value="https://dns.bebasid.com/unfiltered">BebasDNS: unfiltered</option>
-                                                    <option value="https://doh.opendns.com/dns-query">Cisco OpenDNS</option>
-                                                    <option value="https://doh.familyshield.opendns.com/dns-query">Cisco OpenDNS: family</option>
-                                                    <option value="https://doh.sandbox.opendns.com/dns-query">Cisco OpenDNS: unfiltered</option>
-                                                    <option value="https://doh.cleanbrowsing.org/doh/adult-filter">CleanBrowsing: adult</option>
-                                                    <option value="https://doh.cleanbrowsing.org/doh/family-filter">CleanBrowsing: family</option>
-                                                    <option value="https://doh.cleanbrowsing.org/doh/security-filter">CleanBrowsing: security</option>
-                                                    <option value="https://dns.cloudflare.com/dns-query">Cloudflare</option>
-                                                    <option value="https://family.cloudflare-dns.com/dns-query">Cloudflare: family</option>
-                                                    <option value="https://security.cloudflare-dns.com/dns-query">Cloudflare: security</option>
-                                                    <option value="https://dns.comss.one/dns-query">Comss.one DNS</option>
-                                                    <option value="https://freedns.controld.com/p2">ControlD: ads and trackers</option>
-                                                    <option value="https://freedns.controld.com/family">ControlD: family filter</option>
-                                                    <option value="https://freedns.controld.com/p1">ControlD: malware</option>
-                                                    <option value="https://freedns.controld.com/p0">ControlD: unfiltered</option>
-                                                    <option value="https://dns.decloudus.com/dns-query">DeCloudUs DNS</option>
-                                                    <option value="https://dns.pub/dns-query">DNSPod Public DNS+</option>
-                                                    <option value="https://doh.dns.sb/dns-query">DNS.SB</option>
-                                                    <option value="https://dns.google/dns-query">Google</option>
-                                                    <option value="https://dns.nextdns.io">NextDNS</option>
-                                                    <option value="https://ada.openbld.net/dns-query">OpenBLD.net DNS</option>
-                                                    <option value="https://dns.quad9.net/dns-query">Quad9</option>
-                                                    <option value="https://family.rabbitdns.org/dns-query">Rabbit DNS: family</option>
-                                                    <option value="https://security.rabbitdns.org/dns-query">Rabbit DNS: security</option>
-                                                    <option value="https://dns.rabbitdns.org/dns-query">Rabbit DNS: unfiltered</option>
-                                                    <option value="https://v.recipes/dns-query">v.recipes: unfiltered</option>
-                                                    <option value="https://v.recipes/dns-security">v.recipes: security</option>
-                                                    <option value="https://v.recipes/dns-adblock">v.recipes: adblock</option>
-                                                    <option value="https://wikimedia-dns.org/dns-query">Wikimedia DNS</option>
-                                                    <option value="https://common.dot.dns.yandex.net/dns-query">Yandex</option>
-                                                    <option value="https://family.dot.dns.yandex.net/dns-query">Yandex: family</option>
-                                                    <option value="https://safe.dot.dns.yandex.net/dns-query">Yandex: security</option>
-                                                </select>
-                                                &nbsp;:&nbsp;<span style="color:#888;">[65055]</span>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf2" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">Options:</span>
-                                                <input type="text" maxlength="55" class="input" size="10" style="width: 225px;" name="doh_opt1_1" value="<% nvram_get_x("", "doh_opt1_1"); %>" onkeypress="return is_string(this,event);"/>&nbsp; 
-                                                <input type="text" maxlength="85" class="input" size="10" style="width: 230px;" name="doh_opt2_1" value="<% nvram_get_x("", "doh_opt2_1"); %>" onkeypress="return is_string(this,event);"/>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf3" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">DoH Server 2:</span>
-                                                <input type="text" maxlength="60" class="input" size="10" style="width: 354px;" name="doh_server2" value="<% nvram_get_x("", "doh_server2"); %>" onkeypress="return is_string(this,event);"/>
-                                                <select class="input" id="doh_server_list2" style="max-width:20px;" onchange="on_doh_select_change(this, 2)" onfocus="this.selectedIndex=-1;"></select>
-                                                &nbsp;:&nbsp;<span style="color:#888;">[65056]</span>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf4" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">Options:</span>
-                                                <input type="text" maxlength="55" class="input" size="10" style="width: 225px;" name="doh_opt1_2" value="<% nvram_get_x("", "doh_opt1_2"); %>" onkeypress="return is_string(this,event);"/>&nbsp; 
-                                                <input type="text" maxlength="85" class="input" size="10" style="width: 230px;" name="doh_opt2_2" value="<% nvram_get_x("", "doh_opt2_2"); %>" onkeypress="return is_string(this,event);"/>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf5" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">DoH Server 3:</span>
-                                                <input type="text" maxlength="60" class="input" size="10" style="width: 354px;" name="doh_server3" value="<% nvram_get_x("", "doh_server3"); %>" onkeypress="return is_string(this,event);"/>
-                                                <select class="input" id="doh_server_list3" style="max-width:20px;" onchange="on_doh_select_change(this, 3)" onfocus="this.selectedIndex=-1;"></select>
-                                                &nbsp;:&nbsp;<span style="color:#888;">[65057]</span>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf6" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">Options:</span>
-                                                <input type="text" maxlength="55" class="input" size="10" style="width: 225px;" name="doh_opt1_3" value="<% nvram_get_x("", "doh_opt1_3"); %>" onkeypress="return is_string(this,event);"/>&nbsp; 
-                                                <input type="text" maxlength="85" class="input" size="10" style="width: 230px;" name="doh_opt2_3" value="<% nvram_get_x("", "doh_opt2_3"); %>" onkeypress="return is_string(this,event);"/>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf7" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">DoH Server 4:</span>
-                                                <input type="text" maxlength="60" class="input" size="10" style="width: 354px;" name="doh_server4" value="<% nvram_get_x("", "doh_server4"); %>" onkeypress="return is_string(this,event);"/>
-                                                <select class="input" id="doh_server_list4" style="max-width:20px;" onchange="on_doh_select_change(this, 4)" onfocus="this.selectedIndex=-1;"></select>
-                                                &nbsp;:&nbsp;<span style="color:#888;">[65058]</span>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_doh_conf8" style="display:none">
-                                            <td colspan="2" align="left" style="text-align:left;">
-                                                <span class="caption-bold">Options:</span>
-                                                <input type="text" maxlength="55" class="input" size="10" style="width: 225px;" name="doh_opt1_4" value="<% nvram_get_x("", "doh_opt1_4"); %>" onkeypress="return is_string(this,event);"/>&nbsp; 
-                                                <input type="text" maxlength="85" class="input" size="10" style="width: 230px;" name="doh_opt2_4" value="<% nvram_get_x("", "doh_opt2_4"); %>" onkeypress="return is_string(this,event);"/>
-                                            </td>
-                                        </tr>
-
-                                        <tr id="row_stubby">
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 2);"><#Adm_Svc_stubby#></a></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                    <div id="stubby_enable_on_of">
-                                                        <input type="checkbox" id="stubby_enable_fake" <% nvram_match_x("", "stubby_enable", "1", "value=1 checked"); %><% nvram_match_x("", "stubby_enable", "0", "value=0"); %>>
-                                                    </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" name="stubby_enable" id="stubby_enable_1" class="input" value="1" <% nvram_match_x("", "stubby_enable", "1", "checked"); %>/><#checkbox_Yes#>
-                                                    <input type="radio" name="stubby_enable" id="stubby_enable_0" class="input" value="0" <% nvram_match_x("", "stubby_enable", "0", "checked"); %>/><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr style="" id="row_stubby_service">
-                                            <td colspan="2" style="padding: 0; border: 0;">
-                                                <table height="100%" width="100%" cellpadding="0" cellspacing="0" class="table" style="border: 0px; margin: 0px;">
-                                                    <tbody>
-                                                        <tr>
-                                                            <th width="50%">Stubby options:</th>
-                                                            <td>
-                                                                <input type="text" class="input" size="10" style="width: 210px;" maxlength="55" name="stubby_opt" value="<% nvram_get_x("", "stubby_opt"); %>" onkeypress="return is_string(this,event);"/>
-                                                            </td>
-                                                        </tr>
-                                                        <tr>
-                                                            <td colspan="2">
-                                                                <a href="javascript:spoiler_toggle('stubby.yml')"><span><#CustomConf#> "stubby.yml"</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
-                                                                <div id="stubby.yml" style="display:none;">
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="stubbyc.stubby.yml" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("stubbyc.stubby.yml",""); %></textarea>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </td>
-                                        </tr>
-
-                                        <tr id="row_zapret">
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 3);"><#Adm_Svc_zapret#></a></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                    <div id="zapret_enable_on_of">
-                                                        <input type="checkbox" id="zapret_enable_fake" <% nvram_match_x("", "zapret_enable", "1", "value=1 checked"); %><% nvram_match_x("", "zapret_enable", "0", "value=0"); %>>
-                                                    </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" name="zapret_enable" id="zapret_enable_1" class="input" value="1" <% nvram_match_x("", "zapret_enable", "1", "checked"); %>/><#checkbox_Yes#>
-                                                    <input type="radio" name="zapret_enable" id="zapret_enable_0" class="input" value="0" <% nvram_match_x("", "zapret_enable", "0", "checked"); %>/><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_zapret_service" style="display:none">
-                                            <td colspan="2" style="padding: 0; border: 0;">
-                                                <table height="100%" width="100%" cellpadding="0" cellspacing="0" class="table" style="border: 0px; margin: 0px;">
-                                                    <tr>
-                                                        <th><#PPPConnection_x_WANType_statusname#>:</th>
-                                                        <td>
-                                                            <span id="zapret_iface_list"></span>
-                                                            <input type="hidden" name="zapret_iface" value="<% nvram_get_x("", "zapret_iface"); %>">
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th><#ZapretAllowedClients#>:</th>
-                                                        <td>
-                                                            <span id="zapret_clients_list"></span>
-                                                            <input type="hidden" name="zapret_clients" value="<% nvram_get_x("", "zapret_clients"); %>">
-                                                            <input type="hidden" name="zapret_clients_allowed" value="<% nvram_get_x("", "zapret_clients_allowed"); %>">
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th><#ZapretLog#>:</th>
-                                                        <td>
-                                                            <select name="zapret_log" class="input">
-                                                                <option value="0" <% nvram_match_x("", "zapret_log", "0","selected"); %>><#CTL_Disabled#></option>
-                                                                <option value="1" <% nvram_match_x("", "zapret_log", "1","selected"); %>><#CTL_Enabled#></option>
-                                                            </select>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <th width="50%" style="border-bottom: 0 none;"><a href="javascript:spoiler_toggle('zapret.strategy')"><#ZapretStrategy#>: <i style="scale: 75%;" class="icon-chevron-down"></i></a></th>
-                                                        <td style="border-bottom: 0 none;">
-                                                            <select name="zapret_strategy" class="input" onchange="zapret_strategy_change(this, 1);">
-                                                                <option value="" <% nvram_match_x("", "zapret_strategy", "","selected"); %>><#ZapretDefaultProfile#></option>
-                                                                <option value="0" <% nvram_match_x("", "zapret_strategy", "0","selected"); %>><#ZapretStrategyProfile#> #0</option>
-                                                                <option value="1" <% nvram_match_x("", "zapret_strategy", "1","selected"); %>><#ZapretStrategyProfile#> #1</option>
-                                                                <option value="2" <% nvram_match_x("", "zapret_strategy", "2","selected"); %>><#ZapretStrategyProfile#> #2</option>
-                                                                <option value="3" <% nvram_match_x("", "zapret_strategy", "3","selected"); %>><#ZapretStrategyProfile#> #3</option>
-                                                                <option value="4" <% nvram_match_x("", "zapret_strategy", "4","selected"); %>><#ZapretStrategyProfile#> #4</option>
-                                                                <option value="5" <% nvram_match_x("", "zapret_strategy", "5","selected"); %>><#ZapretStrategyProfile#> #5</option>
-                                                                <option value="6" <% nvram_match_x("", "zapret_strategy", "6","selected"); %>><#ZapretStrategyProfile#> #6</option>
-                                                                <option value="7" <% nvram_match_x("", "zapret_strategy", "7","selected"); %>><#ZapretStrategyProfile#> #7</option>
-                                                                <option value="8" <% nvram_match_x("", "zapret_strategy", "8","selected"); %>><#ZapretStrategyProfile#> #8</option>
-                                                                <option value="9" <% nvram_match_x("", "zapret_strategy", "9","selected"); %>><#ZapretStrategyProfile#> #9</option>
-                                                            </select>
-                                                            <a href="https://github.com/bol-van/zapret" target="_blank" rel="noreferrer noopener" class="label label-info"><#CTL_help#></a>
-                                                        </td>
-                                                        <tr>
-                                                            <td id="zapret.strategy" colspan="2" style="padding-top: 0px; border-top: 0 none; display:none;">
-                                                                <div id="zapret_strategy_textarea">
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy" name="zapretc.strategy" style="resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy0" name="zapretc.strategy0" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy0",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy1" name="zapretc.strategy1" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy1",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy2" name="zapretc.strategy2" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy2",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy3" name="zapretc.strategy3" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy3",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy4" name="zapretc.strategy4" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy4",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy5" name="zapretc.strategy5" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy5",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy6" name="zapretc.strategy6" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy6",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy7" name="zapretc.strategy7" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy7",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy8" name="zapretc.strategy8" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy8",""); %></textarea>
-                                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" id="zapretc.strategy9" name="zapretc.strategy9" style="display:none; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.strategy9",""); %></textarea>
-                                                                </div>
-                                                            </td>
-                                                        </tr>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="2">
-                                                            <a href="javascript:spoiler_toggle('site.list')"><span><#ZapretDomainLists#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
-                                                            <div id="site.list" style="display:none;">
-                                                                <table height="100%" width="100%" cellpadding="0" cellspacing="0" class="table" style="border: 0px; margin: 0px; margin-bottom: 8px;">
-                                                                    <tr>
-                                                                        <td style="border:0px; padding-bottom: 4px;">
-                                                                            <#ZapretCustomList#>:
-                                                                        </td>
-                                                                        <td style="border:0px; padding-bottom: 4px; padding-left: 11px;">
-                                                                            <#ZapretAutomaticList#>:
-                                                                        </td>
-                                                                        <td style="border:0px; padding-bottom: 4px; padding-left: 13px;">
-                                                                            <#ZapretExclusionList#>:
-                                                                        </td>
-                                                                    </tr>
-                                                                    <tr height="100%">
-                                                                        <td style="border:0px; width: 33%; padding: 0px; padding-right: 5px; vertical-align: top;">
-                                                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="32768" class="span12" name="zapretc.user.list" style="height: 100%; margin-bottom: 0px; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.user.list",""); %></textarea>
-                                                                        </td>
-                                                                        <td style="border:0px; width: 33%; padding: 0px; padding-left: 3px; padding-right: 3px; vertical-align: top;">
-                                                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="32768" class="span12" name="zapretc.auto.list" style="height: 100%; margin-bottom: 0px; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.auto.list",""); %></textarea>
-                                                                        </td>
-                                                                        <td style="border:0px; width: 33%; padding: 0px; padding-left: 5px; vertical-align: top;">
-                                                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="32768" class="span12" name="zapretc.exclude.list" style="height: 100%; margin-bottom: 0px; resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.exclude.list",""); %></textarea>
-                                                                        </td>
-                                                                    </tr>
-                                                                </table>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                    <tr>
-                                                        <td colspan="2">
-                                                            <a href="javascript:spoiler_toggle('zapret.post_script')"><span><#ZapretPostScript#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
-                                                            <div id="zapret.post_script" style="display:none;">
-                                                                <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="zapretc.post_script.sh" style="resize:vertical; font-family:'Courier New'; font-size:12px;"><% nvram_dump("zapretc.post_script.sh",""); %></textarea>
-                                                            </div>
-                                                        </td>
-                                                    </tr>
-                                                </table>
-                                            </td>
-                                        </tr>
-
-                                        <tr id="row_tor">
-                                            <th width="50%"><#Adm_Svc_tor#></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                    <div id="tor_enable_on_of">
-                                                        <input type="checkbox" id="tor_enable_fake" <% nvram_match_x("", "tor_enable", "1", "value=1 checked"); %><% nvram_match_x("", "tor_enable", "0", "value=0"); %>>
-                                                    </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" name="tor_enable" id="tor_enable_1" class="input" value="1" <% nvram_match_x("", "tor_enable", "1", "checked"); %>/><#checkbox_Yes#>
-                                                    <input type="radio" name="tor_enable" id="tor_enable_0" class="input" value="0" <% nvram_match_x("", "tor_enable", "0", "checked"); %>/><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_tor_conf" style="display:none">
-                                            <td colspan="2">
-                                                <a href="javascript:spoiler_toggle('spoiler_tor_conf')"><span><#CustomConf#> "torrc"</span></a>
-                                                <div id="spoiler_tor_conf" style="display:none;">
-                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="4096" class="span12" name="torconf.torrc" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("torconf.torrc",""); %></textarea>
-                                                </div>
-                                            </td>
-                                        </tr>
-
-                                        <tr id="row_privoxy">
-                                            <th width="50%"><#Adm_Svc_privoxy#></th>
-                                            <td>
-                                                <div class="main_itoggle">
-                                                    <div id="privoxy_enable_on_of">
-                                                        <input type="checkbox" id="privoxy_enable_fake" <% nvram_match_x("", "privoxy_enable", "1", "value=1 checked"); %><% nvram_match_x("", "privoxy_enable", "0", "value=0"); %>>
-                                                    </div>
-                                                </div>
-                                                <div style="position: absolute; margin-left: -10000px;">
-                                                    <input type="radio" name="privoxy_enable" id="privoxy_enable_1" class="input" value="1" <% nvram_match_x("", "privoxy_enable", "1", "checked"); %>/><#checkbox_Yes#>
-                                                    <input type="radio" name="privoxy_enable" id="privoxy_enable_0" class="input" value="0" <% nvram_match_x("", "privoxy_enable", "0", "checked"); %>/><#checkbox_No#>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_privoxy_conf" style="display:none">
-                                            <td colspan="2">
-                                                <a href="javascript:spoiler_toggle('spoiler_privoxy_conf')"><span><#CustomConf#> "config"</span></a>
-                                                <div id="spoiler_privoxy_conf" style="display:none;">
-                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="privoxy.config" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("privoxy.config",""); %></textarea>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_privoxy_action" style="display:none">
-                                            <td colspan="2">
-                                                <a href="javascript:spoiler_toggle('spoiler_privoxy_action')"><span><#CustomConf#> "user.action"</span></a>
-                                                <div id="spoiler_privoxy_action" style="display:none;">
-                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="privoxy.user.action" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("privoxy.user.action",""); %></textarea>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_privoxy_filter" style="display:none">
-                                            <td colspan="2">
-                                                <a href="javascript:spoiler_toggle('spoiler_privoxy_filter')"><span><#CustomConf#> "user.filter"</span></a>
-                                                <div id="spoiler_privoxy_filter" style="display:none;">
-                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="privoxy.user.filter" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("privoxy.user.filter",""); %></textarea>
-                                                </div>
-                                            </td>
-                                        </tr>
-                                        <tr id="row_privoxy_trust" style="display:none">
-                                            <td colspan="2">
-                                                <a href="javascript:spoiler_toggle('spoiler_privoxy_trust')"><span><#CustomConf#> "user.trust"</span></a>
-                                                <div id="spoiler_privoxy_trust" style="display:none;">
-                                                    <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="privoxy.user.trust" style="resize:none; font-family:'Courier New'; font-size:12px;"><% nvram_dump("privoxy.user.trust",""); %></textarea>
-                                                </div>
-                                            </td>
-                                        </tr>
-
                                     </table>
 
                                     <table width="100%" cellpadding="4" cellspacing="0" class="table">
