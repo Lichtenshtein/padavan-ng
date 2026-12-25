@@ -263,7 +263,7 @@ function resolver_list_update() {
 
                                     <table width="100%" cellpadding="4" cellspacing="0" class="table" id="tbl_dnscrypt">
                                         <tr>
-                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 1);"><#Adm_Svc_dnscrypt#></a></th>
+                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 4);"><#Adm_Svc_dnscrypt#></a></th>
                                             <td style="border-top: 0 none">
                                                 <div class="main_itoggle">
                                                     <div id="dnscrypt_enable_on_of">
@@ -279,7 +279,7 @@ function resolver_list_update() {
 
                                         <tbody id="dnscrypt_show" style="border: none">
                                         <tr>
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 6);"><#Service_Stubby_Mode#>:</a></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 8);"><#Service_Stubby_Mode#>:</a></th>
                                             <td>
                                                 <select name="dnscrypt_mode" class="input">
                                                     <option value="0" <% nvram_match_x("", "dnscrypt_mode", "0","selected"); %>><#Service_DNSCrypt_Mode_Menu0#></option>

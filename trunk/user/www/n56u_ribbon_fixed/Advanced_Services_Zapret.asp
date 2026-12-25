@@ -352,7 +352,7 @@ function zapret_strategy_change(o, v) {
 
                                     <table width="100%" cellpadding="4" cellspacing="0" class="table" id="tbl_zapret">
                                         <tr>
-                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 2);"><#Adm_Svc_Zapret_Enable#></a></th>
+                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 3);"><#Adm_Svc_Zapret_Enable#></a></th>
                                             <td style="border-top: 0 none">
                                                 <div class="main_itoggle">
                                                     <div id="zapret_enable_on_of">

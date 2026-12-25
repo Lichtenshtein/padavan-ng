@@ -298,7 +298,7 @@ function updateTooltip(input) {
 
                                     <table width="100%" cellpadding="4" cellspacing="0" class="table" id="tbl_doh">
                                         <tr>
-                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 3);"><#Adm_Svc_doh#></a></th>
+                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 1);"><#Adm_Svc_doh#></a></th>
                                             <td style="border-top: 0 none">
                                                 <div class="main_itoggle">
                                                     <div id="doh_enable_on_of">
@@ -314,7 +314,7 @@ function updateTooltip(input) {
 
                                         <tbody id="doh_show" style="border: none">
                                         <tr>
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 6);"><#Service_Stubby_Mode#>:</a></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 7);"><#Service_Stubby_Mode#>:</a></th>
                                             <td>
                                                 <select name="doh_mode" class="input">
                                                     <option value="0" <% nvram_match_x("", "doh_mode", "0","selected"); %>><#Service_DNSCrypt_Mode_Menu0#></option>

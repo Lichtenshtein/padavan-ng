@@ -273,7 +273,7 @@ async function loadJSONToSelect(fileName, select) {
 
                                     <table width="100%" cellpadding="4" cellspacing="0" class="table" id="tbl_dot">
                                         <tr>
-                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 4);"><#Service_Stubby_Enable#></a></th>
+                                            <th width="50%" style="border-top: 0 none"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 2);"><#Service_Stubby_Enable#></a></th>
                                             <td style="border-top: 0 none">
                                                 <div class="main_itoggle">
                                                     <div id="stubby_enable_on_of">
@@ -289,7 +289,7 @@ async function loadJSONToSelect(fileName, select) {
 
                                         <tbody id="stubby_show" style="border: none">
                                         <tr>
-                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 5);"><#Service_Stubby_Mode#>:</a></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 7);"><#Service_Stubby_Mode#>:</a></th>
                                             <td>
                                                 <select name="stubby_mode" class="input">
                                                     <option value="0" <% nvram_match_x("", "stubby_mode", "0","selected"); %>><#Service_Stubby_Mode_Menu0#></option>

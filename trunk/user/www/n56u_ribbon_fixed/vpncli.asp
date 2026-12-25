@@ -11,14 +11,17 @@
 <link rel="stylesheet" type="text/css" href="/bootstrap/css/bootstrap.min.css">
 <link rel="stylesheet" type="text/css" href="/bootstrap/css/main.css">
 <link rel="stylesheet" type="text/css" href="/bootstrap/css/engage.itoggle.css">
+<link rel="stylesheet" type="text/css" href="/jquery.multiSelectDropdown.css">
 
 <script type="text/javascript" src="/jquery.js"></script>
+<script type="text/javascript" src="/jquery.multiSelectDropdown.js"></script>
 <script type="text/javascript" src="/bootstrap/js/bootstrap.min.js"></script>
 <script type="text/javascript" src="/bootstrap/js/engage.itoggle.min.js"></script>
 <script type="text/javascript" src="/state.js"></script>
 <script type="text/javascript" src="/general.js"></script>
 <script type="text/javascript" src="/itoggle.js"></script>
 <script type="text/javascript" src="/popup.js"></script>
+<script type="text/javascript" src="/help.js"></script>
 <script>
 var $j = jQuery.noConflict();
 
@@ -39,12 +42,13 @@ $j(document).ready(function() {
 <% openvpn_cli_cert_hook(); %>
 <% net_update_vpnc_wg_state(); %>
 
-lan_ipaddr_x = '<% nvram_get_x("", "lan_ipaddr"); %>';
-lan_netmask_x = '<% nvram_get_x("", "lan_netmask"); %>';
-fw_enable_x = '<% nvram_get_x("", "fw_enable_x"); %>';
-vpnc_state_last = '<% nvram_get_x("", "vpnc_state_t"); %>';
-ip6_service = '<% nvram_get_x("", "ip6_service"); %>';
-vpnc_type = '<% nvram_get_x("", "vpnc_type"); %>';
+let lan_ipaddr_x = '<% nvram_get_x("", "lan_ipaddr"); %>';
+let lan_netmask_x = '<% nvram_get_x("", "lan_netmask"); %>';
+let fw_enable_x = '<% nvram_get_x("", "fw_enable_x"); %>';
+let vpnc_state_last = '<% nvram_get_x("", "vpnc_state_t"); %>';
+let ip6_service = '<% nvram_get_x("", "ip6_service"); %>';
+let vpnc_type = '<% nvram_get_x("", "vpnc_type"); %>';
+let IPSetList = [<% get_ipset_list_hook(); %>];
 
 function initial(){
 	show_banner(0);
@@ -61,10 +65,12 @@ function initial(){
 		}
 	}
 
-	if (!found_app_wg())
+	if (!found_app_wg()) {
 		$j("#vpnc_type option[value='3']").remove();
-	if (!found_app_awg())
-		$j("#vpnc_type option[value='4']").remove();
+	} else {
+		if (found_app_awg())
+			$j("#vpnc_type option[value='3']").html('AmneziaWG');
+	}
 
 	if (fw_enable_x == "0"){
 		var o1 = document.form.vpnc_sfw;
@@ -81,7 +87,7 @@ function initial(){
 
 function update_vpnc_status(vpnc_state){
 	this.vpnc_state_last = vpnc_state;
-	if (vpnc_type == 3 || vpnc_type == 4) {
+	if (vpnc_type == 3) {
 		showhide_div('col_vpnc_wg_state', (vpnc_state != 0 && document.form.vpnc_enable[0].checked) ? 1 : 0);
 		if (vpnc_state == 2) {
 			$("col_vpnc_wg_state").innerHTML = '<#Connecting#>';
@@ -146,7 +152,7 @@ function validForm(){
 
 	var mode = document.form.vpnc_type.value;
 
-	if ((mode != "3") && (mode != "4") && document.form.vpnc_peer.value.length < 4) {
+	if((mode != "3") && document.form.vpnc_peer.value.length < 4){
 		alert("Remote host is invalid!");
 		document.form.vpnc_peer.focus();
 		return false;
@@ -155,10 +161,7 @@ function validForm(){
 	if(!validate_string(document.form.vpnc_peer))
 		return false;
 
-	if (mode == "3" || mode == "4") {
-		if(!validate_range(document.form.vpnc_wg_peer_keepalive, 0, 65535))
-		return false;
-
+	if (mode == "3") {
 		if (document.form.vpnc_wg_if_addr.value==""){
 			alert("<#JS_fieldblank#>");
 			document.form.vpnc_wg_if_addr.focus();
@@ -201,35 +204,19 @@ function validForm(){
 		if(!validate_range(document.form.vpnc_wg_peer_port, 1, 65535))
 			return false;
 
-		if (mode == "4") {
-			var awg_u16 = [
-				document.form.vpnc_awg_jc,
-				document.form.vpnc_awg_jmin,
-				document.form.vpnc_awg_jmax,
-				document.form.vpnc_awg_s1,
-				document.form.vpnc_awg_s2
-			];
-			for (var i = 0; i < awg_u16.length; i++) {
-				if (awg_u16[i].value.length > 0 && !validate_range(awg_u16[i], 0, 65535))
-					return false;
+		if (found_app_awg()) {
+			if(!validate_range(document.form.vpnc_awg_jc, 0, 128)) {
+				$("spoiler_vpnc_amnezia_junk").style.display = "";
+				return false;
 			}
 
-			var awg_u32 = [
-				document.form.vpnc_awg_h1,
-				document.form.vpnc_awg_h2,
-				document.form.vpnc_awg_h3,
-				document.form.vpnc_awg_h4
-			];
-			for (var j = 0; j < awg_u32.length; j++) {
-				if (awg_u32[j].value.length > 0 && !validate_range(awg_u32[j], 0, 4294967295))
-					return false;
+			if(!validate_range(document.form.vpnc_awg_jmin, 0, 1024)) {
+				$("spoiler_vpnc_amnezia_junk").style.display = "";
+				return false;
 			}
 
-			var i1_value = document.form.vpnc_awg_i1.value.trim();
-			if (i1_value.length > 0 && !/^<b\s*0x[0-9a-fA-F\s]+>?$/i.test(i1_value)) {
-				alert("Invalid I1 format. Expected '<b 0x...>'");
-				document.form.vpnc_awg_i1.focus();
-				document.form.vpnc_awg_i1.select();
+			if(!validate_range(document.form.vpnc_awg_jmax, parseInt(document.form.vpnc_awg_jmin.value), 1024)) {
+				$("spoiler_vpnc_amnezia_junk").style.display = "";
 				return false;
 			}
 		}
@@ -272,6 +259,8 @@ function change_vpnc_enabled() {
 		showhide_div('tab_vpnc_ssl', 0);
 		showhide_div('tbl_vpnc_route', 0);
 		textarea_ovpn_enabled(0);
+		showhide_div('tbl_vpnc_access_control', v);
+		showhide_div('tbl_vpnc_amnezia', v);
 	}else{
 		change_vpnc_type();
 	}
@@ -281,16 +270,13 @@ function change_vpnc_type() {
 	var mode = document.form.vpnc_type.value;
 	var is_ov = (mode == "2") ? 1 : 0;
 	var is_wg = (mode == "3") ? 1 : 0;
-	var is_awg = (mode == "4") ? 1 : 0;
-	var is_wg_family = (is_wg || is_awg) ? 1 : 0;
-	vpnc_type = parseInt(mode, 10);
 
-	showhide_div('row_vpnc_auth', !is_ov && !is_wg_family);
-	showhide_div('row_vpnc_mppe', !is_ov && !is_wg_family);
-	showhide_div('row_vpnc_pppd', !is_ov && !is_wg_family);
-	showhide_div('row_vpnc_mtu', !is_ov && !is_wg_family);
-	showhide_div('row_vpnc_mru', !is_ov && !is_wg_family);
-	showhide_div('tbl_vpnc_route', !is_ov && !is_wg_family);
+	showhide_div('row_vpnc_auth', !is_ov && !is_wg);
+	showhide_div('row_vpnc_mppe', !is_ov && !is_wg);
+	showhide_div('row_vpnc_pppd', !is_ov && !is_wg);
+	showhide_div('row_vpnc_mtu', !is_ov && !is_wg);
+	showhide_div('row_vpnc_mru', !is_ov && !is_wg);
+	showhide_div('tbl_vpnc_route', !is_ov && !is_wg);
 
 	showhide_div('row_vpnc_ov_import', is_ov);
 	showhide_div('row_vpnc_ov_port', is_ov);
@@ -308,14 +294,22 @@ function change_vpnc_type() {
 
 	textarea_ovpn_enabled(is_ov);
 
-	showhide_div('row_vpnc_wg', is_wg_family);
-	showhide_div('row_vpnc_awg', is_awg);
-	showhide_div('vpnc_peer_row', !is_wg_family);
-	showhide_div('row_vpnc_exclude_network', is_wg_family);
-	showhide_div('row_vpnc_remote_network', is_wg_family);
+	showhide_div('row_vpnc_wg', is_wg);
+	showhide_div('vpnc_peer_row', !is_wg);
+	showhide_div('tbl_vpnc_access_control', is_wg);
+	showhide_div('tbl_vpnc_amnezia', found_app_awg() && is_wg);
+	showhide_div('row_vpnc_ipset', found_support_ipset());
+	showhide_div('row_vpnc_ipset_exclude', found_support_ipset());
+	showhide_div('row_dipset', found_support_ipset());
+
+	showhide_div('row_vpnc_server_script', !is_wg);
+	showhide_div('row_vpnc_post_script', is_wg);
 
 	$("vpnc_use_dns").innerHTML = "<#VPNC_PDNS#>";
-	if (is_wg_family) $("vpnc_use_dns").innerHTML = "<#VPNC_WG_UseDNS#>";
+	if (is_wg) {
+		$("vpnc_use_dns").innerHTML = "<#VPNC_WG_UseDNS#>";
+		vpnc_access_control();
+	}
 
 	if (is_ov) {
 		change_vpnc_ov_auth();
@@ -325,8 +319,8 @@ function change_vpnc_type() {
 	else {
 		showhide_div('row_vpnc_ov_cnat', 0);
 
-		showhide_div('row_vpnc_user', !is_wg_family);
-		showhide_div('row_vpnc_pass', !is_wg_family);
+		showhide_div('row_vpnc_user', !is_wg);
+		showhide_div('row_vpnc_pass', !is_wg);
 	}
 
 	update_vpnc_status(vpnc_state_last);
@@ -396,7 +390,6 @@ function ov_conf_import() {
 		lines.forEach(line => {
 			let trimmed = line.trim();
 
-			// блок сертификатов
 			if (/^<\w+>/.test(trimmed)) {
 				currentBlock = trimmed.replace(/[<>]/g, '').toLowerCase();
 				blockContent = [];
@@ -412,7 +405,6 @@ function ov_conf_import() {
 				return;
 			}
 
-			// комментарии/пустые
 			if (!trimmed || trimmed.startsWith('#') || trimmed.startsWith(';')) return;
 
 			const parts = trimmed.split(/\s+/);
@@ -430,7 +422,6 @@ function ov_conf_import() {
 			settings[key] = value;
 		});
 
-		// ===== Заполнение формы =====
 		if (settings['remote']) {
 			const parts = settings['remote'].split(/\s+/);
 			const host = parts[0] || '';
@@ -443,7 +434,6 @@ function ov_conf_import() {
 			// IPv6?
 			let isIPv6 = /\[.*\]/.test(host) || (host.includes(':') && !host.match(/^\d+\.\d+\.\d+\.\d+$/));
 
-			// Прямое определение по protoHint
 			let protValue;
 			switch (protoHint) {
 				case 'udp4': protValue = 0; break;
@@ -452,7 +442,7 @@ function ov_conf_import() {
 				case 'tcp6': protValue = 3; break;
 				case 'tcp':  protValue = isIPv6 ? 3 : 1; break;
 				case 'udp':  protValue = isIPv6 ? 2 : 0; break;
-				default:     protValue = isIPv6 ? 2 : 0; break; // udp по умолчанию
+				default:     protValue = isIPv6 ? 2 : 0; break; // udp on default
 			}
 
 			document.querySelector('[name="vpnc_ov_prot"]').value = protValue;
@@ -522,12 +512,11 @@ function ov_conf_import() {
 		if (certBlocks['tc']) document.querySelector('[name="vpnc_ov_atls"]').value = 2;
 		if (certBlocks['ctc2']) document.querySelector('[name="vpnc_ov_atls"]').value = 3;
 
-		// ===== Заполнение сертификатов =====
 		if (certBlocks['ca']) document.querySelector('[name="ovpncli.ca.crt"]').value = certBlocks['ca'];
 		if (certBlocks['cert']) document.querySelector('[name="ovpncli.client.crt"]').value = certBlocks['cert'];
 		if (certBlocks['key']) document.querySelector('[name="ovpncli.client.key"]').value = certBlocks['key'];
 		if (certBlocks['ta']) document.querySelector('[name="ovpncli.ta.key"]').value = certBlocks['ta'];
-		// тут непонятно, не протестировано
+
 		if (certBlocks['tc']) document.querySelector('[name="ovpncli.ta.key"]').value = certBlocks['tc'];
 		if (certBlocks['ctc2']) document.querySelector('[name="ovpncli.ta.key"]').value = certBlocks['ctc2'];
 
@@ -565,10 +554,6 @@ function getHash(){
 	return ('#'+arrHashes[0]);
 }
 
-function get_wg_action_mode() {
-	return (document.form.vpnc_type.value == "4") ? ' awg_action ' : ' wg_action ';
-}
-
 function wg_pubkey(){
 	if (!login_safe())
 		return false;
@@ -580,7 +565,7 @@ function wg_pubkey(){
 
 	$j.post('/apply.cgi',
 	{
-		'action_mode': get_wg_action_mode(),
+		'action_mode': ' wg_action ',
 		'action': 'pubkey',
 		'privkey': document.form.vpnc_wg_if_private.value
 	},
@@ -595,7 +580,7 @@ function wg_genkey(){
 
 	$j.post('/apply.cgi',
 	{
-		'action_mode': get_wg_action_mode(),
+		'action_mode': ' wg_action ',
 		'action': 'genkey'
 	},
 	function(response){
@@ -603,7 +588,7 @@ function wg_genkey(){
 
 		$j.post('/apply.cgi',
 		{
-			'action_mode': get_wg_action_mode(),
+			'action_mode': ' wg_action ',
 			'action': 'pubkey',
 			'privkey': document.form.vpnc_wg_if_private.value
 		},
@@ -611,6 +596,7 @@ function wg_genkey(){
 			document.form.vpnc_wg_if_public.value = response;
 		});
 	});
+	document.form.vpnc_wg_if_private.focus();
 }
 
 function wg_genpsk(){
@@ -619,12 +605,33 @@ function wg_genpsk(){
 
 	$j.post('/apply.cgi',
 	{
-		'action_mode': get_wg_action_mode(),
+		'action_mode': ' wg_action ',
 		'action': 'genpsk'
 	},
 	function(response){
 		document.form.vpnc_wg_if_preshared.value = response;
 	});
+	document.form.vpnc_wg_if_preshared.focus();
+}
+
+function wg_genhpk(){
+	if (!login_safe())
+		return false;
+
+	$j.post('/apply.cgi',
+	{
+		'action_mode': ' wg_action ',
+		'action': 'genkey'
+	},
+	function(response){
+		document.form.vpnc_awg_headerprotectionkey.value = response;
+	});
+	document.form.vpnc_awg_headerprotectionkey.focus();
+}
+
+async function loadJSON(fileName) {
+	const response = await fetch(fileName);
+	return await response.json();
 }
 
 function wg_conf_import() {
@@ -636,7 +643,7 @@ function wg_conf_import() {
 		return;
 	}
 
-	if (fileInput.files[0].size > 8192) {
+	if( fileInput.files[0].size > 8192) {
 		alert("File is too big (max 8KB)");
 		return;
 	}
@@ -645,115 +652,262 @@ function wg_conf_import() {
 
 	reader.onload = function(e) {
 		const content = e.target.result;
-		var iface = {};
-		var peer = {};
-		var section = "";
+		var settings = {};
 
-		const lines = content.split(/\r?\n/);
+		const lines = content.split('\n');
 		lines.forEach(line => {
 			line = line.trim();
-			if (!line || line.startsWith('#') || line.startsWith(';'))
-				return;
-
-			if (line.startsWith('[') && line.endsWith(']')) {
-				section = line.substring(1, line.length - 1).trim().toLowerCase();
-				return;
-			}
+			if (!line || line.startsWith('#')) return;
 
 			const separatorIndex = line.indexOf('=');
-			if (separatorIndex <= 0)
-				return;
-
-			const key = line.substring(0, separatorIndex).trim().toLowerCase();
-			let value = line.substring(separatorIndex + 1).trim();
-			const hashIndex = value.indexOf('#');
-			const semicolonIndex = value.indexOf(';');
-			let commentIndex = -1;
-			if (hashIndex >= 0)
-				commentIndex = hashIndex;
-			if (semicolonIndex >= 0 && (commentIndex < 0 || semicolonIndex < commentIndex))
-				commentIndex = semicolonIndex;
-			if (commentIndex >= 0)
-				value = value.substring(0, commentIndex).trim();
-
-			if (!value)
-				return;
-
-			if (section == "peer") {
-				if (typeof peer[key] === "undefined")
-					peer[key] = value;
-			} else {
-				iface[key] = value;
+			if (separatorIndex > 0) {
+				const key = line.substring(0, separatorIndex).trim().toLowerCase();
+				const value = line.substring(separatorIndex + 1).trim();
+				settings[key] = value;
 			}
 		});
 
 		document.form.vpnc_wg_if_addr.value = "";
 		document.form.vpnc_wg_if_private.value = "";
 		document.form.vpnc_wg_if_preshared.value = "";
-		document.form.vpnc_wg_mtu.value = "<% nvram_get_x("", "vpnc_wg_mtu"); %>";
+		document.form.vpnc_wg_mtu.value = "1280";
 		document.form.vpnc_wg_peer_public.value = "";
 		document.form.vpnc_wg_peer_endpoint.value = "";
-		document.form.vpnc_wg_peer_port.value = "";
-		document.form.vpnc_wg_peer_keepalive.value = "";
-		document.form.vpnc_wg_peer_allowedips.value = "";
+		document.form.vpnc_wg_peer_port.value = "51820";
+		document.form.vpnc_wg_peer_keepalive.value = "25";
+		document.form.vpnc_wg_peer_allowedips.value = "0.0.0.0/0, ::/0";
 		document.form.vpnc_wg_if_dns.value = "";
-		document.form.vpnc_awg_jc.value = "";
-		document.form.vpnc_awg_jmin.value = "";
-		document.form.vpnc_awg_jmax.value = "";
-		document.form.vpnc_awg_s1.value = "";
-		document.form.vpnc_awg_s2.value = "";
-		document.form.vpnc_awg_h1.value = "";
-		document.form.vpnc_awg_h2.value = "";
-		document.form.vpnc_awg_h3.value = "";
-		document.form.vpnc_awg_h4.value = "";
-		document.form.vpnc_awg_i1.value = "";
 
-		if (iface.address) document.form.vpnc_wg_if_addr.value = iface.address;
-		if (iface.privatekey) document.form.vpnc_wg_if_private.value = iface.privatekey;
-		if (peer.presharedkey) document.form.vpnc_wg_if_preshared.value = peer.presharedkey;
-		if (iface.mtu) document.form.vpnc_wg_mtu.value = iface.mtu;
-		if (peer.publickey) document.form.vpnc_wg_peer_public.value = peer.publickey;
-		if (peer.endpoint) {
-			if (peer.endpoint.startsWith('[')) {
-				const ipv6Separator = peer.endpoint.lastIndexOf(']:');
-				if (ipv6Separator > 0) {
-					document.form.vpnc_wg_peer_endpoint.value = peer.endpoint.substring(0, ipv6Separator + 1);
-					document.form.vpnc_wg_peer_port.value = peer.endpoint.substring(ipv6Separator + 2);
-				} else {
-					document.form.vpnc_wg_peer_endpoint.value = peer.endpoint;
-				}
-			} else {
-				const separatorIndex = peer.endpoint.lastIndexOf(':');
-				if (separatorIndex > 0 && peer.endpoint.indexOf(':') == separatorIndex) {
-					document.form.vpnc_wg_peer_endpoint.value = peer.endpoint.substring(0, separatorIndex);
-					document.form.vpnc_wg_peer_port.value = peer.endpoint.substring(separatorIndex + 1);
-				} else {
-					document.form.vpnc_wg_peer_endpoint.value = peer.endpoint;
-				}
-			}
+		if (settings.address) document.form.vpnc_wg_if_addr.value = settings.address;
+		if (settings.privatekey) document.form.vpnc_wg_if_private.value = settings.privatekey;
+		if (settings.presharedkey) document.form.vpnc_wg_if_preshared.value = settings.presharedkey;
+		wg_pubkey();
+		if (settings.mtu) document.form.vpnc_wg_mtu.value = settings.mtu;
+		if (settings.publickey) document.form.vpnc_wg_peer_public.value = settings.publickey;
+		if (settings.endpoint) {
+			const separatorIndex = settings.endpoint.lastIndexOf(':');
+			if (separatorIndex > 0) {
+				document.form.vpnc_wg_peer_endpoint.value = settings.endpoint.substring(0, separatorIndex);
+				document.form.vpnc_wg_peer_port.value = settings.endpoint.substring(separatorIndex + 1);
+			} else
+				document.form.vpnc_wg_peer_endpoint.value = settings.endpoint;
 		}
-		if (peer.persistentkeepalive) document.form.vpnc_wg_peer_keepalive.value = peer.persistentkeepalive;
-		if (peer.allowedips) document.form.vpnc_wg_peer_allowedips.value = peer.allowedips;
-		if (iface.dns) document.form.vpnc_wg_if_dns.value = iface.dns;
-		if (iface.jc) document.form.vpnc_awg_jc.value = iface.jc;
-		if (iface.jmin) document.form.vpnc_awg_jmin.value = iface.jmin;
-		if (iface.jmax) document.form.vpnc_awg_jmax.value = iface.jmax;
-		if (iface.s1) document.form.vpnc_awg_s1.value = iface.s1;
-		if (iface.s2) document.form.vpnc_awg_s2.value = iface.s2;
-		if (iface.h1) document.form.vpnc_awg_h1.value = iface.h1;
-		if (iface.h2) document.form.vpnc_awg_h2.value = iface.h2;
-		if (iface.h3) document.form.vpnc_awg_h3.value = iface.h3;
-		if (iface.h4) document.form.vpnc_awg_h4.value = iface.h4;
-		if (iface.i1) document.form.vpnc_awg_i1.value = iface.i1;
+		if (settings.persistentkeepalive) document.form.vpnc_wg_peer_keepalive.value = settings.persistentkeepalive;
+		if (settings.allowedips) document.form.vpnc_wg_peer_allowedips.value = settings.allowedips;
+		if (settings.dns) document.form.vpnc_wg_if_dns.value = settings.dns;
 
-		try {
-			wg_pubkey();
-		} catch (err) {
-			if (window.console && console.warn)
-				console.warn("Failed to generate public key during import:", err);
+		if (found_app_awg()) {
+			loadJSON('amneziawg.json')
+				.then(data => {
+					const fields = [
+						'jc', 'jmin', 'jmax',
+						'i1', 'i2', 'i3', 'i4', 'i5',
+						'h1', 'h2', 'h3', 'h4',
+						's1', 's2', 's3', 's4',
+						'contentpaddingaddition', 'headerprotectionkey',
+						'rekeyaftertime', 'rekeytimeout', 'rejectaftertime',
+						'keepalivetimeout', 'maxhandshakeattempts',
+						'randomtrailers', 'disablecookies'
+					];
+					const normalizeMap = {
+						'0': '0', 'off': '0',
+						'1': '1', 'on': '1'
+					};
+
+					fields.forEach(field => {
+						let value = settings[field] || data[0][field] || '';
+
+						if (field === 'randomtrailers' || field === 'disablecookies') {
+							value = normalizeMap[value] ?? '0';
+						}
+
+						document.form[`vpnc_awg_${field}`].value = value;
+					});
+				});
 		}
 	};
 	reader.readAsText(file);
+}
+
+function vpnc_access_control() {
+	// ===== clients list =====
+	let allowed_list, added_list, allowed, added, result, map
+
+	const ipmonitor = [<% get_static_client(); %>];
+
+	allowed_list = "<% nvram_get_x("", "vpnc_clients_allowed"); %>";
+	added_list = "<% nvram_get_x("", "vpnc_clients"); %>";
+
+	allowed = allowed_list.replace(/\s+/g, '').split(',')
+		.filter(Boolean)
+		.map(ip => ip);
+	added = added_list.replace(/\s+/g, '').split(',')
+		.filter(Boolean)
+		.filter(ip => !allowed.includes(ip))
+		.map(ip => ip);
+
+	const clients = [
+		...allowed.map(ip => ( {text: ip, checked: true } )),
+		...added.map(ip => ( {text: ip, checked: false } )),
+		...ipmonitor
+			.filter(ip => ip[0])
+			.filter(ip => !allowed.includes(ip[0]))
+			.filter(ip => !added.includes(ip[0]))
+			.map(item => ( {text: item[0], title: item[2] ?? '*', checked: false } )),
+	];
+
+	const sel_style = getComputedStyle(document.querySelector('select'));
+
+	$j('#vpnc_clients').multiSelectDropdown({
+		items: clients,
+		placeholder: "<#ZapretWORestrictions#>",
+		width: '318px',
+		allowDelete: true,
+		allowAdd: true,
+		addSuggestionText: '<#CTL_add#>',
+		removeSpaces: true,
+		allowedItems: '^(?:(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)\.){3}(?:25[0-5]|2[0-4][0-9]|[01]?[0-9][0-9]?)(?:\/([0-9]|[1-2][0-9]|3[0-2]))?$',
+		allowedAlert: '<#LANHostConfig_x_DDNS_alarm_9#>',
+		onChange: function(selected){
+			document.form.vpnc_clients_allowed.value = selected.join(',');
+			document.form.vpnc_clients.value = this.multiSelectDropdown('getAllItems')
+				.filter(item => !item.title)
+				.map(item => item.text)
+				.join(',');
+		}
+	}).css({
+		color: sel_style.color,
+		backgroundColor: sel_style.backgroundColor,
+		border: sel_style.border,
+		borderRadius: sel_style.borderRadius,
+		borderColor: sel_style.borderColor
+	});
+
+	// ===== ipset lists =====
+	if (!found_support_ipset())
+		return;
+
+	const excludeNames = new Set([
+		"nozapret", "nozapret6", "nozapret.list",
+		"vpn.remote", "vpn.exclude", "vpn.clients", "vpn.remote.list", "vpn.exclude.list",
+		"tor.remote", "tor.exclude", "tor.clients"
+	]);
+
+	allowed_list = "<% nvram_get_x("", "vpnc_ipset_allowed"); %>";
+	allowed = allowed_list.replace(/\s+/g, '').split(',')
+		.filter(Boolean)
+		.map(item => ({text: item, checked: true }));
+
+	map = new Map(
+		allowed.map(item => [item.text, {...item, title: ""}])
+	);
+
+	for (const item of IPSetList) {
+		if (excludeNames.has(item.name)) {
+			continue;
+		}
+
+		// russian word declension...
+		const title = item.entries
+			? `${item.entries} ${declOfNum(item.entries, ['<#Entries1#>', '<#Entries2#>', '<#Entries#>'])}`
+			: "";
+
+		if (map.has(item.name)) {
+			map.get(item.name).title = title;
+		} else {
+			map.set(item.name, {text: item.name, title, checked: false});
+		}
+	}
+
+	result = [...map.values()].sort((a, b) => {
+		if (a.checked !== b.checked) {
+			return a.checked ? -1 : 1;
+		}
+
+		const aUpper = a.text[0] === a.text[0].toUpperCase();
+		const bUpper = b.text[0] === b.text[0].toUpperCase();
+
+		if (aUpper !== bUpper) {
+			return aUpper ? -1 : 1;
+		}
+
+		return a.text.localeCompare(b.text);
+	});
+
+	$j('#vpnc_ipset').multiSelectDropdown({
+		items: result,
+		placeholder: "<#Select_menu_default#>",
+		width: '318px',
+		allowDelete: false,
+		allowAdd: false,
+		onChange: function(selected){
+			document.form.vpnc_ipset_allowed.value = selected.join(',');
+		}
+	}).css({
+		color: sel_style.color,
+		backgroundColor: sel_style.backgroundColor,
+		border: sel_style.border,
+		borderRadius: sel_style.borderRadius,
+		borderColor: sel_style.borderColor
+	});
+
+	allowed_list = "<% nvram_get_x("", "vpnc_ipset_exclude"); %>";
+	allowed = allowed_list.replace(/\s+/g, '').split(',')
+		.filter(Boolean)
+		.map(item => ({text: item, checked: true }));
+
+	map = new Map(
+		allowed.map(item => [item.text, {...item, title: ""}])
+	);
+
+	for (const item of IPSetList) {
+		if (excludeNames.has(item.name)) {
+			continue;
+		}
+
+		// russian word declension...
+		const title = item.entries
+			? `${item.entries} ${declOfNum(item.entries, ['<#Entries1#>', '<#Entries2#>', '<#Entries#>'])}`
+			: "";
+
+		if (map.has(item.name)) {
+			map.get(item.name).title = title;
+		} else {
+			map.set(item.name, {text: item.name, title, checked: false});
+		}
+	}
+
+	result = [...map.values()].sort((a, b) => {
+		if (a.checked !== b.checked) {
+			return a.checked ? -1 : 1;
+		}
+
+		const aUpper = a.text[0] === a.text[0].toUpperCase();
+		const bUpper = b.text[0] === b.text[0].toUpperCase();
+
+		if (aUpper !== bUpper) {
+			return aUpper ? -1 : 1;
+		}
+
+		return a.text.localeCompare(b.text);
+	});
+
+	$j('#vpnc_ipset_exclude').multiSelectDropdown({
+		items: result,
+		placeholder: "<#Select_menu_default#>",
+		width: '318px',
+		allowDelete: false,
+		allowAdd: false,
+		onChange: function(selected){
+			document.form.vpnc_ipset_exclude.value = selected.join(',');
+		}
+	}).css({
+		color: sel_style.color,
+		backgroundColor: sel_style.backgroundColor,
+		border: sel_style.border,
+		borderRadius: sel_style.borderRadius,
+		borderColor: sel_style.borderColor
+	});
 }
 
 </script>
@@ -761,10 +915,6 @@ function wg_conf_import() {
 <style>
     .caption-bold {
         font-weight: bold;
-    }
-    .hint-nowrap {
-        color: #888;
-        white-space: nowrap;
     }
 </style>
 
@@ -867,7 +1017,6 @@ function wg_conf_import() {
                                             <option value="1" <% nvram_match_x("", "vpnc_type", "1","selected"); %>>L2TP (w/o IPSec)</option>
                                             <option value="2" <% nvram_match_x("", "vpnc_type", "2","selected"); %>>OpenVPN</option>
                                             <option value="3" <% nvram_match_x("", "vpnc_type", "3","selected"); %>>Wireguard</option>
-                                            <option value="4" <% nvram_match_x("", "vpnc_type", "4","selected"); %>>AmneziaWG</option>
                                         </select>
                                         <span id="certs_hint" style="display:none" class="label label-warning"><#OVPN_Hint#></span>
                                     </td>
@@ -925,8 +1074,8 @@ function wg_conf_import() {
                                             <tr>
                                                 <th><#VPNC_WG_KeepAlive#>:</th>
                                                 <td>
-                                                    <input type="text" name="vpnc_wg_peer_keepalive" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_wg_peer_keepalive"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..65535 ]</span>
+                                                    <input type="text" name="vpnc_wg_peer_keepalive" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_wg_peer_keepalive"); %>" onKeyPress="return is_string(this,event);"/>
+                                                    &nbsp;<span style="color:#888;">[ 0..65535 ]</span>
                                                 </td>
                                             </tr>
                                             <tr>
@@ -964,7 +1113,7 @@ function wg_conf_import() {
                                             <tr>
                                                 <th><#WG_Preshared_key#>:</th>
                                                 <td>
-                                                    <input type="text" name="vpnc_wg_if_preshared" class="input" maxlength="44" size="32" value="<% nvram_get_x("", "vpnc_wg_if_preshared"); %>" onKeyPress="return is_string(this,event);"/>
+                                                    <input style="-webkit-text-security: disc;" onfocus="vpnc_wg_if_preshared.style='-webkit-text-security: unset;'" onblur="vpnc_wg_if_preshared.style='-webkit-text-security: disc;';" type="text" name="vpnc_wg_if_preshared" class="input" maxlength="44" size="32" value="<% nvram_get_x("", "vpnc_wg_if_preshared"); %>" onKeyPress="return is_string(this,event);"/>
                                                     <input type="button" class="btn btn-mini" style="outline:0" onclick="wg_genpsk();" value="<#CTL_refresh#>"/>
                                                 </td>
                                             </tr>
@@ -982,81 +1131,6 @@ function wg_conf_import() {
                                                 </td>
                                             </tr>
                                         </table>
-                                        <table id="row_vpnc_awg" width="100%" style="margin-top: 10px; margin-bottom: -8px; display: none;">
-                                            <tr>
-                                                <th colspan="2" style="background-color: #E3E3E3;">AmneziaWG</th>
-                                            </tr>
-                                            <tr>
-                                                <th width="50%">Jc:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_jc" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_awg_jc"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..65535 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>Jmin:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_jmin" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_awg_jmin"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..65535 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>Jmax:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_jmax" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_awg_jmax"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..65535 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>S1:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_s1" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_awg_s1"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..65535 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>S2:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_s2" class="input" maxlength="5" size="32" value="<% nvram_get_x("", "vpnc_awg_s2"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..65535 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>H1:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_h1" class="input" maxlength="10" size="32" value="<% nvram_get_x("", "vpnc_awg_h1"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..4294967295 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>H2:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_h2" class="input" maxlength="10" size="32" value="<% nvram_get_x("", "vpnc_awg_h2"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..4294967295 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>H3:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_h3" class="input" maxlength="10" size="32" value="<% nvram_get_x("", "vpnc_awg_h3"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..4294967295 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>H4:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_h4" class="input" maxlength="10" size="32" value="<% nvram_get_x("", "vpnc_awg_h4"); %>" onKeyPress="return is_number(this,event);"/>
-                                                    &nbsp;<span class="hint-nowrap">[ 0..4294967295 ]</span>
-                                                </td>
-                                            </tr>
-                                            <tr>
-                                                <th>I1:</th>
-                                                <td>
-                                                    <input type="text" name="vpnc_awg_i1" class="input" maxlength="8192" size="32" value="<% nvram_get_x("", "vpnc_awg_i1"); %>"/>
-                                                    &nbsp;<span class="hint-nowrap">[ &lt;b 0x...&gt; ]</span>
-                                                </td>
-                                            </tr>
-                                        </table>
                                     </td>
                                 </tr>
 
@@ -1064,8 +1138,8 @@ function wg_conf_import() {
                                     <th><#OVPN_Prot#></th>
                                     <td>
                                         <select name="vpnc_ov_prot" class="input">
-                                            <option value="0" <% nvram_match_x("", "vpnc_ov_prot", "0","selected"); %>>UDP over IPv4</option>
-                                            <option value="1" <% nvram_match_x("", "vpnc_ov_prot", "1","selected"); %>>TCP over IPv4 (*)</option>
+                                            <option value="0" <% nvram_match_x("", "vpnc_ov_prot", "0","selected"); %>>UDP over IPv4 (*)</option>
+                                            <option value="1" <% nvram_match_x("", "vpnc_ov_prot", "1","selected"); %>>TCP over IPv4</option>
                                             <option value="2" <% nvram_match_x("", "vpnc_ov_prot", "2","selected"); %>>UDP over IPv6</option>
                                             <option value="3" <% nvram_match_x("", "vpnc_ov_prot", "3","selected"); %>>TCP over IPv6</option>
                                             <option value="4" <% nvram_match_x("", "vpnc_ov_prot", "4","selected"); %>>UDP both</option>
@@ -1187,7 +1261,7 @@ function wg_conf_import() {
                                 <tr id="row_vpnc_ov_ncp_clist" style="display:none">
                                     <th><#OVPN_NCP_clist#></th>
                                     <td>
-                                        <input type="text" maxlength="256" size="15" name="vpnc_ov_ncp_clist" class="input" style="width: 286px;" value="<% nvram_get_x("", "vpnc_ov_ncp_clist"); %>" onkeypress="return is_string(this,event);"/>
+                                        <input type="text" maxlength="256" size="15" name="vpnc_ov_ncp_clist" class="input" style="width: 310px;" value="<% nvram_get_x("", "vpnc_ov_ncp_clist"); %>" onkeypress="return is_string(this,event);"/>
                                     </td>
                                 </tr>
                                 <tr id="row_vpnc_ov_compress" style="display:none">
@@ -1231,6 +1305,267 @@ function wg_conf_import() {
                                     </td>
                                 </tr>
                             </table>
+
+                            <table class="table" id="tbl_vpnc_amnezia" style="display: none">
+                                <tr>
+                                    <th colspan="2" style="background-color: #E3E3E3;"><#AmneziaWG_Params#></th>
+                                </tr>
+                                <tr>
+                                    <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,26,5);">Disable cookies</a>:</th>
+                                    <td>
+                                        <select name="vpnc_awg_disablecookies" id="vpnc_awg_disablecookies" class="input">
+                                            <option value="0" <% nvram_match_x("", "vpnc_awg_disablecookies", "0","selected"); %>><#CTL_Disabled#></option>
+                                            <option value="1" <% nvram_match_x("", "vpnc_awg_disablecookies", "1","selected"); %>><#CTL_Enabled#></option>
+                                        </select>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding-left: 0px; padding-right: 0px">
+                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_amnezia_junk')"><span style="padding-left: 8px"><#AmneziaWG_JunkPackets#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <table width="100%" id="spoiler_vpnc_amnezia_junk" style="display: none; border: 0px">
+                                            <tr>
+                                                <th style="border: 0px" width="50%">Jc, <#AmneziaWG_Jc#>:</th>
+                                                <td style="border: 0px">
+                                                    <input name="vpnc_awg_jc" value="<% nvram_get_x("", "vpnc_awg_jc"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..128 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Jmin, <#AmneziaWG_Jmin#>:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_jmin" value="<% nvram_get_x("", "vpnc_awg_jmin"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..1024 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Jmax, <#AmneziaWG_Jmax#>:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_jmax" value="<% nvram_get_x("", "vpnc_awg_jmax"); %>">
+                                                    &nbsp;<span style="color:#888;">[ Jmax > Jmin ]</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding-left: 0px; padding-right: 0px">
+                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_amnezia_headers')"><span style="padding-left: 8px"><#AmneziaWG_HeadersMod#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <table width="100%" id="spoiler_vpnc_amnezia_headers" style="display: none; border: 0px">
+                                            <tr>
+                                                <th style="border: 0px" width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,26,3);">Header protection key</a>:</th>
+                                                <td style="border: 0px">
+                                                    <input style="-webkit-text-security: disc;" onfocus="vpnc_awg_headerprotectionkey.style='-webkit-text-security: unset;'" onblur="vpnc_awg_headerprotectionkey.style='-webkit-text-security: disc;';" type="text" name="vpnc_awg_headerprotectionkey" class="input" maxlength="44" size="32" value="<% nvram_get_x("", "vpnc_awg_headerprotectionkey"); %>" onKeyPress="return is_string(this,event);"/>
+                                                    <input type="button" class="btn btn-mini" style="outline:0" onclick="wg_genhpk();" value="<#CTL_refresh#>"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Content padding addition:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_contentpaddingaddition" value="<% nvram_get_x("", "vpnc_awg_contentpaddingaddition"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..100 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,26,4);">Random trailers</a>:</th>
+                                                <td>
+                                                    <select name="vpnc_awg_randomtrailers" id="vpnc_awg_randomtrailers" class="input">
+                                                        <option value="0" <% nvram_match_x("", "vpnc_awg_randomtrailers", "0","selected"); %>><#CTL_Disabled#></option>
+                                                        <option value="1" <% nvram_match_x("", "vpnc_awg_randomtrailers", "1","selected"); %>><#CTL_Enabled#></option>
+                                                    </select>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Init header, H1:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_h1" value="<% nvram_get_x("", "vpnc_awg_h1"); %>">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Response header, H2:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_h2" value="<% nvram_get_x("", "vpnc_awg_h2"); %>">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Cookie header, H3:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_h3" value="<% nvram_get_x("", "vpnc_awg_h3"); %>">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Data header, H4:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_h4" value="<% nvram_get_x("", "vpnc_awg_h4"); %>">
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Init random increment, S1:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_s1" value="<% nvram_get_x("", "vpnc_awg_s1"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..256 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Response random increment, S2:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_s2" value="<% nvram_get_x("", "vpnc_awg_s2"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..256 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Cookie random increment, S3:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_s3" value="<% nvram_get_x("", "vpnc_awg_s3"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..256 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Data random increment, S4:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_s4" value="<% nvram_get_x("", "vpnc_awg_s4"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..32 ]</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding-left: 0px; padding-right: 0px">
+                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_amnezia_i1')"><span style="padding-left: 8px"><#AmneziaWG_ObfuscationProto#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <table width="100%" id="spoiler_vpnc_amnezia_i1" style="display: none; border: 0px;">
+                                            <tr>
+                                                <th style="border: 0px" width="50%"><#AmneziaWG_Obfuscation#> I1:</th>
+                                                <td style="border: 0px">
+                                                    <input style="width: 310px" type="text" name="vpnc_awg_i1" class="input" maxlength="4096" size="32" value="<% nvram_get_x("", "vpnc_awg_i1"); %>" onKeyPress="return is_string(this,event);"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th><#AmneziaWG_Obfuscation#> I2:</th>
+                                                <td>
+                                                    <input style="width: 310px;" type="text" name="vpnc_awg_i2" class="input" maxlength="512" size="32" value="<% nvram_get_x("", "vpnc_awg_i2"); %>" onKeyPress="return is_string(this,event);"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th><#AmneziaWG_Obfuscation#> I3:</th>
+                                                <td>
+                                                    <input style="width: 310px;" type="text" name="vpnc_awg_i3" class="input" maxlength="512" size="32" value="<% nvram_get_x("", "vpnc_awg_i3"); %>" onKeyPress="return is_string(this,event);"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th><#AmneziaWG_Obfuscation#> I4:</th>
+                                                <td>
+                                                    <input style="width: 310px;" type="text" name="vpnc_awg_i4" class="input" maxlength="512" size="32" value="<% nvram_get_x("", "vpnc_awg_i4"); %>" onKeyPress="return is_string(this,event);"/>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th><#AmneziaWG_Obfuscation#> I5:</th>
+                                                <td>
+                                                    <input style="width: 310px;" type="text" name="vpnc_awg_i5" class="input" maxlength="512" size="32" value="<% nvram_get_x("", "vpnc_awg_i5"); %>" onKeyPress="return is_string(this,event);"/>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2" style="padding: 8px 0 0 0">
+                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_amnezia_timeouts')"><span style="padding-left: 8px"><#AmneziaWG_Timeouts#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <table width="100%" id="spoiler_vpnc_amnezia_timeouts" style="display: none; border: 0px">
+
+                                            <tr>
+                                                <th style="border: 0px" width="50%">Rekey after time, <#Second#>:</th>
+                                                <td style="border: 0px">
+                                                    <input name="vpnc_awg_rekeyaftertime" value="<% nvram_get_x("", "vpnc_awg_rekeyaftertime"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..300 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Rekey timeout, <#Second#>:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_rekeytimeout" value="<% nvram_get_x("", "vpnc_awg_rekeytimeout"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..300 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Reject after time, <#Second#>:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_rejectaftertime" value="<% nvram_get_x("", "vpnc_awg_rejectaftertime"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..300 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th>Keepalive timeout, <#Second#>:</th>
+                                                <td>
+                                                    <input name="vpnc_awg_keepalivetimeout" value="<% nvram_get_x("", "vpnc_awg_keepalivetimeout"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..300 ]</span>
+                                                </td>
+                                            </tr>
+                                            <tr>
+                                                <th style="padding-bottom: 0px">Max handshake attempts:</th>
+                                                <td style="padding-bottom: 0px">
+                                                    <input name="vpnc_awg_maxhandshakeattempts" value="<% nvram_get_x("", "vpnc_awg_maxhandshakeattempts"); %>">
+                                                    &nbsp;<span style="color:#888;">[ 0..300 ]</span>
+                                                </td>
+                                            </tr>
+                                        </table>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <table class="table" id="tbl_vpnc_access_control" style="margin-bottom: 10px; display: none">
+                                <tr>
+                                    <th colspan="2" style="background-color: #E3E3E3;"><#VPNC_AccessControl#></th>
+                                </tr>
+                                <tr>
+                                    <th width="50%"><#VPNC_ClientsList#>:</th>
+                                    <td>
+                                        <span id="vpnc_clients"></span>
+                                        <input type="hidden" name="vpnc_clients" value="<% nvram_get_x("", "vpnc_clients"); %>">
+                                        <input type="hidden" name="vpnc_clients_allowed" value="<% nvram_get_x("", "vpnc_clients_allowed"); %>">
+                                    </td>
+                                </tr>
+                                <tr id="row_vpnc_ipset" style="display: none">
+                                    <th width="50%"><#VPNC_IpsetList#>:</th>
+                                    <td>
+                                        <span id="vpnc_ipset"></span>
+                                        <input type="hidden" name="vpnc_ipset_allowed" value="<% nvram_get_x("", "vpnc_ipset_allowed"); %>">
+                                    </td>
+                                </tr>
+
+                                <tr id="row_vpnc_ipset_exclude" style="display: none">
+                                    <th width="50%"><#VPNC_IpsetExcludeList#>:</th>
+                                    <td>
+                                        <span id="vpnc_ipset_exclude"></span>
+                                        <input type="hidden" name="vpnc_ipset_exclude" value="<% nvram_get_x("", "vpnc_ipset_exclude"); %>">
+                                    </td>
+                                </tr>
+
+                                <tr>
+                                    <td colspan="2">
+                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_remote_network')"><span><#VPNC_RNet_List#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <div id="spoiler_vpnc_remote_network" style="display: none">
+                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="scripts.vpnc_remote_network.list" style="font-family:'Courier New'; font-size:12px; resize:vertical;"><% nvram_dump("scripts.vpnc_remote_network.list",""); %></textarea>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2">
+                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_exclude_network')"><span><#VPNC_ExcludeList#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <div id="spoiler_vpnc_exclude_network" style="display: none">
+                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="scripts.vpnc_exclude_network.list" style="font-family:'Courier New'; font-size:12px; resize:vertical"><% nvram_dump("scripts.vpnc_exclude_network.list",""); %></textarea>
+                                        </div>
+                                    </td>
+                                </tr>
+
+                                <tr id="row_dipset" style="padding-bottom: 0px; display: none">
+                                    <td colspan="2">
+                                        <a href="javascript:spoiler_toggle('spoiler_dipset')"><span><#CustomConf#> "dnsmasq.ipset"</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <div id="spoiler_dipset" style="display:none;">
+                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="65536" class="span12" name="dnsmasq.dnsmasq.ipset" style="font-family:'Courier New'; font-size:12px; resize: vertical; margin-bottom: 0px"><% nvram_dump("dnsmasq.dnsmasq.ipset",""); %></textarea>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </table>
+
                             <table class="table" id="tbl_vpnc_server">
                                 <tr>
                                     <th colspan="2" style="background-color: #E3E3E3;"><#VPNC_VPNS#></th>
@@ -1249,7 +1584,7 @@ function wg_conf_import() {
                                 <tr id="vpnc_get_dns">
                                     <th id="vpnc_use_dns"><#VPNC_PDNS#></th>
                                     <td>
-                                        <select name="vpnc_pdns" class="input">
+                                        <select name="vpnc_pdns" class="input" style="width: 320px;">
                                             <option value="0" <% nvram_match_x("", "vpnc_pdns", "0","selected"); %>><#checkbox_No#></option>
                                             <option value="1" <% nvram_match_x("", "vpnc_pdns", "1","selected"); %>><#VPNC_PDNS_Item1#></option>
                                             <option value="2" <% nvram_match_x("", "vpnc_pdns", "2","selected"); %>><#VPNC_PDNS_Item2#></option>
@@ -1259,33 +1594,25 @@ function wg_conf_import() {
                                 <tr>
                                     <th><#VPNC_DGW#></th>
                                     <td>
-                                        <select name="vpnc_dgw" class="input">
+                                        <select name="vpnc_dgw" class="input" style="width: 320px;">
                                             <option value="0" <% nvram_match_x("", "vpnc_dgw", "0","selected"); %>><#checkbox_No#></option>
                                             <option value="1" <% nvram_match_x("", "vpnc_dgw", "1","selected"); %>><#checkbox_Yes#></option>
                                         </select>
                                     </td>
                                 </tr>
-                                <tr id="row_vpnc_remote_network" style="display: none">
-                                    <td colspan="2"">
-                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_remote_network')"><span><#VPNC_RNet_List#>:</span></a>
-                                        <div id="spoiler_vpnc_remote_network" style="display: none">
-                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="scripts.vpnc_remote_network.list" style="font-family:'Courier New'; font-size:12px; resize:vertical;"><% nvram_dump("scripts.vpnc_remote_network.list",""); %></textarea>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr id="row_vpnc_exclude_network" style="display: none">
-                                    <td colspan="2"">
-                                        <a href="javascript:spoiler_toggle('spoiler_vpnc_exclude_network')"><span><#VPNC_ExcludeList#>:</span></a>
-                                        <div id="spoiler_vpnc_exclude_network" style="display: none">
-                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="scripts.vpnc_exclude_network.list" style="font-family:'Courier New'; font-size:12px; resize:vertical;"><% nvram_dump("scripts.vpnc_exclude_network.list",""); %></textarea>
-                                        </div>
-                                    </td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2" style="padding-bottom: 0px;">
-                                        <a href="javascript:spoiler_toggle('spoiler_script')"><span><#RunPostVPNC#></span></a>
+                                <tr id="row_vpnc_server_script" style="display: none">
+                                    <td colspan="2">
+                                        <a href="javascript:spoiler_toggle('spoiler_script')"><span><#RunPostVPNC#></span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
                                         <div id="spoiler_script" style="display:none;">
                                             <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="scripts.vpnc_server_script.sh" style="font-family:'Courier New'; font-size:12px; resize:vertical;"><% nvram_dump("scripts.vpnc_server_script.sh",""); %></textarea>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <tr id="row_vpnc_post_script" style="display: none">
+                                    <td colspan="2">
+                                        <a href="javascript:spoiler_toggle('spoiler_post_script')"><span><#ZapretPostScript#>:</span> <i style="scale: 75%;" class="icon-chevron-down"></i></a>
+                                        <div id="spoiler_post_script" style="display:none;">
+                                            <textarea rows="16" wrap="off" spellcheck="false" maxlength="8192" class="span12" name="scripts.vpnc_post_script.sh" style="font-family:'Courier New'; font-size:12px; resize:vertical;"><% nvram_dump("scripts.vpnc_post_script.sh",""); %></textarea>
                                         </div>
                                     </td>
                                 </tr>
@@ -1297,8 +1624,8 @@ function wg_conf_import() {
                                 <tr>
                                     <th width="50%"><#VPNC_RNet#></th>
                                     <td>
-                                        <input type="text" maxlength="15" size="14" name="vpnc_rnet" style="width: 94px;" value="<% nvram_get_x("", "vpnc_rnet"); %>" onKeyPress="return is_ipaddr(this,event);" />&nbsp;/
-                                        <input type="text" maxlength="15" size="14" name="vpnc_rmsk" style="width: 94px;" value="<% nvram_get_x("", "vpnc_rmsk"); %>" onKeyPress="return is_ipaddr(this,event);" />
+                                        <input type="text" maxlength="15" size="14" name="vpnc_rnet" style="width: 145px;" value="<% nvram_get_x("", "vpnc_rnet"); %>" onKeyPress="return is_ipaddr(this,event);" />&nbsp;/
+                                        <input type="text" maxlength="15" size="14" name="vpnc_rmsk" style="width: 144px;" value="<% nvram_get_x("", "vpnc_rmsk"); %>" onKeyPress="return is_ipaddr(this,event);" />
                                     </td>
                                 </tr>
                             </table>

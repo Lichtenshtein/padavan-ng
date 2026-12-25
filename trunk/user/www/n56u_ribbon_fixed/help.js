@@ -179,7 +179,13 @@ helpcontent[22] = new Array("",
 // Other services
 helpcontent[23] = new Array("",
 				"<#Adm_Svc_iperf3_desc#>",
-				"<#TweaksWdg_desc#>");
+				"<#TweaksWdg_desc#>",
+				"<#Adm_Svc_lltd_desc#>",
+				"<#Adm_Svc_adsc_desc#>",
+				"<#Adm_Svc_vlmcsd_desc#>",
+				"<#Adm_Svc_crond_desc#>",
+ 				"<#Adm_Svc_wins_desc#>",
+				"<#Adm_System_telnetd_desc#>");
 
 // DDNS
 helpcontent[24] = new Array("",
@@ -192,16 +198,21 @@ helpcontent[24] = new Array("",
 // Anonymity and content filtering
 helpcontent[25] = new Array("",
 				"<#Adm_Svc_doh_desc#>",
-				"<#Adm_Svc_stubby_desc#>",
+				"<#Service_Stubby_Desc#>",
 				"<#Adm_Svc_zapret_desc#>",
 				"<#Adm_Svc_dnscrypt_desc#>",
 				"<#Adm_Svc_dnscrypt_force_dns_desc#>",
-				"<#Adm_Svc_dnscrypt_options_desc#>");
+				"<#Adm_Svc_dnscrypt_options_desc#>",
+				"<#Service_Stubby_Mode_Desc#>",
+				"<#Service_DNSCrypt_Mode_Desc#>");
 
 // VPN
 helpcontent[26] = new Array("",
 				"<#WG_External_address_desc#>",
-				"<#WG_Private_key_desc#>");
+				"<#WG_Private_key_desc#>",
+				"<#AmneziaWG_HeaderProtectionKey_desc#>",
+				"<#AmneziaWG_RandomTrailers_desc#>",
+				"<#AmneziaWG_DisableCookies_desc#>");
 
 function openTooltip(obj, hint_array_id, hint_show_id)
 {

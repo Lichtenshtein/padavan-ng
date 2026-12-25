@@ -421,7 +421,7 @@ function change_crond_enabled(){
                                             <th colspan="2" style="background-color: #E3E3E3;"><#Adm_System_term#></th>
                                         </tr>
                                         <tr>
-                                            <th width="50%"><#Adm_System_telnetd#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 23, 8);"><#Adm_System_telnetd#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="telnetd_on_of">
@@ -473,7 +473,7 @@ function change_crond_enabled(){
                                             <th colspan="2" style="background-color: #E3E3E3;"><#Adm_Svc_Windows_Internet_Name_Service#></th>
                                         </tr>
                                         <tr>
-                                            <th width="50%"><#Adm_Svc_wins#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 23, 7);"><#Adm_Svc_wins#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="wins_enable_on_of">
@@ -513,7 +513,7 @@ function change_crond_enabled(){
                                             <th colspan="2" style="background-color: #E3E3E3;"><#Adm_System_misc#></th>
                                         </tr>
                                         <tr id="row_vlmcsd">
-                                            <th width="50%"><#Adm_Svc_vlmcsd#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 23, 5);"><#Adm_Svc_vlmcsd#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="vlmcsd_enable_on_of">
@@ -541,7 +541,7 @@ function change_crond_enabled(){
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th><#Adm_Svc_lltd#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 23, 3);"><#Adm_Svc_lltd#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="lltd_enable_on_of">
@@ -555,7 +555,7 @@ function change_crond_enabled(){
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th><#Adm_Svc_adsc#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 23, 4);"><#Adm_Svc_adsc#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="adsc_enable_on_of">
@@ -569,7 +569,7 @@ function change_crond_enabled(){
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th><#Adm_Svc_crond#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 23, 6);"><#Adm_Svc_crond#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="crond_enable_on_of">

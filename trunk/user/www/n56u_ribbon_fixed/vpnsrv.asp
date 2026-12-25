@@ -67,8 +67,13 @@ function initial(){
 			o.remove(2);
 		}
 	}
-	if (!found_app_wg())
+
+	if (!found_app_wg()) {
 		$j("#vpns_type option[value='3']").remove();
+	} else {
+		if (found_app_awg())
+			$j("#vpns_type option[value='3']").html('AmneziaWG');
+	}
 
 	if (openssl_util_found() && login_safe()) {
 		if (!support_openssl_ec()) {
@@ -601,6 +606,7 @@ function wg_genkey(){
 			document.form.vpns_wg_public.value = response;
 		});
 	});
+	document.form.vpns_wg_private.focus();
 }
 
 function wg_client_genkey(){
@@ -700,9 +706,9 @@ function export_client_wg(num){
 
 	document.body.appendChild(a);
 	a.click();
-
 	document.body.removeChild(a);
-	URL.revokeObjectURL(url);
+
+	setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 function export_client_wg_qr(num){
@@ -797,7 +803,7 @@ function showACLList(vnet_show,rnet_show,is_openvpn, is_wg){
 				code += '<div id="wg_client' + i + '"></div>';
 				code += '</td>';
 				code += '<td style="border: 0 none; vertical-align: top; padding-right: 0px;">';
-				code += '<input id="wg_client_save' + i + '" type="button" onclick="export_client_wg(' + i + ');" value="Сохранить в файл" class="btn btn-success" style="width: 160px;">';
+				code += '<input id="wg_client_save' + i + '" type="button" onclick="export_client_wg(' + i + ');" value="<#CTL_onlysave#>" class="btn btn-success" style="width: 160px;">';
 				code += '<span style="padding-left: 8px;" id="wg_client_file' + i + '"></span>'
 				code += '<pre style="margin-top: 8px; line-height: 1.2em; font-size: 12px;" id="wg_client_config' + i + '"></pre>';
 				code += '</td></tr>';
@@ -1096,8 +1102,8 @@ function getHash(){
                                     <th><#OVPN_Prot#></th>
                                     <td>
                                         <select name="vpns_ov_prot" class="input">
-                                            <option value="0" <% nvram_match_x("", "vpns_ov_prot", "0","selected"); %>>UDP over IPv4</option>
-                                            <option value="1" <% nvram_match_x("", "vpns_ov_prot", "1","selected"); %>>TCP over IPv4 (*)</option>
+                                            <option value="0" <% nvram_match_x("", "vpns_ov_prot", "0","selected"); %>>UDP over IPv4 (*)</option>
+                                            <option value="1" <% nvram_match_x("", "vpns_ov_prot", "1","selected"); %>>TCP over IPv4</option>
                                             <option value="2" <% nvram_match_x("", "vpns_ov_prot", "2","selected"); %>>UDP over IPv6</option>
                                             <option value="3" <% nvram_match_x("", "vpns_ov_prot", "3","selected"); %>>TCP over IPv6</option>
                                             <option value="4" <% nvram_match_x("", "vpns_ov_prot", "4","selected"); %>>UDP both</option>
@@ -1195,8 +1201,8 @@ function getHash(){
                                     <td>
                                         <select name="vpns_ov_compress" class="input">
                                             <option value="0" <% nvram_match_x("", "vpns_ov_compress", "0","selected"); %>><#btn_Disable#></option>
-                                            <option value="1" <% nvram_match_x("", "vpns_ov_compress", "1","selected"); %>><#checkbox_No#> (*)</option>
-                                            <option value="2" <% nvram_match_x("", "vpns_ov_compress", "2","selected"); %>><#OVPN_COMPRESS_Item2#></option>
+                                            <option value="1" <% nvram_match_x("", "vpns_ov_compress", "1","selected"); %>><#checkbox_No#></option>
+                                            <option value="2" <% nvram_match_x("", "vpns_ov_compress", "2","selected"); %>><#OVPN_COMPRESS_Item2#> (*)</option>
                                             <option value="3" <% nvram_match_x("", "vpns_ov_compress", "3","selected"); %>><#OVPN_COMPRESS_Item3#></option>
                                             <option value="4" <% nvram_match_x("", "vpns_ov_compress", "4","selected"); %>><#OVPN_COMPRESS_Item4#></option>
                                         </select>

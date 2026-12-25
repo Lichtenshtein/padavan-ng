@@ -306,21 +306,21 @@ function checkEnter(e){
 
                                         <tbody id="row_ipset" style="border: none">
                                         <tr>
-                                            <th width="50%" style="padding-bottom: 12px;"><#Service_IPSet_Restore#>:</th>
+                                            <th width="50%"><#Service_IPSet_Restore#>:</th>
                                             <td>
                                                 <input style="display: none" type="file" accept=".json" id="fileInput" onChange="ipsetImport();" onclick="this.value=''">
                                                 <label for="fileInput" class="btn btn-info" style="width: 197px;"><#ChooseFile#></label>
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th style="padding-bottom: 12px"><#Service_IPSet_Save#>:</th>
+                                            <th><#Service_IPSet_Save#>:</th>
                                             <td>
                                                 <input type="button" onclick="ipsetExport();" value="<#CTL_onlysave#>" class="btn btn-success" style="width: 219px; outline: 0">
                                             </td>
                                         </tr>
                                         <tr>
-                                            <th style="padding-bottom: 18px"><#Service_IPSet_AutoUpdate#>:</th>
-                                            <td style="padding-bottom: 18px">
+                                            <th><#Service_IPSet_AutoUpdate#>:</th>
+                                            <td>
                                                 <select name="ipset_period" class="input">
                                                     <option value="6"   <% nvram_match_x("","ipset_period",  "6","selected"); %>>6 <#period_hours#></option>
                                                     <option value="12"  <% nvram_match_x("","ipset_period", "12","selected"); %>>12 <#period_hours#></option>
@@ -351,7 +351,7 @@ function checkEnter(e){
                                             </td>
                                         </tr>
                                         <tr>
-                                            <td colspan="2" style="padding: 0 0 18px 0; border: none">
+                                            <td colspan="2" style="padding: 0 0 0px 0; border: none">
                                                 <div id="IPSet_List_Block"></div>
                                             </td>
                                         </tr>
