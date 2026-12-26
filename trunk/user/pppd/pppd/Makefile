@@ -32,7 +32,7 @@ endif
 
 # CC = gcc
 #
-COPTS = -Os -pipe -Wall -g -ffunction-sections -fdata-sections
+COPTS = -Os -pipe -Wall -g0 -ffunction-sections -fdata-sections
 LIBS =
 
 # Uncomment the next 2 lines to include support for Microsoft's

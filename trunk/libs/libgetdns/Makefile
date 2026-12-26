@@ -5,6 +5,9 @@ SRC_URL = https://getdnsapi.net/dist/$(SRC_NAME).tar.gz
 
 #PKG_CONFIG_SYSROOT_DIR=$(STAGEDIR)
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 

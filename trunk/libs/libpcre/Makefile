@@ -3,6 +3,11 @@
 SRC_NAME = pcre-8.45
 SRC_URL = https://downloads.sourceforge.net/project/pcre/pcre/8.45/$(SRC_NAME).tar.bz2
 
+COPTS := -ffunction-sections -fdata-sections
+CFLAGS += $(COPTS)
+CXXFLAGS += $(COPTS)
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 

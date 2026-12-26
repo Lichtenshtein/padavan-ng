@@ -4,6 +4,11 @@ SRC_VER=4.1.1
 SRC_NAME=libqrencode-$(SRC_VER)
 SRC_URL=https://github.com/fukuchi/libqrencode/archive/refs/tags/v$(SRC_VER).tar.gz
 
+COPTS := -ffunction-sections -fdata-sections
+CFLAGS += $(COPTS)
+CXXFLAGS += $(COPTS)
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 

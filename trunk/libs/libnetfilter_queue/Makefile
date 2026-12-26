@@ -5,6 +5,9 @@ SRC_NAME=libnetfilter_queue-1.0.5
 SRC_URL=https://www.netfilter.org/pub/libnetfilter_queue/$(SRC_NAME).tar.bz2
 # https://github.com/openwrt/packages/tree/master/libs/libnetfilter-queue/patches
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 

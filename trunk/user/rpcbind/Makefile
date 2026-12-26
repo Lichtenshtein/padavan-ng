@@ -1,6 +1,6 @@
 SRC_NAME=rpcbind-1.2.6
 
-CFLAGS +=$(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 all: config_test

@@ -10,13 +10,13 @@ PPPSTATSRCS = pppstats.c
 PPPSTATOBJS = pppstats.o
 
 #CC = gcc
-COPTS = -O
+COPTS = -Os
 COMPILE_FLAGS = -I../include
 LIBS =
 
 INSTALL= install
 
-CFLAGS = $(COPTS) $(COMPILE_FLAGS)
+CFLAGS = $(CFLAGS) $(COMPILE_FLAGS)
 
 all: pppstats
 

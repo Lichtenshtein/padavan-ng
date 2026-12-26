@@ -1,3 +1,5 @@
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+LDFLAGS += -Wl,--gc-sections
 
 usbip_dir = libsrc src
 

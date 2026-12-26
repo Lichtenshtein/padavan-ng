@@ -4,8 +4,9 @@ SRC_VER = 1.71.0
 SRC_NAME = nghttp2-$(SRC_VER)
 SRC_URL = https://github.com/nghttp2/nghttp2/releases/download/v$(SRC_VER)/$(SRC_NAME).tar.xz
 
-CFLAGS += -fPIC
-CXXFLAGS += -fPIC
+CFLAGS += -ffunction-sections -fdata-sections -fPIC
+CXXFLAGS += -ffunction-sections -fdata-sections -fPIC
+LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build

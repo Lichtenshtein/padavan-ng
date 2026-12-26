@@ -1,6 +1,7 @@
 SRC_NAME=src
 
-CFLAGS += -fvisibility=hidden
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+LDFLAGS += -Wl,--gc-sections
 CXXFLAGS += -fvisibility=hidden -fvisibility-inlines-hidden
 
 all:

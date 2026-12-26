@@ -2,6 +2,9 @@ SRC_VER = 1.0
 SRC_NAME = libcap-ng-$(SRC_VER)
 SRC_URL = https://github.com/stevegrubb/libcap-ng/archive/refs/tags/v$(SRC_VER).tar.gz
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -C $(SRC_NAME)
 

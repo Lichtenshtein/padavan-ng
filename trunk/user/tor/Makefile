@@ -7,12 +7,12 @@ SRC_VER=0.4.9.18
 SRC_NAME=tor-tor-$(SRC_VER)
 SRC_URL=https://gitlab.torproject.org/tpo/core/tor/-/archive/tor-$(SRC_VER)/tor-tor-$(SRC_VER).tar.bz2
 
-COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2) $(filter-out -O%, $(CFLAGS))
-COPTS += -ffunction-sections -fdata-sections -fvisibility=hidden
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+EXTRA_FLAGS := -ffunction-sections -fdata-sections -fvisibility=hidden
 
-CFLAGS := $(COPTS)
-CXXFLAGS := $(COPTS)
-LDFLAGS += -Wl,--gc-sections
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS)) $(EXTRA_FLAGS)
+CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS)) $(EXTRA_FLAGS)
+LDFLAGS  += -Wl,--gc-sections
 
 THISDIR = $(shell pwd)
 

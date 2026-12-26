@@ -1,5 +1,5 @@
 CC	= gcc
-COPTS	= -Os -g
+COPTS	= -Os -g0
 CFLAGS	= $(COPTS) -I.. -I../../include -fPIC
 LDFLAGS	= -shared
 LDADD   = -lutil

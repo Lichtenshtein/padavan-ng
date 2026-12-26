@@ -1,6 +1,9 @@
 SRC_NAME=libev-4.33
 SRC_URL=http://dist.schmorp.de/libev/$(SRC_NAME).tar.gz
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 #all: download_test extract_test config_test
 all: config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)

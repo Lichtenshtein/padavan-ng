@@ -4,9 +4,12 @@ SRC_VER = 1.16.2
 SRC_NAME = ZeroTierOne-$(SRC_VER)
 SRC_URL = https://github.com/zerotier/ZeroTierOne/archive/refs/tags/$(SRC_VER).tar.gz
 
-CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
-CFLAGS += $(if $(CONFIG_IPV6),-DCONFIG_IPV6,)
-LDFLAGS += -Wl,--gc-sections
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+EXTRA_FLAGS := -ffunction-sections -fdata-sections -fvisibility=hidden $(if $(CONFIG_IPV6),-DCONFIG_IPV6,)
+
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS)) $(EXTRA_FLAGS)
+CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS)) $(EXTRA_FLAGS)
+LDFLAGS  += -Wl,--gc-sections
 
 all: download_test extract_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) \

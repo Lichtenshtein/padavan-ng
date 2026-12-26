@@ -2,11 +2,15 @@ SRC_NAME=libdeflate-1.23
 SRC_URL=https://github.com/ebiggers/libdeflate/archive/refs/tags/v1.23.tar.gz
 #SRC_URL=https://github.com/transmission/libdeflate/archive/refs/tags/v1.23.tar.gz
 
-CFLAGS += -fPIC
-CXXFLAGS += -fPIC
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+EXTRA_FLAGS := -ffunction-sections -fdata-sections -fPIC
 
-#all: download_test extract_test config_test
-all: config_test
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS)) $(EXTRA_FLAGS)
+CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS)) $(EXTRA_FLAGS)
+LDFLAGS  += -Wl,--gc-sections
+
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 
 download_test:

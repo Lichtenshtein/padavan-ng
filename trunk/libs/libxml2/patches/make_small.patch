@@ -1,0 +1,26 @@
+diff --git i/win32/Makefile.bcb w/win32/Makefile.bcb
+index db891e3..ff528a3 100644
+--- i/win32/Makefile.bcb
++++ w/win32/Makefile.bcb
+@@ -103,7 +103,7 @@ ARFLAGS = /P64 /0
+ CFLAGS = $(CFLAGS) -D_DEBUG -Od -v
+ LDFLAGS = $(LDFLAGS) -v
+ !else
+-CFLAGS = $(CFLAGS) -DNDEBUG -O2 
++CFLAGS = $(CFLAGS) -DNDEBUG -Os 
+ LDFLAGS = $(LDFLAGS)
+ !endif
+ 
+diff --git i/win32/Makefile.mingw w/win32/Makefile.mingw
+index 1eb058b..46dd200 100644
+--- i/win32/Makefile.mingw
++++ w/win32/Makefile.mingw
+@@ -81,7 +81,7 @@ ifeq ($(DEBUG),1)
+ CFLAGS += -D_DEBUG -g
+ LDFLAGS += 
+ else
+-CFLAGS += -DNDEBUG -O2 
++CFLAGS += -DNDEBUG -Os 
+ LDFLAGS += 
+ endif
+ 

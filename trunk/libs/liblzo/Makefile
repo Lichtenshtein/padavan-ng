@@ -1,7 +1,9 @@
 SRC_NAME=lzo-2.10
 SRC_URL=http://www.oberhumer.com/opensource/lzo/download/$(SRC_NAME).tar.gz
 
-CFLAGS += -O2
+COPTS := -O2
+CFLAGS  := $(COPTS) $(filter-out -O%, $(CFLAGS)) -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
 
 #all: download_test extract_test config_test
 all: config_test

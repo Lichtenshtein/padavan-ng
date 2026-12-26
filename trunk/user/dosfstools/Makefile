@@ -1,7 +1,7 @@
 SRC_NAME=dosfstools-4.2
 SRC_URL=https://github.com/dosfstools/dosfstools/releases/download/v4.2/dosfstools-4.2.tar.gz
 
-CFLAGS+=$(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 #all: download_test extract_test config_test

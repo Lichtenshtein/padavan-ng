@@ -5,8 +5,7 @@ THISDIR = $(shell pwd)
 CFLAGS += -ffunction-sections -fdata-sections
 LDFLAGS += -Wl,--gc-sections
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) && \
 	$(MAKE) -C $(SRC_NAME) install DESTDIR=""
 
@@ -18,7 +17,11 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xJf $(SRC_NAME).tar.xz; \
-		patch -d $(SRC_NAME) -p1 -i ../$(SRC_NAME).patch; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:

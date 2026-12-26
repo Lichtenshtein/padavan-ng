@@ -5,8 +5,8 @@ SRC_URL = https://github.com/Wind4/vlmcsd/archive/svn1113.tar.gz
 CFLAGS += -ffunction-sections -fdata-sections
 LDFLAGS += -Wl,--gc-sections
 
-#all: download_test extract_test
-all:
+all: download_test extract_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) vlmcsd SAFE_MODE=1 CC=$(CONFIG_CROSS_COMPILER_ROOT)/bin/mipsel-linux-uclibc-gcc
 	
 download_test: 

@@ -4,6 +4,9 @@ SRC_VER = 1.34.9
 SRC_NAME = c-ares-$(SRC_VER)
 SRC_URL = https://github.com/c-ares/c-ares/releases/download/v$(SRC_VER)/$(SRC_NAME).tar.gz
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 

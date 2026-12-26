@@ -4,8 +4,9 @@ SRC_VER = 1.19.0
 SRC_NAME = nghttp3-$(SRC_VER)
 SRC_URL = https://github.com/ngtcp2/nghttp3/releases/download/v$(SRC_VER)/$(SRC_NAME).tar.xz
 
-CFLAGS += -fPIC
-CXXFLAGS += -fPIC
+CFLAGS += -ffunction-sections -fdata-sections -fPIC
+CXXFLAGS += -ffunction-sections -fdata-sections -fPIC
+LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build

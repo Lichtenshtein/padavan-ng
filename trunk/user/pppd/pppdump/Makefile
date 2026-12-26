@@ -3,7 +3,7 @@ BINDIR = $(DESTDIR)/sbin
 MANDIR = $(DESTDIR)/share/man/man8
 
 COPTS = -Os
-CFLAGS= $(COPTS) -I../include/net
+CFLAGS= $(CFLAGS) -ffunction-sections -fdata-sections -I../include/net
 OBJS = pppdump.o bsd-comp.o deflate.o zlib.o
 
 INSTALL= install

@@ -1,8 +1,11 @@
 SRC_NAME=sqlite-autoconf-3480000
 SRC_URL=https://www.sqlite.org/2025/$(SRC_NAME).tar.gz
 
-#all: download_test extract_test config_test
-all: config_test
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS))
+
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

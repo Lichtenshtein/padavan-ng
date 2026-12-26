@@ -5,8 +5,12 @@ SRC_VER = 0.73.3
 SRC_NAME = redsocks-release-$(SRC_VER)
 SRC_URL = https://github.com/kenzok8/redsocks/archive/refs/tags/release-$(SRC_VER).tar.gz
 
-CFLAGS  += -ffunction-sections -fdata-sections -fvisibility=hidden
-LDFLAGS += -Wl,--gc-sections
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+EXTRA_FLAGS := -ffunction-sections -fdata-sections -fvisibility=hidden
+
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS)) $(EXTRA_FLAGS)
+CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS)) $(EXTRA_FLAGS)
+LDFLAGS  += -Wl,--gc-sections
 
 OPTIONS  = DISABLE_SHADOWSOCKS=1
 #OPTIONS += ENABLE_HTTPS_PROXY=1

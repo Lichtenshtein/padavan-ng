@@ -1,7 +1,8 @@
 SRC_NAME=confuse-3.3
 SRC_URL=https://github.com/libconfuse/libconfuse/releases/download/v3.3/$(SRC_NAME).tar.xz
 
-CFLAGS += -Os
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
 
 #all: download_test extract_test config_test
 all: config_test

@@ -7,7 +7,7 @@ CSV_URL  = https://raw.githubusercontent.com/DNSCrypt/dnscrypt-resolvers/master/
 
 THISDIR  = $(shell pwd)
 
-CFLAGS  += $(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS  += -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test

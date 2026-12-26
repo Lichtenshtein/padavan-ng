@@ -1,6 +1,6 @@
 SRC_NAME=nfs-utils-2.6.1
 
-CFLAGS +=$(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden #`pkg-config --cflags uuid`
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden #`pkg-config --cflags uuid`
 LDFLAGS += -Wl,--gc-sections #`pkg-config --libs uuid`
 
 all: config_test

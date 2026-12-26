@@ -2,8 +2,11 @@ SRC_NAME = ndisc6-1.0.8
 SRC_URL = https://www.remlab.net/files/ndisc6/$(SRC_NAME).tar.bz2
 THISDIR = $(shell pwd)
 
-# all: download_test extract_test config_test
-all: config_test
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+LDFLAGS += -Wl,--gc-sections
+
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

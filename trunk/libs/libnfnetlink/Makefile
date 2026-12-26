@@ -3,6 +3,9 @@
 SRC_NAME = libnfnetlink-1.0.2
 SRC_URL  = https://netfilter.org/pub/libnfnetlink/$(SRC_NAME).tar.bz2
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 

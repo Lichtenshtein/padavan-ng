@@ -1,6 +1,13 @@
 SRC_NAME=mbedtls-3.6.7
 SRC_URL=https://github.com/Mbed-TLS/mbedtls/releases/download/$(SRC_NAME)/$(SRC_NAME).tar.bz2
 
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+EXTRA_FLAGS := -ffunction-sections -fdata-sections
+
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS)) $(EXTRA_FLAGS)
+CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS)) $(EXTRA_FLAGS)
+LDFLAGS  += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 

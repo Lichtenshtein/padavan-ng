@@ -4,8 +4,10 @@ SRC_URL=https://download.strongswan.org/$(SRC_NAME).tar.bz2
 
 THISDIR = $(shell pwd)
 
-CFLAGS += -ffunction-sections -fdata-sections
-CFLAGS += $(if $(CONFIG_IPV6),-DCONFIG_IPV6,)
+COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
+EXTRA_FLAGS := -ffunction-sections -fdata-sections -fvisibility=hidden $(if $(CONFIG_IPV6),-DCONFIG_IPV6,)
+
+CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS)) $(EXTRA_FLAGS)
 LDFLAGS += -Wl,--gc-sections,-L$(STAGEDIR)/lib,-rpath-link=$(THISDIR)/$(SRC_NAME)/src/libtls/.libs -lcrypto
 
 all: download_test extract_test config_test

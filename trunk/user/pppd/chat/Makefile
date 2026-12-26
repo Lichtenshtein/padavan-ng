@@ -10,7 +10,7 @@ CDEF3=	-UNO_SLEEP			# Use the usleep function
 CDEF4=	-DFNDELAY=O_NDELAY		# Old name value
 CDEFS=	$(CDEF1) $(CDEF2) $(CDEF3) $(CDEF4)
 
-COPTS=	-Os -g -pipe -ffunction-sections -fdata-sections
+COPTS=	-Os -g0 -pipe -ffunction-sections -fdata-sections
 CFLAGS=	$(COPTS) $(CDEFS)
 
 INSTALL= install

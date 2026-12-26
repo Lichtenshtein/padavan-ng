@@ -1,8 +1,11 @@
 SRC_NAME=libnl-3.2.25
 SRC_URL=https://www.infradead.org/~tgr/libnl/files/$(SRC_NAME).tar.gz
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
-#all: config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

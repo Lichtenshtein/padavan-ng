@@ -3,6 +3,9 @@
 SRC_NAME = libmnl-1.0.5
 SRC_URL = https://www.netfilter.org/projects/libmnl/files/$(SRC_NAME).tar.bz2
 
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 

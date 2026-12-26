@@ -4,14 +4,14 @@ SRC_URL=https://github.com/aria2/aria2/releases/download/release-1.37.0/$(SRC_NA
 SRC_ARIA_NG_NAME=AriaNg-1.3.11-AllInOne
 SRC_ARIA_NG_URL=https://github.com/mayswind/AriaNg/releases/download/1.3.11/$(SRC_ARIA_NG_NAME).zip
 
-COMMON_FLAGS = -ffunction-sections -fdata-sections -fvisibility=hidden
-CFLAGS  += $(COMMON_FLAGS)
-CXXFLAGS += $(COMMON_FLAGS) -fvisibility-inlines-hidden
+COPTS = -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += $(COPTS)
+CXXFLAGS += $(COPTS) -fvisibility-inlines-hidden
 LDFLAGS += -Wl,--gc-sections
 THISDIR = $(shell pwd)
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
@@ -26,7 +26,11 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xJf $(SRC_NAME).tar.xz; \
-		patch -d $(SRC_NAME) -p1 -i ../disable-doc-test.patch; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 	( if [ ! -d $(THISDIR)/ariaweb ]; then \

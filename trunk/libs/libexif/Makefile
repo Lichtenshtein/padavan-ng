@@ -1,8 +1,11 @@
 SRC_NAME=libexif-0.6.25
 SRC_URL=https://github.com/libexif/libexif/releases/download/v0.6.25/$(SRC_NAME).tar.bz2
 
-#all: download_test extract_test config_test
-all: config_test
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
@@ -13,7 +16,11 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar jxf $(SRC_NAME).tar.bz2 ; \
-		patch -d $(SRC_NAME) -p1 -i ../no_doc_test.patch ; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:

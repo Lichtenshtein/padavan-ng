@@ -18,7 +18,7 @@ INSTALL	= install
 # Version is set ONLY IN THE MAKEFILE!  Don't delete this!
 PLUGINVERSION=0.8.5
 
-COPTS=-Os -g -ffunction-sections -fdata-sections
+COPTS=-Os -g0 -ffunction-sections -fdata-sections
 CFLAGS = $(COPTS) -I. -I../.. -I../../.. -I../../../include '-DPLUGINVERSION="$(PLUGINVERSION)"'
 
 all: pptp.so

@@ -1,8 +1,11 @@
 SRC_NAME=libpcap-1.10.5
 SRC_URL=https://www.tcpdump.org/release/$(SRC_NAME).tar.gz
 
-#all: download_test extract_test config_test
-all: config_test
+CFLAGS += -ffunction-sections -fdata-sections
+LDFLAGS += -Wl,--gc-sections
+
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

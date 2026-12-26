@@ -7,8 +7,11 @@ SRC_URL = https://github.com/hitus/inadyn/archive/refs/heads/update-all-alias.ta
 
 THISDIR = $(shell pwd)
 
-#all: download_test extract_test config_test
-all: config_test
+CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+LDFLAGS += -Wl,--gc-sections
+
+all: download_test extract_test config_test
+
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
