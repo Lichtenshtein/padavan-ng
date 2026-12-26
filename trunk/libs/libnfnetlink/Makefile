@@ -1,13 +1,15 @@
-SRC_NAME=libnfnetlink-1.0.2
-SRC_URL=https://netfilter.org/pub/libnfnetlink/$(SRC_NAME).tar.bz2
+# https://git.netfilter.org/libnfnetlink
 
-#all: download_test extract_test config_test
-all: config_test
+SRC_NAME = libnfnetlink-1.0.2
+SRC_URL  = https://netfilter.org/pub/libnfnetlink/$(SRC_NAME).tar.bz2
+
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.xz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL); \
+	( if [ ! -f $(SRC_NAME).tar.bz2 ]; then \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tar.bz2 $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tar.bz2; \
 	fi )
 
 extract_test:
@@ -24,6 +26,7 @@ config_test:
 
 configure:
 	( cd $(SRC_NAME) ; \
+	autoreconf -fi ; \
 	./configure \
 		--prefix= \
 		--enable-static \

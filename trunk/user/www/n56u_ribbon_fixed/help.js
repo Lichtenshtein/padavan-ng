@@ -204,7 +204,8 @@ helpcontent[25] = new Array("",
 				"<#Adm_Svc_dnscrypt_force_dns_desc#>",
 				"<#Adm_Svc_dnscrypt_options_desc#>",
 				"<#Service_Stubby_Mode_Desc#>",
-				"<#Service_DNSCrypt_Mode_Desc#>");
+				"<#Service_DNSCrypt_Mode_Desc#>",
+				"<#Service_Stubby_Port_Desc#>");
 
 // VPN
 helpcontent[26] = new Array("",

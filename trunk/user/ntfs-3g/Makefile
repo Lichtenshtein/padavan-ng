@@ -1,21 +1,24 @@
-SRC_NAME=ntfs-3g_ntfsprogs-2022.10.3
-SRC_URL=https://tuxera.com/opensource/$(SRC_NAME).tgz
+# https://github.com/tuxera/ntfs-3g
 
-CFLAGS += -Os -ffunction-sections -fdata-sections -fvisibility=hidden
+SRC_VER  = 2026.11.30
+SRC_NAME = ntfs-3g-$(SRC_VER)
+SRC_URL  = https://tuxera.com/opensource/ntfs-3g_ntfsprogs-$(SRC_VER).tgz
+
+CFLAGS += -O2 -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
-	( if [ ! -f $(SRC_NAME).tar.tgz ]; then \
-		wget -t5 --timeout=20 --no-check-certificate -O $(SRC_NAME).tar.tgz $(SRC_URL); \
+	( if [ ! -f $(SRC_NAME).tgz ]; then \
+		wget -t5 -T20 --no-check-certificate -O $(SRC_NAME).tgz $(SRC_URL) \
+			|| rm -f $(SRC_NAME).tgz; \
 	fi )
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar zxf $(SRC_NAME).tar.tgz; \
+		mkdir -p $(SRC_NAME) && tar -zx --strip-components=1 -f $(SRC_NAME).tgz -C $(SRC_NAME); \
 	fi )
 
 config_test:
@@ -26,7 +29,7 @@ config_test:
 	fi )
 
 configure:
-	( cd $(SRC_NAME) ; \
+	( cd $(SRC_NAME); \
 	./configure \
 		--prefix=/usr \
 		--enable-shared=no \

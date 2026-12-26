@@ -93,21 +93,26 @@ EOF
     unset STUBBY_RESOLVERS
     make_config_servers()
     {
-        [ "$1" ] || return
-        [ "$2" ] || return
+        [ -n "$1" ] || return
+        [ -n "$2" ] || return
 
+        port=""
         echo "  - address_data: $2" >> $STUBBY_CONFIG
         echo "    tls_auth_name: $1" >> $STUBBY_CONFIG
+        [ -n "$3" ] && echo "    tls_port: $3" >> $STUBBY_CONFIG
 
-        [ -n "$STUBBY_RESOLVERS" ] && STUBBY_RESOLVERS=$(echo "$STUBBY_RESOLVERS, $1") || STUBBY_RESOLVERS="$1"
+        [ -n "$STUBBY_RESOLVERS" ] \
+            && STUBBY_RESOLVERS=$(echo "$STUBBY_RESOLVERS, $1${3:+:$3}") \
+            || STUBBY_RESOLVERS="$1${3:+:$3}"
     }
 
     local check_empty=0
     for i in 0 1 2 3; do
         local s_name="$(nvram get stubby_server$i | tr -d ' ')"
         local s_ip="$(nvram get stubby_server_ip$i | tr -d ' ')"
-        if [ -n "$s_name" ] && [ -n "$s_ip" ]; then
-            make_config_servers "$s_name" "$s_ip"
+        local s_port="$(nvram get stubby_server_port$i | tr -d ' ')"
+        if [ -n "$s_name" ] && [ -n "$s_ip" ] && [ -n "$s_port" ]; then
+            make_config_servers "$s_name" "$s_ip" "$s_port"
             check_empty=1
         fi
     done
