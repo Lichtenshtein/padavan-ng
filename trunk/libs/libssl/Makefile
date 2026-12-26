@@ -9,7 +9,7 @@ SSL_VER = 1.1
 else ifeq ($(CONFIG_FIRMWARE_INCLUDE_OPENSSL_10),y)
 SSL_VER = 1.0
 else
-SSL_VER = 3.0
+SSL_VER = 3.5
 endif
 
 all:

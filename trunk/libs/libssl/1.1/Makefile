@@ -23,20 +23,11 @@ CXXFLAGS := $(COPTS)
 OPENSSL_OPTIONS = no-capieng no-cms no-rfc3779 no-seed no-async \
                   no-ec2m no-err no-idea no-rc5 no-rmd160 no-blake2 \
                   no-static-engine no-hw-padlock no-md2 no-sse2 no-dso no-ts no-mdc2 \
-                  no-cast no-whirlpool no-sctp no-srp no-ssl3 \
-                  no-aria no-sm2 no-sm3 no-sm4 no-afalgeng disable-dynamic-engine
+                  no-cast no-whirlpool no-sctp no-srp no-ssl3 no-aria no-sm2 no-sm3 \
+                  no-sm4 no-afalgeng disable-dynamic-engine no-hw no-devcryptoeng
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_TOR),y)
-OPENSSL_OPTIONS += no-threads
-endif
-
-ifdef CONFIG_CRYPTO_DEV_LINUX
-OPENSSL_OPTIONS += enable-devcryptoeng
-else
-OPENSSL_OPTIONS += no-hw no-devcryptoeng
-ifneq ($(CONFIG_FIRMWARE_INCLUDE_TOR),y)
-OPENSSL_OPTIONS += no-engine
-endif
+OPENSSL_OPTIONS += no-threads no-engine
 endif
 
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_SSWAN),y)
