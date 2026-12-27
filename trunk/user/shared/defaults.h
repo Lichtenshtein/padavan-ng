@@ -48,7 +48,7 @@
 #define DEF_SMB_WORKGROUP	"WORKGROUP"
 #define DEF_TIMEZONE		"<+04>-4"
 #define DEF_NTP_SERVER0		"ru.pool.ntp.org"
-#define DEF_NTP_SERVER1		"ntp0.ntp-servers.net"
+#define DEF_NTP_SERVER1		"ntp.ix.ru"
 #define DEF_NTP_SERVER2		"time.cloudflare.com"
 #define DEF_NTP_SERVER3		"time.google.com"
 #ifdef SUPPORT_OPENSSL_EC
