@@ -15,7 +15,7 @@
  OPTIMIZE ?= -Os
 -CFLAGS += -std=gnu99 $(OPTIMIZE) -flto=auto -ffunction-sections -fdata-sections
 -CFLAGS_SYSTEMD = -DUSE_SYSTEMD
-+CFLAGS += -std=gnu99 $(OPTIMIZE) -ffunction-sections -fdata-sections
++CFLAGS += -std=gnu99 $(OPTIMIZE)
  CFLAGS_BSD = -Wno-address-of-packed-member
  CFLAGS_CYGWIN = -Wno-address-of-packed-member -static
 -LDFLAGS += -flto=auto
@@ -24,10 +24,9 @@
  LDFLAGS_LINUX = -Wl,--gc-sections
 --- a/nfq/sec.c
 +++ b/nfq/sec.c
-@@ -13,7 +13,7 @@
+@@ -14,6 +14,6 @@
  #include <sys/prctl.h>
  #include <sys/syscall.h>
- #include <linux/securebits.h>
 -#include <linux/seccomp.h>
 +//#include <linux/seccomp.h>
  #include <linux/filter.h>
@@ -111,7 +110,7 @@
  OPTIMIZE ?= -Os
 -CFLAGS += -std=gnu99 $(OPTIMIZE) -flto=auto -ffunction-sections -fdata-sections
 -CFLAGS_SYSTEMD = -DUSE_SYSTEMD
-+CFLAGS += -std=gnu99 $(OPTIMIZE) -ffunction-sections -fdata-sections
++CFLAGS += -std=gnu99 $(OPTIMIZE)
  CFLAGS_BSD = -Wno-address-of-packed-member
 -LDFLAGS += -flto=auto
  LDFLAGS_ANDROID = -Wl,--gc-sections -llog
