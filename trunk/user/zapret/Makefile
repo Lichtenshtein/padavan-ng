@@ -23,6 +23,7 @@ ifeq ($(CONFIG_FIRMWARE_INCLUDE_ZAPRET),y)
 endif
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_ZAPRET2),y)
 	$(ROMFSINST) -d config/strategy2 /usr/share/zapret
+	$(ROMFSINST) -d config/strategy2/blobs /usr/share/zapret/blobs
 ifneq ($(CONFIG_FIRMWARE_INCLUDE_ZAPRET),y)
 	$(ROMFSINST) -d config/strategy2/strategy9 /usr/share/zapret/strategy
 	$(ROMFSINST) -d config/strategy2/strategy5 /usr/share/zapret/strategy0

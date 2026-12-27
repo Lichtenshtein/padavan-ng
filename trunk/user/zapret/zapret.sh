@@ -32,22 +32,46 @@ HOSTLIST_DOMAINS="https://github.com/1andrevich/Re-filter-lists/releases/latest/
 HOSTLIST_MARKER="<HOSTLIST>"
 HOSTLIST_NOAUTO_MARKER="<HOSTLIST_NOAUTO>"
 
-HOSTLIST_NOAUTO="
-  --hostlist=${CONF_DIR}/user.list
-  --hostlist=${CONF_DIR}/auto.list
-  --hostlist-exclude=${CONF_DIR}/exclude.list
-  --hostlist=/tmp/filter.list
+# NFQWS2-keenetic style hostlist modes. "auto" learns failing domains,
+# "list" uses only user.list, and "all" processes all hosts except exclusions.
+NFQWS_MODE="$(nvram get zapret_mode)"
+[ -n "$NFQWS_MODE" ] || NFQWS_MODE="auto"
+
+IPSET_ARGS="
   --ipset=${CONF_DIR}/ipset.list
   --ipset-exclude=${CONF_DIR}/ipset-exclude.list
 "
-HOSTLIST="
-  --hostlist=${CONF_DIR}/user.list
-  --hostlist-exclude=${CONF_DIR}/exclude.list
-  --hostlist-auto=${CONF_DIR}/auto.list
-  --hostlist=/tmp/filter.list
-  --ipset=${CONF_DIR}/ipset.list
-  --ipset-exclude=${CONF_DIR}/ipset-exclude.list
-"
+
+case "$NFQWS_MODE" in
+  list)
+    HOSTLIST="
+      --hostlist=${CONF_DIR}/user.list
+      --hostlist=/tmp/filter.list
+      --hostlist-exclude=${CONF_DIR}/exclude.list
+      $IPSET_ARGS
+    "
+    ;;
+  all)
+    HOSTLIST="
+      --hostlist-exclude=${CONF_DIR}/exclude.list
+      $IPSET_ARGS
+    "
+    ;;
+  *)
+    NFQWS_MODE="auto"
+    HOSTLIST="
+      --hostlist=${CONF_DIR}/user.list
+      --hostlist-exclude=${CONF_DIR}/exclude.list
+      --hostlist=/tmp/filter.list
+      --hostlist-auto=/tmp/auto.list
+      --hostlist-auto-debug=/tmp/syslog.log
+      $IPSET_ARGS
+    "
+    ;;
+esac
+
+# Both TCP and QUIC profiles follow the selected domain-list mode.
+HOSTLIST_NOAUTO="$HOSTLIST"
 
 unset IPSET
 [ -x "/sbin/ipset" ] && IPSET=1
@@ -79,7 +103,14 @@ isp_is_present()
 
 is_running()
 {
-    [ -f "$PID_FILE" ]
+    [ -s "$PID_FILE" ] || return 1
+    local pid
+    pid="$(cat "$PID_FILE" 2>/dev/null)"
+    case "$pid" in
+        ''|*[!0-9]*) return 1 ;;
+    esac
+    [ -r "/proc/$pid/cmdline" ] || return 1
+    tr '\000' ' ' < "/proc/$pid/cmdline" 2>/dev/null | grep -q 'nfqws2\|nfqws'
 }
 
 status_service()
@@ -110,13 +141,15 @@ startup_args()
     [ "$LOG_LEVEL" = "1" ] && echo "--debug=syslog"
 
     if [ "$NFQWS_VER" = "2" ]; then
-        local i lua="$CONF_DIR_EXAMPLE/lua"
+        echo "--fastpath-workaround=auto"
+        local lua="$CONF_DIR_EXAMPLE/lua"
 
         [ -x "${NFQWS_BIN_GIT}$NFQWS_VER" ] && [ -d "/tmp/zapret2/lua" ] \
             && lua="/tmp/zapret2/lua"
 
-        for i in $(find "$lua" -maxdepth 1 -name "*.lua" -o -name "*.lua.gz"); do
-            echo "--lua-init=@$i"
+        # Load the shared library before the modules that depend on it.
+        for i in zapret-lib.lua zapret-antidpi.lua zapret-auto.lua zapret-obfs.lua; do
+            [ -s "$lua/$i" ] && echo "--lua-init=@$lua/$i"
         done
     fi
 
@@ -359,17 +392,27 @@ filter_fw_rules()
 
 mangle_fw_rules()
 {
+    local port
+
     echo "
 -$1 PREROUTING -j zapret_mark
 -$1 OUTPUT -j zapret_out
--$1 INPUT -p tcp $(cb reply 10) -m multiport --sports 80,443 -j zapret_pre
--$1 INPUT -p udp $(cb reply 3) --sport 443 -j zapret_pre
--$1 FORWARD -p tcp $(cb reply 10) -m multiport --sports 80,443 -j zapret_pre
--$1 FORWARD -p udp $(cb reply 3) --sport 443 -j zapret_pre
 -$1 POSTROUTING -p tcp $(check_mark "!") $(cb original 20) -j zapret_post
 -$1 POSTROUTING -p udp $(check_mark "!") $(cb original 5) -j zapret_post
 -$1 POSTROUTING $(check_mark) -j CONNMARK --or-mark $DESYNC_MARK
 "
+
+    # Queue replies for every TCP/UDP destination port in the active profile.
+    # circular needs both directions to recognize failed and successful flows.
+    for port in $(get_port_list "$TCP_PORTS"); do
+        echo "-$1 INPUT -p tcp $(cb reply 10) -m multiport --sports $port -j zapret_pre"
+        echo "-$1 FORWARD -p tcp $(cb reply 10) -m multiport --sports $port -j zapret_pre"
+    done
+
+    for port in $(get_port_list "$UDP_PORTS"); do
+        echo "-$1 INPUT -p udp $(cb reply 3) -m multiport --sports $port -j zapret_pre"
+        echo "-$1 FORWARD -p udp $(cb reply 3) -m multiport --sports $port -j zapret_pre"
+    done
 }
 
 iptables_stop()

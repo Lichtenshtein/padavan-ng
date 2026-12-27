@@ -78,6 +78,7 @@ function textarea_zapret_enabled(v){
 	inputCtrl(document.form['zapretc.auto.list'], v);
 	inputCtrl(document.form['zapretc.exclude.list'], v);
 	inputCtrl(document.form['zapretc.post_script.sh'], v);
+	inputCtrl(document.form.zapret_mode, v);
 }
 
 function change_zapret_enabled(){
@@ -370,6 +371,17 @@ function zapret_strategy_change(o, v) {
                                                 <input type="hidden" name="zapret_iface" value="<% nvram_get_x("", "zapret_iface"); %>">
                                             </td>
                                         </tr>
+                                        <tr>
+                                            <th><#ZapretProcessingMode#></th>
+                                            <td>
+                                                <select name="zapret_mode" class="input">
+                                                    <option value="auto" <% nvram_match_x("", "zapret_mode", "auto", "selected"); %>><#ZapretProcessingModeAuto#></option>
+                                                    <option value="list" <% nvram_match_x("", "zapret_mode", "list", "selected"); %>><#ZapretProcessingModeUser#></option>
+                                                    <option value="all" <% nvram_match_x("", "zapret_mode", "all", "selected"); %>><#ZapretProcessingModeAll#></option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr>
                                             <th><#ZapretAllowedClients#>:</th>
                                             <td>
                                                 <span id="zapret_clients_list"></span>
@@ -408,14 +420,14 @@ function zapret_strategy_change(o, v) {
                                                     <option value="6" <% nvram_match_x("", "zapret_strategy", "6","selected"); %>><#ZapretStrategyProfile#> #6</option>
                                                     <option value="7" <% nvram_match_x("", "zapret_strategy", "7","selected"); %>><#ZapretStrategyProfile#> #7</option>
                                                     <option value="8" <% nvram_match_x("", "zapret_strategy", "8","selected"); %>><#ZapretStrategyProfile#> #8</option>
-                                                    <option value="9" <% nvram_match_x("", "zapret_strategy", "9","selected"); %>><#ZapretStrategyProfile#> #9</option>
+                                                    <option value="9" <% nvram_match_x("", "zapret_strategy", "9","selected"); %>><#ZapretStrategyProfile9#> #9</option>
                                                 </select>
                                                 &nbsp;<input type="button" class="btn btn-info" style="outline:0" onclick="restoreZapret();" value="<#CTL_restore#>"/>
                                             </td>
                                             <tr>
                                                 <td id="zapret.strategy" colspan="2" style="padding-top: 0px; border-top: 0 none; display:none">
                                                     <div>
-                                                        <textarea rows="20" spellcheck="false" maxlength="4096" class="span12 strategy" id="zapretc.strategy" name="zapretc.strategy"><% nvram_dump("zapretc.strategy",""); %></textarea>
+                                                        <textarea rows="20" spellcheck="false" maxlength="16384" class="span12 strategy" id="zapretc.strategy" name="zapretc.strategy"><% nvram_dump("zapretc.strategy",""); %></textarea>
                                                         <textarea rows="20" spellcheck="false" maxlength="4096" class="span12 strategy" id="zapretc.strategy0" name="zapretc.strategy0"><% nvram_dump("zapretc.strategy0",""); %></textarea>
                                                         <textarea rows="20" spellcheck="false" maxlength="4096" class="span12 strategy" id="zapretc.strategy1" name="zapretc.strategy1"><% nvram_dump("zapretc.strategy1",""); %></textarea>
                                                         <textarea rows="20" spellcheck="false" maxlength="4096" class="span12 strategy" id="zapretc.strategy2" name="zapretc.strategy2"><% nvram_dump("zapretc.strategy2",""); %></textarea>

@@ -576,6 +576,7 @@
 #if defined(APP_ZAPRET)
 			{"zapret_enable", "", NULL, EVM_RESTART_ZAPRET},
 			{"zapret_iface", "", NULL, EVM_RESTART_ZAPRET},
+			{"zapret_mode", "", NULL, EVM_RESTART_ZAPRET},
 			{"zapret_log", "", NULL, EVM_RESTART_ZAPRET},
 			{"zapret_strategy", "", NULL, EVM_RESTART_ZAPRET},
 			{"zapret_clients", "", NULL, FALSE},
