@@ -13,7 +13,7 @@ diff -urN miniupnpd-2.3.7-orig/Makefile.linux miniupnpd-2.3.7/Makefile.linux
  #CFLAGS += -Wno-missing-field-initializers
  #CFLAGS += -ansi	# iptables headers does use typeof which is a gcc extension
 -LDFLAGS += -Wl,-z,now -Wl,-z,relro -pie
-+LDFLAGS += -Wl,--gc-sections
++LDFLAGS += -Wl,-z,now -Wl,-z,relro -Wl,--gc-sections
  CC ?= gcc
  RM = rm -f
  INSTALL = install
@@ -761,7 +761,7 @@ diff -urN miniupnpd-2.3.7-orig/upnphttp.c miniupnpd-2.3.7/upnphttp.c
  		}
  #endif
 -		syslog(LOG_NOTICE, "%s not found, responding ERROR 404", HttpUrl);
-+		syslog(LOG_INFO, "%s not found, responding ERROR 404", HttpUrl);
++		syslog(LOG_DEBUG, "%s not found, responding ERROR 404", HttpUrl);
  		Send404(h);
  	}
  #ifdef ENABLE_EVENTS
@@ -775,6 +775,21 @@ diff -urN miniupnpd-2.3.7-orig/upnphttp.c miniupnpd-2.3.7/upnphttp.c
  	}
  }
 @@ -976,12 +977,12 @@
+ 				char clientaddr_str[INET6_ADDRSTRLEN];
+ 				if(inet_ntop(AF_INET6, &(h->clientaddr_v6), clientaddr_str, INET6_ADDRSTRLEN) == NULL)
+ 					strncpy(clientaddr_str, "*inet_ntop error*", sizeof(clientaddr_str));
+-				syslog(LOG_WARNING, "HTTP Connection from %s closed unexpectedly", clientaddr_str);
++				syslog(LOG_DEBUG, "HTTP Connection from %s closed unexpectedly", clientaddr_str);
+ 			}
+ 			else
+ #endif
+ 			{
+-				syslog(LOG_WARNING, "HTTP Connection from %s closed unexpectedly", inet_ntoa(h->clientaddr));
++				syslog(LOG_DEBUG, "HTTP Connection from %s closed unexpectedly", inet_ntoa(h->clientaddr));
+ 			}
+ 			h->state = EToDelete;
+ 		}
+@@ -1051,12 +1051,12 @@
  				char clientaddr_str[INET6_ADDRSTRLEN];
  				if(inet_ntop(AF_INET6, &(h->clientaddr_v6), clientaddr_str, INET6_ADDRSTRLEN) == NULL)
  					strncpy(clientaddr_str, "*inet_ntop error*", sizeof(clientaddr_str));
@@ -806,7 +821,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpredirect.c miniupnpd-2.3.7/upnpredirect.c
  		if(tmp->to_remove)
  		{
 -			syslog(LOG_NOTICE, "remove port mapping %hu %s because it has expired",
-+			syslog(LOG_INFO, "remove port mapping %hu %s because it has expired",
++			syslog(LOG_DEBUG, "remove port mapping %hu %s because it has expired",
  			       tmp->eport, proto_itoa(tmp->proto));
  			_upnp_delete_redir(tmp->eport, tmp->proto);
  			*p = tmp->next;
@@ -822,7 +837,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpredirect.c miniupnpd-2.3.7/upnpredirect.c
 diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
 --- miniupnpd-2.3.7-orig/upnpsoap.c	2024-01-04 03:07:54.000000000 +0200
 +++ miniupnpd-2.3.7/upnpsoap.c	2024-01-06 01:38:47.071313049 +0200
-@@ -343,7 +343,7 @@
+@@ -366,14 +366,14 @@
  		struct in_addr addr;
  		if(getifaddr(ext_if_name, ext_ip_addr, INET_ADDRSTRLEN, &addr, NULL) < 0)
  		{
@@ -831,6 +846,15 @@ diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
  				ext_if_name);
  			ext_ip_addr[0] = '\0';
  		} else if (addr_is_reserved(&addr)) {
+ 			if (GETFLAG(ALLOWPRIVATEIPV4MASK)) {
+-				syslog(LOG_WARNING, "IGNORED : private/reserved address %s is not suitable for external IP", ext_ip_addr);
++				syslog(LOG_DEBUG, "IGNORED : private/reserved address %s is not suitable for external IP", ext_ip_addr);
+ 			} else {
+-				syslog(LOG_NOTICE, "private/reserved address %s is not suitable for external IP", ext_ip_addr);
++				syslog(LOG_DEBUG, "private/reserved address %s is not suitable for external IP", ext_ip_addr);
+ 				ext_ip_addr[0] = '\0';
+ 			}
+ 		}
 @@ -464,7 +464,7 @@
  		}
  		else
@@ -838,7 +862,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
 -			syslog(LOG_ERR, "Failed to convert hostname '%s' to ip address", int_ip);
 +			syslog(LOG_DEBUG, "Failed to convert hostname '%s' to ip address", int_ip);
  			ClearNameValueList(&data);
- 			SoapError(h, 402, "Invalid Args");
+ 			SoapError(h, UPNP_ERR_402_INVALID_ARGS);
  			return;
 @@ -663,7 +663,7 @@
  		}
@@ -847,7 +871,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
 -			syslog(LOG_ERR, "Failed to convert hostname '%s' to ip address", int_ip);
 +			syslog(LOG_DEBUG, "Failed to convert hostname '%s' to ip address", int_ip);
  			ClearNameValueList(&data);
- 			SoapError(h, 402, "Invalid Args");
+ 			SoapError(h, UPNP_ERR_402_INVALID_ARGS);
  			return;
 @@ -1462,7 +1462,7 @@
  	}
@@ -855,7 +879,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
  	{
 -		syslog(LOG_NOTICE, "%s: Unknown: %s", action, var_name?var_name:"");
 +		syslog(LOG_DEBUG, "%s: Unknown: %s", action, var_name?var_name:"");
- 		SoapError(h, 404, "Invalid Var");
+ 		SoapError(h, UPNP_ERR_404_INVALID_VAR);
  	}
  
 @@ -1628,7 +1628,7 @@
@@ -865,7 +889,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
 -			syslog(LOG_WARNING, "%s: Failed to convert hostname '%s' to IP address : %s",
 +			syslog(LOG_DEBUG, "%s: Failed to convert hostname '%s' to IP address : %s",
  			       "PinholeVerification", int_ip, gai_strerror(r));
- 			SoapError(h, 402, "Invalid Args");
+ 			SoapError(h, UPNP_ERR_402_INVALID_ARGS);
  			return -1;
 @@ -2379,9 +2379,9 @@
  				return;
@@ -878,7 +902,7 @@ diff -urN miniupnpd-2.3.7-orig/upnpsoap.c miniupnpd-2.3.7/upnpsoap.c
 +		syslog(LOG_DEBUG, "cannot parse SoapAction");
  	}
  
- 	SoapError(h, 401, "Invalid Action");
+ 	SoapError(h, UPNP_ERR_401_INVALID_ACTION);
 @@ -2429,7 +2429,7 @@
  	char body[2048];
  	int bodylen;

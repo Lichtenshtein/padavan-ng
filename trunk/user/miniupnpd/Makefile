@@ -1,8 +1,11 @@
-SRC_VER=2.3.11
+# http://miniupnp.free.fr
+
+SRC_VER=2.3.14
 SRC_NAME=miniupnpd-$(SRC_VER)
-SRC_URL=https://github.com/miniupnp/miniupnp/releases/download/miniupnpd_2_3_11/$(SRC_NAME).tar.gz
+SRC_URL=https://github.com/miniupnp/miniupnp/releases/download/miniupnpd_2_3_14/$(SRC_NAME).tar.gz
 
 CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
+CFLAGS += -D'arc4random_uniform(x)=(rand()%(x))'
 LDFLAGS += -Wl,--gc-sections
 
 THISDIR = $(shell pwd)

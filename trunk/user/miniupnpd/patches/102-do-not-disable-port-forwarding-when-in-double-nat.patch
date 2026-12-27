@@ -26,7 +26,8 @@
  			syslog(LOG_WARNING, "Set ext_perform_stun=allow-filtered if you still want to use port forwarding in current situation");
 @@ -1196,14 +1196,14 @@ static void update_disable_port_forwarding(void)
  			if (GETFLAG(ALLOWPRIVATEIPV4MASK)) {
- 				syslog(LOG_WARNING, "IGNORED : Reserved / private IP address %s on ext interface %s", if_addr, ext_if_name);
+-				syslog(LOG_WARNING, "IGNORED : Reserved / private IP address %s on ext interface %s", if_addr, ext_if_name);
++				syslog(LOG_DEBUG, "IGNORED : Reserved / private IP address %s on ext interface %s", if_addr, ext_if_name);
  			} else {
 -				syslog(LOG_WARNING, "Reserved / private IP address %s on ext interface %s: Port forwarding is impossible", if_addr, ext_if_name);
 -				syslog(LOG_INFO, "You are probably behind NAT, enable option ext_perform_stun=yes to detect public IP address");
