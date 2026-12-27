@@ -37,10 +37,8 @@ romfs:
 	cd $(ROMFS_DIR)/www && ln -sf /opt/share/www/custom custom
 	cp dict/EN.header $(ROMFS_DIR)/www
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_VENDOR_LOGO),y)
-	cp -f logo/$(CONFIG_VENDOR).png $(ROMFS_DIR)/www/bootstrap/img/logo.png \
-		|| cp -f logo/padavan.png $(ROMFS_DIR)/www/bootstrap/img/logo.png
-else
-	cp -f logo/padavan.png $(ROMFS_DIR)/www/bootstrap/img/logo.png
+	cp -f logo/$(CONFIG_VENDOR).png $(ROMFS_DIR)/www/bootstrap/img/padavan_logo.png \
+		|| cp -f logo/padavan.png $(ROMFS_DIR)/www/bootstrap/img/padavan_logo.png
 endif
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_DNSCRYPT),y)
 	cd $(ROMFS_DIR)/www && ln -sf /usr/share/dnscrypt-proxy/dnscrypt-resolvers.csv dnscrypt-resolvers.csv
