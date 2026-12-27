@@ -58,7 +58,7 @@ struct nvram_pair router_defaults[] = {
 	{ "lan_dns1", "" },			/* LAN DNS1 */
 	{ "lan_dns2", "" },			/* LAN DNS2 */
 	{ "lan_domain", "" },			/* LAN domain name */
-	{ "lan_stp", "1" },			/* LAN spanning tree protocol */
+	{ "lan_stp", "0" },			/* LAN spanning tree protocol */
 
 	/* WAN H/W parameters */
 	{ "wan_ifname", IFNAME_WAN },		/* WAN interface name */
@@ -286,7 +286,7 @@ struct nvram_pair router_defaults[] = {
 	{ "rt_wme", "1" },
 	{ "rt_wme_no_ack", "off" },
 	{ "rt_IgmpSnEnable", "1" },
-	{ "rt_TxPower", "100" },
+	{ "rt_TxPower", "30" },
 	{ "rt_TxBurst", "1" },
 	{ "rt_PktAggregate", "1" },
 	{ "rt_APSDCapable", "1" },
@@ -632,7 +632,7 @@ struct nvram_pair router_defaults[] = {
 #endif
 
 	{ "telnetd", "0" },
-	{ "sshd_enable", "0" },
+	{ "sshd_enable", "1" },
 	{ "sshd_enable_gp", "0" },
 	{ "wins_enable", "0" },
 #if defined (APP_DOH)
@@ -642,7 +642,7 @@ struct nvram_pair router_defaults[] = {
 	{ "doh_server2", "https://freedns.controld.com/uncensored" },
 	{ "doh_server3", "https://mozilla.cloudflare-dns.com/dns-query" },
 	{ "doh_quic", "0" },
-	{ "doh_bootstrap_dns", "1.1.1.1,8.8.8.8,9.9.9.9,208.67.222.222,77.88.8.8" },
+	{ "doh_bootstrap_dns", "1.1.1.1,8.8.8.8,9.9.9.9,77.88.8.8,208.67.222.222" },
 	{ "doh_listen_port", "5053" },
 	{ "doh_listen_mode", "0" },
 	{ "doh_mode", "1" },
