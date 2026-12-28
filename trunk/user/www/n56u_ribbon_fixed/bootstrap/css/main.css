@@ -194,7 +194,7 @@ ul#icons span.ui-icon {
     border: 1px solid #666666;
 }
 .bar_nav ul li a, .side_nav ul li a {
-    text-shadow: 0 1px 0 #FFFFFF;
+    text-shadow: none;
 }
 .bar_nav ul li:hover > a, .side_nav ul li:hover > a {
     color: #FFFFFF;
@@ -329,7 +329,7 @@ li div.accordion a {
     border-color: #0044cc #0044cc #002a80;
     border-color: rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.1) rgba(0, 0, 0, 0.25);
     filter: progid:DXImageTransform.Microsoft.gradient(enabled = false);
-    text-shadow: 0 -1px 0 rgba(0, 0, 0, 0.25);
+    text-shadow: none;
     color:#ffffff;
     margin-bottom: 1px;
 }
@@ -520,7 +520,7 @@ textarea[readonly] {
     *margin-left: .3em;
     color: #333333;
     text-align: center;
-    text-shadow: 0 1px 1px rgba(255, 255, 255, 0.75);
+    text-shadow: none;
     vertical-align: middle;
     cursor: pointer;
     background-color: #f5f5f5;
