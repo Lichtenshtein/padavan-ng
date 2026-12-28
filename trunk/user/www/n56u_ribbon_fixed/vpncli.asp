@@ -52,7 +52,7 @@ let IPSetList = [<% get_ipset_list_hook(); %>];
 
 function initial(){
 	show_banner(0);
-	show_menu(4, -1, 0);
+	show_menu(5,7,9);
 	show_footer();
 
 	if (!found_app_ovpn())
@@ -916,13 +916,17 @@ function vpnc_access_control() {
     .caption-bold {
         font-weight: bold;
     }
+    .nav-tabs > li > a {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
 </style>
 
 </head>
 
 <body onload="initial();" onunload="unload_body();">
 <script>
-    if(get_ap_mode()){
+    if(get_ap_mode() || !support_vpn()){
         alert("<#page_not_support_mode_hint#>");
         location.href = "/as.asp";
     }
@@ -970,11 +974,13 @@ function vpnc_access_control() {
              </div>
 
              <div class="span9">
-                <div class="box well grad_colour_dark_blue">
-                    <div id="tabMenu"></div>
-                    <h2 class="box_head round_top"><#menu6#></h2>
-
-                    <div class="round_bottom">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <div class="box well grad_colour_dark_blue">
+                            <h2 class="box_head round_top"><#menu5_6_5#> - <#menu6#></h2>
+                            <div class="round_bottom">
+                                <div class="row-fluid">
+                                    <div id="tabMenu" class="submenuBlock"></div>
 
                         <div>
                             <ul class="nav nav-tabs" style="margin-bottom: 10px;">
@@ -1669,7 +1675,9 @@ function vpnc_access_control() {
                                 </tr>
                             </table>
                         </div>
-
+                    </div>
+                </div>
+             </div>
                     </div>
                 </div>
              </div>

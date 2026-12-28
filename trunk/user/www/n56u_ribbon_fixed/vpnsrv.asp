@@ -55,7 +55,7 @@ var vpn_clients = [];
 
 function initial(){
 	show_banner(0);
-	show_menu(3, -1, 0);
+	show_menu(5,7,8);
 	show_footer();
 
 	if (!found_app_ovpn())
@@ -936,9 +936,14 @@ function getHash(){
 .caption-bold {
     font-weight: bold;
 }
+.nav-tabs > li > a {
+    padding-right: 8px;
+    padding-left: 8px;
+}
 .table-list td {
     padding: 6px 8px;
 }
+
 .table-list input,
 .table-list select {
     margin-top: 0px;
@@ -949,7 +954,7 @@ function getHash(){
 
 <body onload="initial();" onunload="unload_body();">
 <script>
-    if(get_ap_mode()){
+    if(get_ap_mode() || !support_vpn()){
         alert("<#page_not_support_mode_hint#>");
         location.href = "/as.asp";
     }
@@ -998,11 +1003,13 @@ function getHash(){
              </div>
 
              <div class="span9">
-                <div class="box well grad_colour_dark_blue">
-                    <div id="tabMenu"></div>
-                    <h2 class="box_head round_top"><#menu2#></h2>
-
-                    <div class="round_bottom">
+                <div class="row-fluid">
+                    <div class="span12">
+                        <div class="box well grad_colour_dark_blue">
+                            <h2 class="box_head round_top"><#menu5_6_5#> - <#menu2#></h2>
+                            <div class="round_bottom">
+                                <div class="row-fluid">
+                                    <div id="tabMenu" class="submenuBlock"></div>
 
                         <div>
                             <ul class="nav nav-tabs" style="margin-bottom: 10px;">
@@ -1492,7 +1499,9 @@ function getHash(){
                                 </tr>
                             </table>
                         </div>
-
+                    </div>
+                </div>
+             </div>
                     </div>
                 </div>
              </div>
