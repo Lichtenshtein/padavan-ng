@@ -223,3 +223,30 @@ set_vpn_balancing(const char *vpn_ifname, int is_server)
 	xps_queue_set(vpn_ifname, rps_vpn);
 }
 
+#define PPPOE_RPS_MAP_4	(SMP_MASK_CPU1 | SMP_MASK_CPU2 | SMP_MASK_CPU3)
+#define PPPOE_RPS_MAP_2	(SMP_MASK_CPU0 | SMP_MASK_CPU1)
+
+void
+set_pppoe_balancing(void)
+{
+	int ncpu = sysconf(_SC_NPROCESSORS_ONLN);
+	int rps_pppoe;
+
+	switch (ncpu) {
+	case 4:
+		rps_pppoe = PPPOE_RPS_MAP_4;
+		break;
+	case 2:
+		rps_pppoe = PPPOE_RPS_MAP_2;
+		break;
+	default:
+		return;
+	}
+
+	if (is_interface_exist(IFNAME_MAC))
+		rps_queue_set(IFNAME_MAC, rps_pppoe);
+#if !defined (USE_SINGLE_MAC)
+	if (is_interface_exist(IFNAME_MAC2))
+		rps_queue_set(IFNAME_MAC2, rps_pppoe);
+#endif
+}
