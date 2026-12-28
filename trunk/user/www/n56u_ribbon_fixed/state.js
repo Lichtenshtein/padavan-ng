@@ -436,8 +436,14 @@ menuL2_title = new Array("", "<#menu5_11#>", "<#menu5_12#>", "<#menu5_2#>", "<#m
 menuL2_link  = new Array("", tablink[0][1], tablink[1][1], tablink[2][1], tablink[3][1], tablink[4][1], tablink[5][1], tablink[6][1], tablink[7][1], tablink[8][1], support_2g_radio() ? tablink[9][1] : "Main_EStatus_Content.asp", tablink[10][1]);
 
 //Level 1 Menu in Gateway, Router mode
-menuL1_title = new Array("", "<#menu1#>", "<#menu3#>", "<#menu2#>", "<#menu6#>", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
-menuL1_link = new Array("", "index.asp", "aidisk.asp", "vpnsrv.asp", "vpncli.asp", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
+if (!support_vpn()){
+    menuL1_title = new Array("", "<#menu1#>", "<#menu3#>", "", "", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
+    menuL1_link = new Array("", "index.asp", "aidisk.asp", "", "", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
+}else{
+    menuL1_title = new Array("", "<#menu1#>", "<#menu3#>", "<#menu2#>", "<#menu6#>", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
+    menuL1_link = new Array("", "index.asp", "aidisk.asp", "vpnsrv.asp", "vpncli.asp", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
+}
+
 menuL1_icon = new Array("", "icon-home", "icon-hdd", "icon-retweet", "icon-globe", "icon-tasks", "icon-random", "icon-wrench");
 
 const srv_checks = [found_app_dnscrypt, found_app_doh, found_app_stubby, found_app_zapret, () => found_app_tor() || found_app_privoxy(), found_support_ipset];
@@ -475,10 +481,12 @@ function show_menu(L1, L2, L3){
 		menuL2_title[5] = "";
 		menuL1_link[2] = "";  //remove AiDisk;
 		menuL1_title[2] = "";
+                if (support_vpn()){
 		menuL1_link[3] = "";  //remove VPN svr
 		menuL1_title[3] = "";
 		menuL1_link[4] = "";  //remove VPN cli
 		menuL1_title[4] = "";
+                }
 
 		if (lan_proto == '1'){
 			tabtitle[2].splice(2,1);
@@ -500,6 +508,13 @@ function show_menu(L1, L2, L3){
 			tablink[3].splice(2,1);
 			tabtitle[3].splice(2,1);
 		}
+	}
+
+	if (!support_vpn()){
+		menuL1_link[3] = "";
+		menuL1_link[4] = "";
+		menuL1_title[3] = "";
+		menuL1_title[4] = "";
 	}
 
 	for (i=0;i<num_ephy;i++){
