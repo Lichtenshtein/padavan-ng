@@ -23,11 +23,11 @@ download_test:
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar -xzf $(SRC_ARCHIVE); \
-		# if [ -d "$(shell pwd)"/patches ]; then \
-			# find "$(shell pwd)"/patches -type f -name '*.patch' -print0 \
-			  # | sort -z \
-			  # | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
-		# fi; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name '*.patch' -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
 	fi )
 
 config_test:
@@ -41,6 +41,7 @@ configure:
 	( cd $(SRC_NAME) ; \
 	autoreconf -fi ; \
 	./configure \
+		LDFLAGS="-static" \
 		--prefix=/usr \
 		$(if $(CONFIG_FIRMWARE_INCLUDE_DDNS_SSL),--enable-openssl,--disable-ssl) \
 		PKG_CONFIG_LIBDIR="$(STAGEDIR)/lib/pkgconfig/" \
