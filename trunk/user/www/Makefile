@@ -149,6 +149,13 @@ ifndef CONFIG_USB_SUPPORT
 	rm -f $(INSTALLDIR)/www/device-map/printer.asp
 	rm -f $(INSTALLDIR)/www/device-map/hub.asp
 endif
+ifneq ($(CONFIG_FIRMWARE_INCLUDE_SMARTDNS),y)
+	rm -f $(INSTALLDIR)/www/SmartDNS.asp
+	rm -f $(INSTALLDIR)/www/SmartDNS_servers.asp
+	rm -f $(INSTALLDIR)/www/SmartDNS_rules.asp
+	rm -f $(INSTALLDIR)/www/SmartDNS_log.asp
+	rm -f $(INSTALLDIR)/www/SmartDNS_action.asp
+endif
 ifneq ($(STORAGE_ENABLED),y)
 	rm -f $(INSTALLDIR)/www/Advanced_AiDisk_ftp.asp
 	rm -f $(INSTALLDIR)/www/Advanced_AiDisk_others.asp

@@ -375,6 +375,69 @@ void restart_ipset(void){
 }
 #endif
 
+#if defined(APP_SMARTDNS)
+int is_smartdns_run(void)
+{
+	if (check_if_file_exist("/usr/bin/smartdns")) {
+		if (pids("smartdns"))
+			return 1;
+	}
+	return 0;
+}
+
+void stop_smartdns(void)
+{
+	eval("/usr/bin/smartdns.sh", "stop");
+}
+
+void start_smartdns(void)
+{
+	if (nvram_get_int("sdns_enable") == 1)
+		eval("/usr/bin/smartdns.sh", "start");
+}
+
+void restart_smartdns(void)
+{
+	int enabled = nvram_get_int("sdns_enable");
+	int redirect = nvram_get_int("sdns_redirect");
+	int is_ap = get_ap_mode();
+	int i;
+
+	stop_smartdns();
+
+	if (enabled == 1 && !is_ap && redirect == 2) {
+		/* Mode 2: release port 53 from dnsmasq first, then start SmartDNS on 53 */
+		FILE *fp = fopen("/tmp/.smartdns_prepare_p53", "w");
+		if (fp) fclose(fp);
+		restart_dhcpd();
+
+		eval("/usr/bin/smartdns.sh", "start");
+		for (i = 0; i < 100 && !is_smartdns_run(); i++)
+			usleep(100000);
+
+		unlink("/tmp/.smartdns_prepare_p53");
+		if (!is_smartdns_run()) {
+			logmessage("smartdns", "failed to start on port 53, falling back to dnsmasq");
+			restart_dhcpd();
+		}
+	} else if (enabled == 1) {
+		eval("/usr/bin/smartdns.sh", "start");
+		for (i = 0; i < 100 && !is_smartdns_run(); i++)
+			usleep(100000);
+
+		if (!is_smartdns_run())
+			logmessage("smartdns", "failed to start, dnsmasq will use fallback DNS");
+
+		if (!is_ap)
+			restart_dhcpd();
+	} else {
+		unlink("/tmp/.smartdns_prepare_p53");
+		if (!is_ap)
+			restart_dhcpd();
+	}
+}
+#endif
+
 #if defined(APP_TOR)
 int is_tor_run(void){
 	if (check_if_file_exist("/usr/sbin/tor"))
@@ -705,6 +768,10 @@ start_services_once(int is_ap_mode)
 #if defined(APP_PRIVOXY)
 	start_privoxy();
 #endif
+#if defined(APP_SMARTDNS)
+	if (!is_ap_mode && nvram_get_int("sdns_enable") == 1)
+		restart_smartdns();
+#endif
 #if defined(APP_TOR)
 	start_tor();
 #endif
@@ -761,6 +828,9 @@ stop_services(int stopall)
 #endif
 #if defined(APP_STUBBY)
 	stop_stubby();
+#endif
+#if defined(APP_SMARTDNS)
+	stop_smartdns();
 #endif
 #if defined(APP_TOR)
 	stop_tor();

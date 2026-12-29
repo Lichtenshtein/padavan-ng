@@ -327,12 +327,27 @@ start_dns_dhcpd(int is_ap_mode)
 #endif
 	}
 
+#if defined(APP_SMARTDNS)
+	int sdns_mode = 0;
+	int sdns_port = 6053;
+	if (!is_ap_mode && nvram_get_int("sdns_enable") == 1) {
+		int sdns_redir = nvram_get_int("sdns_redirect");
+		if (sdns_redir == 2 && (is_smartdns_run() || check_if_file_exist("/tmp/.smartdns_prepare_p53"))) {
+			sdns_mode = 2;
+		} else if (sdns_redir == 1 && is_smartdns_run()) {
+			sdns_mode = 1;
+			sdns_port = nvram_get_int("sdns_port");
+			if (sdns_port < 1 || sdns_port > 65535)
+				sdns_port = 6053;
+		}
+	}
+#endif
+
 	/* create /etc/dnsmasq.conf */
 	if (!(fp = fopen("/etc/dnsmasq.conf", "w")))
 		return errno;
 
 	fprintf(fp, "user=%s\n"
-		    "resolv-file=%s\n"
 		    "no-poll\n"
 		    "bogus-priv\n"
 		    "no-negcache\n"
@@ -340,10 +355,20 @@ start_dns_dhcpd(int is_ap_mode)
 		    "bind-dynamic\n"
 		    "interface=%s\n",
 		    SYS_USER_NOBODY,
-		    DNS_RESOLV_CONF,
 		    IFNAME_BR);
 
-	if (!is_ap_mode) {
+#if defined(APP_SMARTDNS)
+	if (sdns_mode == 0)
+#endif
+	{
+		fprintf(fp, "resolv-file=%s\n", DNS_RESOLV_CONF);
+	}
+
+	if (!is_ap_mode
+#if defined(APP_SMARTDNS)
+	    && sdns_mode != 2
+#endif
+	) {
 		/* listen DNS queries from clients of VPN server */
 		fprintf(fp, "listen-address=%s\n", ipaddr);
 
@@ -356,8 +381,15 @@ start_dns_dhcpd(int is_ap_mode)
 			fprintf(fp, "proxy-dnssec\n");
 		}
 
-		/* don't use resolv-file to resovle DNS queries if doh_proxy, stubby or dnscrypt-proxy is enabled */
+		/* don't use resolv-file to resovle DNS queries if smartdns, doh_proxy, stubby or dnscrypt-proxy is enabled */
 		no_resolv = 0;
+
+#if defined(APP_SMARTDNS)
+		if (sdns_mode == 1) {
+			fprintf(fp, "server=127.0.0.1#%d\n", sdns_port);
+			no_resolv = 1;
+		} else {
+#endif
 #if defined(APP_DNSCRYPT)
 		if (nvram_match("dnscrypt_enable", "1" ) && nvram_match("dnscrypt_mode", "1"))
 		{
@@ -416,6 +448,10 @@ start_dns_dhcpd(int is_ap_mode)
 			}
 		}
 #endif
+#if defined(APP_SMARTDNS)
+		}
+#endif
+
 #if defined(APP_TOR)
 		if (nvram_match("tor_enable", "1"))
 		{
@@ -428,7 +464,7 @@ start_dns_dhcpd(int is_ap_mode)
 		{
 			fprintf(fp, "no-resolv\n");
 
-			// use the provider's first dns address for ntp, bypassing DoT/DoH/DNSCrypt
+			// use the provider's first dns address for ntp, bypassing SmartDNS/DoT/DoH/DNSCrypt
 			// or first static dns address
 			char word[256], *next, *wan_dns, *dns_name = {0};
 			int dns_static = get_wan_dns_static();
@@ -487,13 +523,17 @@ start_dns_dhcpd(int is_ap_mode)
 
 #if defined (USE_IPV6)
 		/* Don't include IPv6 addresses in DNS answers */
-		if (!is_ap_mode && nvram_match("dhcp_filter_aaaa", "1")) {
+		if (nvram_match("dhcp_filter_aaaa", "1")) {
 			fprintf(fp, "filter-AAAA\n");
 		}
 #endif
 		is_dns_used = 1;
 		fprintf(fp, "min-port=%d\n", 4096);
+#if defined(APP_SMARTDNS)
+		fprintf(fp, "cache-size=%d\n", (sdns_mode == 1) ? 0 : nvram_get_int("dhcp_cache_size"));
+#else
 		fprintf(fp, "cache-size=%d\n", nvram_get_int("dhcp_cache_size"));
+#endif
 		fprintf(fp, "min-cache-ttl=%d\n", 600);
 		fprintf(fp, "max-cache-ttl=%d\n", 86400);
 		fprintf(fp, "dns-forward-max=%d\n", DNS_RELAY_QUERIES_MAX);

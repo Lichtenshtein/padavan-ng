@@ -400,7 +400,7 @@ function show_banner(L3){
 	show_top_status();
 }
 
-var tabtitle = new Array(11);
+var tabtitle = new Array(12);
 tabtitle[0] = new Array("", "<#menu5_1_1#>", "<#menu5_1_2#>", "<#menu5_1_3#>", "<#menu5_1_4#>", "<#menu5_1_5#>", "<#menu5_1_6#>");
 tabtitle[1] = new Array("", "<#menu5_1_1#>", "<#menu5_1_2#>", "<#menu5_1_3#>", "<#menu5_1_4#>", "<#menu5_1_5#>", "<#menu5_1_6#>");
 tabtitle[2] = new Array("", "<#menu5_2_1#>", "<#menu5_2_2#>", "<#menu5_2_3#>", "<#menu5_2_4#>", "<#menu5_2_5#>", "<#menu5_2_6#>");
@@ -415,8 +415,12 @@ tabtitle[8] = new Array("", "<#menu5_10_1#>", "<#menu5_10_2#>", "<#menu5_10_3#>"
 tabtitle[9] = new Array("", "<#menu5_11#>", "<#menu5_12#>", "WAN", "", "", "", "", "", "", "");
 tabtitle[10] = new Array("", "<#menu5_7_2#>", "<#menu5_7_3#>", "<#menu5_7_5#>", "<#menu5_7_6#>", "<#menu5_7_8#>");
 
+if (found_app_smartdns()){
+	tabtitle[11] = new Array("", "<#SDNS_Tab_Basic#>", "<#SDNS_Tab_Servers#>", "<#SDNS_Tab_Rules#>", "<#SDNS_Tab_Log#>");
+}
+
 //Level 3 Tab title
-var tablink = new Array(11);
+var tablink = new Array(12);
 tablink[0] = new Array("", "Advanced_Wireless2g_Content.asp", "Advanced_WGuest2g_Content.asp", "Advanced_WMode2g_Content.asp", "Advanced_ACL2g_Content.asp", "Advanced_WSecurity2g_Content.asp", "Advanced_WAdvanced2g_Content.asp");
 tablink[1] = new Array("", "Advanced_Wireless_Content.asp", "Advanced_WGuest_Content.asp", "Advanced_WMode_Content.asp", "Advanced_ACL_Content.asp", "Advanced_WSecurity_Content.asp", "Advanced_WAdvanced_Content.asp");
 tablink[2] = new Array("", "Advanced_LAN_Content.asp", "Advanced_DHCP_Content.asp", "Advanced_GWStaticRoute_Content.asp", "Advanced_IPTV_Content.asp", "Advanced_Switch_Content.asp", "Advanced_WOL_Content.asp");
@@ -431,13 +435,27 @@ tablink[8] = new Array("", "Advanced_Tweaks_Content.asp", "Advanced_Scripts_Cont
 tablink[9] = new Array("", "Main_WStatus2g_Content.asp", "Main_WStatus_Content.asp", "", "", "", "", "", "", "", "");
 tablink[10] = new Array("", "Main_LogStatus_Content.asp", "Main_DHCPStatus_Content.asp", "Main_IPTStatus_Content.asp", "Main_RouteStatus_Content.asp", "Main_CTStatus_Content.asp");
 
+if (found_app_smartdns()){
+	smartdns_array = new Array("", "SmartDNS.asp", "SmartDNS_servers.asp", "SmartDNS_rules.asp", "SmartDNS_log.asp");
+	tablink[11] = (smartdns_array);
+}
+
 //Level 2 Menu
 menuL2_title = new Array("", "<#menu5_11#>", "<#menu5_12#>", "<#menu5_2#>", "<#menu5_3#>", "<#menu5_5#>", "<#menu5_4#>", "<#menu5_6_5#>", "<#menu5_6#>", "<#menu5_10#>", "<#menu5_9#>", "<#menu5_7#>");
+
+if (found_app_smartdns()){
+	menuL2_title.push("<#SDNS_Menu#>");
+} else menuL2_title.push("");
+
 menuL2_link  = new Array("", tablink[0][1], tablink[1][1], tablink[2][1], tablink[3][1], tablink[4][1], tablink[5][1], tablink[6][1], tablink[7][1], tablink[8][1], support_2g_radio() ? tablink[9][1] : "Main_EStatus_Content.asp", tablink[10][1]);
 
+if (found_app_smartdns()){
+	menuL2_link.push(smartdns_array[1]);
+} else menuL2_link.push("");
+
 //Level 1 Menu in Gateway, Router mode
-    menuL1_title = new Array("", "<#menu1#>", "<#menu3#>", "", "", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
-    menuL1_link = new Array("", "index.asp", "aidisk.asp", "", "", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
+menuL1_title = new Array("", "<#menu1#>", "<#menu3#>", "", "", "<#menu4#>", "<#menu5_8#>", "<#menu5#>");
+menuL1_link = new Array("", "index.asp", "aidisk.asp", "", "", "Main_TrafficMonitor_realtime.asp", "Advanced_System_Info.asp", "as.asp");
 menuL1_icon = new Array("", "icon-home", "icon-hdd", "icon-retweet", "icon-globe", "icon-tasks", "icon-random", "icon-wrench");
 
 const srv_checks = [found_app_dnscrypt, found_app_doh, found_app_stubby, found_app_zapret, () => found_app_tor() || found_app_privoxy(), found_support_ipset];

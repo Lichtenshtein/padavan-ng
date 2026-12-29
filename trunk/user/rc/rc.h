@@ -589,6 +589,12 @@ void stop_iperf3(void);
 void start_iperf3(void);
 void restart_iperf3(void);
 #endif
+#if defined(APP_SMARTDNS)
+int is_smartdns_run(void);
+void stop_smartdns(void);
+void start_smartdns(void);
+void restart_smartdns(void);
+#endif
 
 /* services_ex.c */
 int fill_dnsmasq_servers(void);

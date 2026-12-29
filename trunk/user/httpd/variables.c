@@ -553,6 +553,51 @@
 			{"doh_mode", "", NULL, EVM_RESTART_DOH|EVM_RESTART_DHCPD},
 			{"doh_options", "", NULL, EVM_RESTART_DOH|EVM_RESTART_DHCPD},
 #endif
+#if defined(APP_SMARTDNS)
+	struct variable variables_SmartDNSConf[] = {
+			{"sdns_enable", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_redirect", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_port", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_server_name", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_ipv6_server", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_tcp_server", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_bind_all", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_speed_check_mode", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_response_mode", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_cache_size", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_cache_persist", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_prefetch_domain", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_serve_expired", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_serve_expired_ttl", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_rr_ttl_min", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_rr_ttl_max", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_rr_ttl_reply_max", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_dualstack_ip_selection", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_dualstack_threshold", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_force_aaaa_soa", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_force_https_soa", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_mdns_lookup", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_expand_ptr", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_read_leases", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_log_level", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_audit_enable", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_enable", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_port", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_group", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_no_speed", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_no_cache", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_no_dualstack", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_no_rule", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_second_force_aaaa", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_adblock_enable", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_adblock_url", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdns_adblock_auto_update", "", NULL, EVM_RESTART_SMARTDNS},
+			{"sdnscfg.custom.conf", "File", NULL, EVM_RESTART_SMARTDNS},
+			{"sdnscfg.address.conf", "File", NULL, EVM_RESTART_SMARTDNS},
+			{"sdnscfg.domain_rules.conf", "File", NULL, EVM_RESTART_SMARTDNS},
+			{0,0,0,0}
+	};
+#endif
 #if defined(APP_STUBBY)
 			{"stubby_enable", "", NULL, EVM_RESTART_STUBBY|EVM_RESTART_DHCPD},
 			{"stubby_server0", "", NULL, EVM_RESTART_STUBBY},
@@ -1068,6 +1113,9 @@
 		{"DeviceSecurity11b",		variables_DeviceSecurity11b},
 		{"WLANAuthentication11a",	variables_WLANAuthentication11a},
 		{"WLANAuthentication11b",	variables_WLANAuthentication11b},
+#if defined(APP_SMARTDNS)
+		{"SmartDNSConf",		variables_SmartDNSConf},
+#endif
 		{"LANGUAGE",			variables_Language},
 		{0,0}
 	};
@@ -1120,6 +1168,9 @@
 		{EVM_RESTART_SWITCH_CFG,	EVT_RESTART_SWITCH_CFG,		RCN_RESTART_SWITCH_CFG,	0},
 		{EVM_RESTART_SWITCH_VLAN,	EVT_RESTART_SWITCH_VLAN,	RCN_RESTART_SWITCH_VLAN,0},
 		{EVM_RESTART_DDNS,		EVT_RESTART_DDNS,		RCN_RESTART_DDNS,	0},
+#if defined(APP_SMARTDNS)
+		{EVM_RESTART_SMARTDNS,		EVT_RESTART_SMARTDNS,		RCN_RESTART_SMARTDNS, 0},
+#endif
 		{EVM_RESTART_UPNP,		EVT_RESTART_UPNP,		RCN_RESTART_UPNP,	EVM_RESTART_FIREWALL},
 		{EVM_RESTART_TIME,		EVT_RESTART_TIME,		RCN_RESTART_TIME,	EVM_RESTART_CROND},
 		{EVM_RESTART_NTPC,		EVT_RESTART_NTPC,		RCN_RESTART_NTPC,	0},
