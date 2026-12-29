@@ -65,11 +65,8 @@ function showLoading(seconds, flag){
 	htmlbodyforIE[0].style.overflow = "hidden";
 
 	winW_H();
-	var blockmarginTop;
-	var sheight = document.documentElement.scrollHeight;
-	var cheight = document.documentElement.clientHeight
-
-	blockmarginTop = 200;
+	var cheight = document.documentElement.clientHeight;
+	var blockmarginTop = (cheight > 240) ? Math.floor((cheight - 140) / 2) : 180;
 
 	//Lock modified it for Safari4 display issue.
 	$("loadingBlock").style.marginTop = blockmarginTop+"px";

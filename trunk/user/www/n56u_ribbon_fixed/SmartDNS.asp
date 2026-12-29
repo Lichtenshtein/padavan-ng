@@ -191,7 +191,7 @@ function doQuickAction(act){
 	<div id="Loading" class="popup_bg"></div>
 	<iframe name="hidden_frame" id="hidden_frame" src="" width="0" height="0" frameborder="0"></iframe>
 
-	<form method="post" name="actForm" action="/SmartDNS_action.asp" target="hidden_frame">
+	<form method="post" name="actForm" action="/SmartDNS_action.asp" target="hidden_frame"  style="margin: 0;">
 		<input type="hidden" name="sdns_action" value="">
 		<input type="hidden" name="next_page" value="/SmartDNS.asp">
 	</form>

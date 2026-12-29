@@ -296,7 +296,7 @@ function resetServers(){
 	<div id="Loading" class="popup_bg"></div>
 	<iframe name="hidden_frame" id="hidden_frame" src="" width="0" height="0" frameborder="0"></iframe>
 
-	<form method="post" name="saveForm" action="/SmartDNS_action.asp" target="hidden_frame">
+	<form method="post" name="saveForm" action="/SmartDNS_action.asp" target="hidden_frame" style="margin: 0;">
 		<div id="hidden_fields"></div>
 	</form>
 
