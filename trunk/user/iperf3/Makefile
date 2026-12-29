@@ -29,6 +29,7 @@ config_test:
 
 configure:
 	( cd $(SRC_NAME) ; \
+	LIBS="$$( $(CC) -print-file-name=libatomic.a )" \
 	./configure \
 		--prefix=/usr \
 		--disable-profiling \
