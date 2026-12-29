@@ -1,9 +1,12 @@
---- a/configure
-+++ b/configure
-@@ -7346,97 +7346,6 @@ esac
+diff --git i/configure w/configure
+index 94029a4..efa64e5 100644
+--- i/configure
++++ w/configure
+@@ -7696,107 +7696,6 @@ esac
+ esac
  fi
  
- 
+-
 -#
 -# Check for special debugging functions
 -#
@@ -40,8 +43,9 @@
 -if ac_fn_c_try_link "$LINENO"
 -then :
 -  ac_lbl_cv_pcap_debug_defined=yes
--else $as_nop
--  ac_lbl_cv_pcap_debug_defined=no
+-else case e in #(
+-  e) ac_lbl_cv_pcap_debug_defined=no ;;
+-esac
 -fi
 -rm -f core conftest.err conftest.$ac_objext conftest.beam \
 -    conftest$ac_exeext conftest.$ac_ext
@@ -78,8 +82,9 @@
 -if ac_fn_c_try_link "$LINENO"
 -then :
 -  ac_lbl_cv_yydebug_defined=yes
--else $as_nop
--  ac_lbl_cv_yydebug_defined=no
+-else case e in #(
+-  e) ac_lbl_cv_yydebug_defined=no ;;
+-esac
 -fi
 -rm -f core conftest.err conftest.$ac_objext conftest.beam \
 -    conftest$ac_exeext conftest.$ac_ext
@@ -95,6 +100,13 @@
 -		fi
 -	fi
 -fi
- ac_fn_c_check_func "$LINENO" "pcap_set_optimizer_debug" "ac_cv_func_pcap_set_optimizer_debug"
- if test "x$ac_cv_func_pcap_set_optimizer_debug" = xyes
+-ac_fn_c_check_func "$LINENO" "pcap_set_optimizer_debug" "ac_cv_func_pcap_set_optimizer_debug"
+-if test "x$ac_cv_func_pcap_set_optimizer_debug" = xyes
+-then :
+-  printf "%s\n" "#define HAVE_PCAP_SET_OPTIMIZER_DEBUG 1" >>confdefs.h
+-
+-fi
+-
+ ac_fn_c_check_func "$LINENO" "bpf_dump" "ac_cv_func_bpf_dump"
+ if test "x$ac_cv_func_bpf_dump" = xyes
  then :
