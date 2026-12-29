@@ -45,6 +45,8 @@ configure:
 		PKG_CONFIG_LIBDIR="$(STAGEDIR)/lib/pkgconfig/" \
 		--host=$(HOST_TARGET) \
 		--build=$(HOST_BUILD) ; \
+		ac_cv_header_sys_random_h=no \
+		ac_cv_func_getrandom=no ; \
 	)
 
 clean:
