@@ -1,6 +1,8 @@
 SRC_NAME=dropbear-2026.95
 SRC_URL=https://matt.ucc.asn.au/dropbear/releases/$(SRC_NAME).tar.bz2
 
+THISDIR = $(shell pwd)
+
 ifeq ($(CONFIG_FIRMWARE_INCLUDE_SFTP),y)
 COPT=-DSFTPSERVER_PATH=\"/usr/libexec/sftp-server\"
 else
@@ -16,8 +18,6 @@ endif
 CFLAGS+=$(COPT) -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
-THISDIR = $(shell pwd)
-
 all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) PROGRAMS="dropbear dbclient dropbearkey dropbearconvert scp" MULTI=1
 
@@ -29,15 +29,13 @@ download_test:
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar xjf $(SRC_NAME).tar.bz2; \
-		if [ -f $(THISDIR)/001-firmware-specific.patch ]; then \
-			patch -d $(SRC_NAME) -p1 -i $(THISDIR)/001-firmware-specific.patch; \
-		fi; \
+		tar -xjf $(SRC_NAME).tar.bz2; \
 		if [ -d $(THISDIR)/patches ] && [ "$$(ls -A $(THISDIR)/patches/*.patch 2>/dev/null)" ]; then \
 			find $(THISDIR)/patches -type f -name "*.patch" -print0 \
 			  | sort -z \
 			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
 		fi; \
+		cp -f $(THISDIR)/localoptions.h $(SRC_NAME)/localoptions.h; \
 	fi )
 
 config_test:

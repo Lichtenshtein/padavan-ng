@@ -24,6 +24,7 @@ func_start()
 {
 	key_a=""
 	key_s=""
+	key_4=""
 
 	[ ! -d "$dir_storage" ] && mkdir -p -m 755 $dir_storage
 
@@ -32,8 +33,9 @@ func_start()
 		[ -f "${old_pattern}_${i}" ] && mv -n "${old_pattern}_${i}" "$dir_storage/${i}"
 	done
 
-	if [ ! -f "$rsa_key" ] || [ ! -f "$ed25519_key" ]; then
-		func_createkeys
+	if [ ! -f "$rsa_key" ]; then
+		/usr/bin/dropbearkey -t rsa -f "$rsa_key"
+		chmod 600 "$rsa_key"
 	fi
 
 	if [ ! -f "$ecdsa_key" ]; then
@@ -55,7 +57,12 @@ func_start()
 		key_a="-a"
 	fi
 
-	/usr/sbin/dropbear $key_s $key_a
+	ip6_service=`nvram get ip6_service`
+	if [ -z "$ip6_service" ] && [ -d /proc/sys/net/ipv6 ] ; then
+		key_4="-p 0.0.0.0:22"
+	fi
+
+	/usr/sbin/dropbear $key_4 $key_s $key_a
 }
 
 func_stop()
