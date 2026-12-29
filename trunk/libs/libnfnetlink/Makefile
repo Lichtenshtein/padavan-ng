@@ -27,9 +27,9 @@ config_test:
 		make configure && touch config_done; \
 	fi )
 
+	# autoreconf -fi ; \
 configure:
 	( cd $(SRC_NAME) ; \
-	autoreconf -fi ; \
 	./configure \
 		--prefix= \
 		--enable-static \
