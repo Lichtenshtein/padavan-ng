@@ -583,6 +583,11 @@ void stop_vlmcsd(void);
 void start_vlmcsd(void);
 void restart_vlmcsd(void);
 #endif
+#if defined(APP_KUMASOCKS)
+void stop_kumasocks(void);
+void start_kumasocks(void);
+void restart_kumasocks(void);
+#endif
 #if defined(APP_IPERF3)
 int is_iperf3_run(void);
 void stop_iperf3(void);

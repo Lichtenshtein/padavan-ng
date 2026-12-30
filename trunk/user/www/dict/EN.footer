@@ -66,8 +66,8 @@ APSurvey_msg_ask_to_input2=SSID and
 APSurvey_msg_connected=You already connected to this AP.
 APSurvey_msg_connect_open_wlan=You are trying connect to an unsecured network.\n The information transmitted in the network is not encrypted.
 APSurvey_msg_connect_suggest1=We suggest you use Ethernet cable to connect to ZVMODELVZ for having stable configuration and better experience.
-APSurvey_msg_connect_suggest2=Click [<span style="font-weight:bold; font-size:16px;">OK</span>] to keep configuring. During setting process, your PC may occur disconnection and we cannot ensure ZVMODELVZ is connecting to remote AP.
-APSurvey_msg_connect_suggest3=Click [<span style="font-weight:bold; font-size:16px;">Logout</span>] to leave WebUI and use Ethernet cable to connect to ZVMODELVZ then login again.
+APSurvey_msg_connect_suggest2=Click [<span style='font-weight:bold; font-size:16px;'>OK</span>] to keep configuring. During setting process, your PC may occur disconnection and we cannot ensure ZVMODELVZ is connecting to remote AP.
+APSurvey_msg_connect_suggest3=Click [<span style='font-weight:bold; font-size:16px;'>Logout</span>] to leave WebUI and use Ethernet cable to connect to ZVMODELVZ then login again.
 APSurvey_msg_renew_IP=The wireless router is renewing or resetting the IP Address. Please wait...
 APSurvey_msg_renew_fail=ZVMODELVZ failed to automatically obtain a new IP Address from the DHCP Server. Please try again.
 APSurvey_msg_renew_fail_hint0=If you failed to establish the wireless connection, check the IP Address settings of your computer.
@@ -135,7 +135,7 @@ Adm_Svc_vlmcsd_desc=Built-in KMS (Key Management Service) server emulator. Allow
 Adm_Svc_wins=WINS Service
 Adm_Svc_wins_desc=Windows Internet Name Service for resolving NetBIOS device names to IP addresses. Improves and stabilizes discovery of Windows computers and shared folders by name on the local network.
 Adm_Svc_zapret_desc=A stand-alone (without 3rd party servers) DPI circumvention tool. May allow to bypass http(s) website blocking or speed shaping, resist signature tcp/udp protocol discovery.
-Adm_Svc_Zapret_Info=An stand-alone DPI counteraction tool to bypass blockages or slow down websites. The "Auto" mode maintains an auto-hostlist, and the default profile uses circular to switch TCP/QUIC strategies in case of failure.
+Adm_Svc_Zapret_Info=An stand-alone DPI counteraction tool to bypass blockages or slow down websites. The 'Auto' mode maintains an auto-hostlist, and the default profile uses circular to switch TCP/QUIC strategies in case of failure.
 Adm_Svc_Zapret_Enable=Enable Zapret?
 Adm_System_admin=Administrator Login:
 Adm_System_anon=Anonymity and content filtering
@@ -402,12 +402,12 @@ FTPClose=Share via the FTP is disabled.
 FTPS_Help=Enables secure connection using SSL. The HTTPS web server certificate will be used as an RSA certificate: Administration -> Services -> Web Server HTTPS Certificates.<br/><br/>If it is missing, you will be prompted to generate it directly on this page.
 FTPS_Query=HTTPS server certificate not found! Without it, it is impossible to enable encryption. Want generate certificate now?
 FW_desc1=Follow instructions listed below:
-FW_desc2=Check if any new version of firmware is available on <a href="ZVDWURLVZ" target="blank">Firmware source code website</a>.
+FW_desc2=Check if any new version of firmware is available on <a href='ZVDWURLVZ' target='blank'>Firmware source code website</a>.
 FW_desc3=Download a proper version to your local machine.
 FW_desc4=Specify the path of and name of the downloaded file in the [New Firmware File].
 FW_desc5=Click [Upload] to upload the file to router. Uploading process takes about 2-3 minutes.
 FW_desc6=After receiving a correct firmware file, router will automatically start the upgrade process. The system reboots after the upgrading process is finished.
-FW_desc7=An error appears when updating: "Firmware image is corrupt! Check free space in /tmp!". Solution: Click the "Increase /tmp" button to temporarily increase the space of the "/tmp" partition, then load the firmware!
+FW_desc7=An error appears when updating: 'Firmware image is corrupt! Check free space in /tmp!'. Solution: Click the 'Increase /tmp' button to temporarily increase the space of the '/tmp' partition, then load the firmware!
 FW_item1=Product ID:
 FW_item2=Firmware Version:
 FW_item3=Bootloader Version:
@@ -529,7 +529,7 @@ HSDPAConfig_connection=Connection Setting
 HSDPAConfig_country_itemdesc=Please select your Internet Service Provider location.
 HSDPAConfig_dialnum_itemdesc=Please enter your dial number.
 HSDPAConfig_hsdpa_enable_hint1=After enabling USB Modem, your original WAN settings will be disabled.
-HSDPAConfig_hsdpa_enable_hint2=If you want to change the connection type, please go to <a href="/Advanced_Modem_others.asp">USB Modem</a> to disable USB Adapter.
+HSDPAConfig_hsdpa_enable_hint2=If you want to change the connection type, please go to <a href='/Advanced_Modem_others.asp'>USB Modem</a> to disable USB Adapter.
 HSDPAConfig_hsdpa_enable_itemname=Enable USB Modem?
 HSDPAConfig_hsdpa_mode_Alwayshigh=Always High
 HSDPAConfig_hsdpa_mode_Alwayslow=Always Low
@@ -786,7 +786,7 @@ LANHostConfig_display2_sectiondesc=Configure the LAN IP of ZVMODELVZ in AP mode.
 LANHostConfig_lanipaddr_changed_hint=If you can't back setting page later, please check IP configuration of your computer.
 LANHostConfig_x_DDNSEnable_itemname=Enable the DDNS Client?
 LANHostConfig_x_DDNSEnable_sectiondesc2=The wireless router currently uses a private WAN IP Address (192.168.x.x, 10.x.x.x or 172.16.x.x). This router may be in the multiple-NAT environment and DDNS service will use the external IP from ISP!
-LANHostConfig_x_DDNSEnable_sectiondesc3=The host name is successfully registered. You can use [hostname].asuscomm.com to access the service in home network from WAN. Go to <a href="../Advanced_VirtualServer_Content.asp" target="_blank" style="text-decoration: underline;">Port Forwarding</a> to configure the port forwarding or DMZ settings to allow other WAN clients to remotely access your network. If you want to remotely configure the wireless router, go to <a href="../Advanced_BasicFirewall_Content.asp" target="_blank" style="text-decoration: underline;">Firewall</a>.
+LANHostConfig_x_DDNSEnable_sectiondesc3=The host name is successfully registered. You can use [hostname].asuscomm.com to access the service in home network from WAN. Go to <a href='../Advanced_VirtualServer_Content.asp' target='_blank' style='text-decoration: underline;'>Port Forwarding</a> to configure the port forwarding or DMZ settings to allow other WAN clients to remotely access your network. If you want to remotely configure the wireless router, go to <a href='../Advanced_BasicFirewall_Content.asp' target='_blank' style='text-decoration: underline;'>Firewall</a>.
 LANHostConfig_x_DDNSEnable_sectiondesc=Dynamic DNS (DDNS) allows you to assign an Internet domain name to a computer with a dynamic IP Address. Currently, several DDNS services are embedded in ZVMODELVZ.
 LANHostConfig_x_DDNSEnable_sectionname=DDNS Setting
 LANHostConfig_x_DDNSHostNames_Note=The format should be [xxx.asuscomm.com], where [xxx] is your hostname.
@@ -1809,6 +1809,19 @@ menu5_10_3=Internet Detector
 menu5_11=Wireless 2.4GHz
 menu5_12=Wireless 5GHz
 menu5_title=Advanced Settings
+Kumasocks_title=KumaSocks
+Kumasocks_desc=KumaSocks forwards LAN TCP traffic to an upstream SOCKS5 server via REDIRECT.
+Kumasocks_enable=Enable KumaSocks
+Kumasocks_listen=Local listening port:
+Kumasocks_server=SOCKS5 server address:
+Kumasocks_server_desc=<b>Format</b>: IP:port, for example 192.168.1.100:1080
+Kumasocks_auth=Authentication information
+Kumasocks_lan=Proxy LAN devices only:
+Kumasocks_lan_desc=It is recommended to enable it to prevent the router’s own traffic from being redirected.
+Kumasocks_log_lev=Log level
+Kumasocks_addr_alert=Invalid SOCKS5 server address format
+Kumasocks_port_alert=SOCKS5 server port must be 1-65535
+Kumasocks_list_port_alert=Local listening port must be 1-65535
 menu6=VPN Client
 mssid_customize=Customize
 mssid_guest=Guest
@@ -1927,7 +1940,8 @@ Services_Menu_4=DNS-over-TLS
 Services_Menu_5=Zapret
 Services_Menu_6=Proxy
 Services_Menu_7=IPSet
-Services_Menu_8=
+Services_Menu_10=SmartDNS
+Services_Menu_11=KumaSocks
 Service_DoT_Info=DNS-over-TLS (DoT) is a security protocol that encrypts domain name requests between a router and a DNS server using a secure TLS connection.
 Service_Stubby_Desc=Stubby is a confidential DNS query service (DNS-over-TLS technology).<br/><br/>This protocol encrypts DNS requests and wraps them through the TLS protocol.
 Service_Stubby_DNSList_Help=Add several DNS servers, up to a maximum of four.
@@ -1943,7 +1957,7 @@ Service_Stubby_Mode_Menu3=Opportunistic, router's DNS
 Service_Stubby_RoundRobin=Round robin queries
 Service_Stubby_Resolvers_Header=List of resolvers
 Service_Stubby_Alert_Empty=The list of resolvers is empty, add at least one.
-Service_DoH_Info=DNS-over-HTTPS (DoH) is a protocol that sends DNS queries over encrypted HTTPS connections.<br/><br/>A large public list of resolvers can be found <a href="https://github.com/curl/curl/wiki/DNS-over-HTTPS" target="_blank" rel="noopener noreferrer">in the CURL repository
+Service_DoH_Info=DNS-over-HTTPS (DoH) is a protocol that sends DNS queries over encrypted HTTPS connections.<br/><br/>A large public list of resolvers can be found <a href='https://github.com/curl/curl/wiki/DNS-over-HTTPS' target='_blank' rel='noopener noreferrer'>in the CURL repository
 Service_DoH_BootstrapDNS=Bootstrap DNS
 Service_DoH_Quic=Using HTTP/3 (QUIC)
 Service_DNSCrypt_Info=DNSCrypt is a protocol that encrypts DNS queries between a user and a DNS resolver, protecting them from spoofing, eavesdropping, and man-in-the-middle attacks.
@@ -1953,9 +1967,9 @@ Service_DNSCrypt_Mode_Menu1=Router's DNS
 ZapretIpsetLists=Lists of IP addresses/networks
 ZapretIpsetCustomList=inclusions
 ZapretIpsetExclusionList=exclusions
-Service_IPSet_Info=Manage IPSet entries for traffic filtering and policy-based routing. To update automatically, set an interval from router boot. Or manually add a <a href="/Advanced_Services_Content.asp"><b>Cron</b></a> job, e.g.: <code>13 3 * * * restart_ipset</code> (runs at&nbsp;3:13&nbsp;AM).
+Service_IPSet_Info=Manage IPSet entries for traffic filtering and policy-based routing. To update automatically, set an interval from router boot. Or manually add a <a href='/Advanced_Services_Content.asp'><b>Cron</b></a> job, e.g.: <code>13 3 * * * restart_ipset</code> (runs at&nbsp;3:13&nbsp;AM).
 Service_IPSet_Enable=Enable IPSet management?
-Service_IPSet_Help=IPSet entries can reference either remote files whose URLs start with "https://" or local files stored on the router.
+Service_IPSet_Help=IPSet entries can reference either remote files whose URLs start with 'https://' or local files stored on the router.
 Service_IPSet_Name=IPSet name
 Service_IPSet_URL=URL of the file containing the IPv4 CIDR list
 Service_IPSet_Restore=Restore IPSet list from file

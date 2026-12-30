@@ -713,6 +713,14 @@ struct nvram_pair router_defaults[] = {
 	{ "sdns_srv_flags_x3", "F" },
 	{ "sdns_srv_args_x3", "" },
 #endif
+#if defined(APP_KUMASOCKS)
+	/* kumasocks */
+	{ "kumasocks_enable", "0" },
+	{ "kumasocks_bind", "0.0.0.0:1080" },
+	{ "kumasocks_server", "" },
+	{ "kumasocks_auth", "" },
+	{ "kumasocks_loglvl", "2" },
+#endif
 #if defined (APP_DOH)
 	{ "doh_enable", "0" },
 	{ "doh_server0", "https://dns.google/dns-query" },

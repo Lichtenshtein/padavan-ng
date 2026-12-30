@@ -175,7 +175,7 @@ function applyRule(){
 
 				<div class="span9">
 					<div class="box well grad_colour_dark_blue">
-						<h2 class="box_head round_top"><#SDNS_Menu#> - <#SDNS_Tab_Rules#></h2>
+						<h2 class="box_head round_top"><#menu5_6_5#> - <#SDNS_Menu#></h2>
 						<div class="round_bottom">
 							<div class="row-fluid">
 								<div id="tabMenu" class="submenuBlock"></div>

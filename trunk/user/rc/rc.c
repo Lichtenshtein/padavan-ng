@@ -1337,6 +1337,12 @@ handle_notifications(void)
 			restart_dhcpd();
 		}
 #endif
+#if defined(APP_KUMASOCKS)
+		else if (strcmp(entry->d_name, RCN_RESTART_KUMASOCKS) == 0)
+		{
+			restart_kumasocks();
+		}
+#endif
 #if defined(APP_IPERF3)
 		else if (strcmp(entry->d_name, RCN_RESTART_IPERF3) == 0)
 		{

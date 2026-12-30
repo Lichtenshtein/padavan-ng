@@ -408,7 +408,7 @@ tabtitle[3] = new Array("", "<#menu5_3_1#>", "<#menu5_3_3#>", "<#menu5_3_4#>", "
 tabtitle[4] = new Array("", "<#menu5_5_1#>", "<#menu5_5_5#>", "<#menu5_5_2#>", "<#menu5_5_3#>", "<#menu5_5_4#>");
 tabtitle[5] = new Array("", "<#menu5_4_3#>", "<#menu5_4_1#>", "<#menu5_4_2#>", "<#menu5_4_4#>", "<#menu5_4_5#>");
 
-tabtitle[6] = new Array("", "<#Services_Menu_1#>", "<#Services_Menu_2#>", "<#Services_Menu_3#>", "<#Services_Menu_4#>", "<#Services_Menu_5#>", "<#Services_Menu_6#>", "<#Services_Menu_7#>", "<#menu2#>", "<#menu6#>", "<#SDNS_Title#>");
+tabtitle[6] = new Array("", "<#Services_Menu_1#>", "<#Services_Menu_2#>", "<#Services_Menu_3#>", "<#Services_Menu_4#>", "<#Services_Menu_5#>", "<#Services_Menu_6#>", "<#Services_Menu_7#>", "<#menu2#>", "<#menu6#>", "<#SDNS_Title#>", "<#Kumasocks_title#>");
 
 tabtitle[7] = new Array("", "<#menu5_6_2#>", "<#menu5_6_1#>", "<#menu5_6_3#>", "<#menu5_6_4#>", "<#menu5_6_6#>");
 tabtitle[8] = new Array("", "<#menu5_10_1#>", "<#menu5_10_2#>", "<#menu5_10_3#>");
@@ -425,7 +425,7 @@ tablink[4] = new Array("", "Advanced_BasicFirewall_Content.asp", "Advanced_Netfi
 tablink[5] = new Array("", "Advanced_AiDisk_others.asp", "Advanced_AiDisk_samba.asp", "Advanced_AiDisk_ftp.asp", "Advanced_Modem_others.asp", "Advanced_Printer_others.asp");
 
 
-tablink[6] = new Array("", "Advanced_Services_Content.asp", "Advanced_Services_DNSCrypt.asp", "Advanced_Services_DoH.asp", "Advanced_Services_DoT.asp", "Advanced_Services_Zapret.asp", "Advanced_Services_Proxy.asp", "Advanced_Services_IPSet.asp", "vpnsrv.asp", "vpncli.asp", "SmartDNS.asp");
+tablink[6] = new Array("", "Advanced_Services_Content.asp", "Advanced_Services_DNSCrypt.asp", "Advanced_Services_DoH.asp", "Advanced_Services_DoT.asp", "Advanced_Services_Zapret.asp", "Advanced_Services_Proxy.asp", "Advanced_Services_IPSet.asp", "vpnsrv.asp", "vpncli.asp", "SmartDNS.asp", "Advanced_kumasocks.asp");
 
 tablink[7] = new Array("", "Advanced_System_Content.asp", "Advanced_OperationMode_Content.asp", "Advanced_FirmwareUpgrade_Content.asp", "Advanced_SettingBackup_Content.asp", "Advanced_Console_Content.asp");
 tablink[8] = new Array("", "Advanced_Tweaks_Content.asp", "Advanced_Scripts_Content.asp", "Advanced_InetDetect_Content.asp");
@@ -492,6 +492,7 @@ function show_menu(L1, L2, L3){
 		tabtitle[6][8] = ""; // VPN svr from services
 		tabtitle[6][9] = ""; // VPN cli from services
 		tabtitle[6][10] = ""; // SmartDNS Basic
+		tabtitle[6][11] = ""; // KumaSocks
 	}else{
 		if(sw_mode == '4'){
 			tablink[3].splice(3,2);
@@ -509,6 +510,10 @@ function show_menu(L1, L2, L3){
 
 	if (!found_app_smartdns()){
 		tabtitle[6][10] = ""; //remove SmartDNS Basic
+	}
+
+	if (!found_app_kumasocks()){
+		tabtitle[6][11] = ""; // KumaSocks
 	}
 
 	for (i=0;i<num_ephy;i++){

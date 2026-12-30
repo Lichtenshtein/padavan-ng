@@ -207,7 +207,9 @@ helpcontent[25] = new Array("",
 				"<#Adm_Svc_dnscrypt_options_desc#>",
 				"<#Service_Stubby_Mode_Desc#>",
 				"<#Service_DNSCrypt_Mode_Desc#>",
-				"<#Service_Stubby_Port_Desc#>");
+				"<#Service_Stubby_Port_Desc#>",
+				"<#Kumasocks_server_desc#>",
+				"<#Kumasocks_lan_desc#>");
 
 // VPN
 helpcontent[26] = new Array("",

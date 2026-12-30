@@ -156,6 +156,9 @@ ifneq ($(CONFIG_FIRMWARE_INCLUDE_SMARTDNS),y)
 	rm -f $(INSTALLDIR)/www/SmartDNS_log.asp
 	rm -f $(INSTALLDIR)/www/SmartDNS_action.asp
 endif
+ifneq ($(CONFIG_FIRMWARE_INCLUDE_KUMASOCKS),y)
+	rm -f $(INSTALLDIR)/www/Advanced_kumasocks.asp
+endif
 ifneq ($(STORAGE_ENABLED),y)
 	rm -f $(INSTALLDIR)/www/Advanced_AiDisk_ftp.asp
 	rm -f $(INSTALLDIR)/www/Advanced_AiDisk_others.asp

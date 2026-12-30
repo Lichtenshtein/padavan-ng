@@ -27,6 +27,27 @@
 
 #include "rc.h"
 
+#if defined(APP_BANDWIDTHD)
+static void
+start_bandwidthd(void)
+{
+	if (access("/etc/storage/bandwidthd", F_OK) != 0)
+		mkdir("/etc/storage/bandwidthd", 0755);
+	if (access("/etc/storage/bandwidthd/htdocs", F_OK) != 0)
+		mkdir("/etc/storage/bandwidthd/htdocs", 0755);
+	if (access("/www/bandwidthd", F_OK) != 0)
+		symlink("/etc/storage/bandwidthd", "/www/bandwidthd");
+	if (!pids("bandwidthd"))
+		doSystem("%s %s %s", "/usr/bin/bandwidthd", "-c", "/etc_ro/bandwidthd.conf");
+}
+
+static void
+stop_bandwidthd(void)
+{
+	doSystem("killall %s %s", "-q", "bandwidthd");
+}
+#endif
+
 void
 stop_syslogd(void)
 {
@@ -438,6 +459,23 @@ void restart_smartdns(void)
 }
 #endif
 
+#if defined(APP_KUMASOCKS)
+void stop_kumasocks(void){
+	eval("/usr/bin/kumasocks.sh","stop");
+}
+
+void start_kumasocks(void){
+	int kumasocks_enable = nvram_get_int("kumasocks_enable");
+	if ( kumasocks_enable == 1)
+		eval("/usr/bin/kumasocks.sh","start");
+}
+
+void restart_kumasocks(void){
+	stop_kumasocks();
+	start_kumasocks();
+}
+#endif
+
 #if defined(APP_TOR)
 int is_tor_run(void){
 	if (check_if_file_exist("/usr/sbin/tor"))
@@ -792,6 +830,12 @@ start_services_once(int is_ap_mode)
 #if defined(APP_VLMCSD)
 	start_vlmcsd();
 #endif
+#if defined(APP_BANDWIDTHD)
+	start_bandwidthd();
+#endif
+#if defined(APP_KUMASOCKS)
+	start_kumasocks();
+#endif
 #if defined(APP_IPERF3)
 	start_iperf3();
 #endif
@@ -835,6 +879,9 @@ stop_services(int stopall)
 #if defined(APP_TOR)
 	stop_tor();
 #endif
+#if defined(APP_KUMASOCKS)
+	stop_kumasocks();
+#endif
 #if defined(APP_PRIVOXY)
 	stop_privoxy();
 #endif
@@ -853,6 +900,9 @@ stop_services(int stopall)
 	stop_networkmap();
 	stop_lltd();
 	stop_detect_internet();
+#if defined(APP_BANDWIDTHD)
+	stop_bandwidthd();
+#endif
 	stop_rstats();
 	stop_infosvr();
 	stop_crond();

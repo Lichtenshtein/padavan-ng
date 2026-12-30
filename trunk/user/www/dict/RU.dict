@@ -65,8 +65,8 @@ APSurvey_msg_ask_to_input2=SSID и
 APSurvey_msg_connected=Вы уже подключены к этой точке доступа.
 APSurvey_msg_connect_open_wlan=Вы пытаетесь подключиться к незащищенной сети.\n Информация, передаваемая в сети не шифруется.
 APSurvey_msg_connect_suggest1=Для более стабильного подключения к ZVMODELVZ используйте Ethernet кабель.
-APSurvey_msg_connect_suggest2=Нажмите [<span style="font-weight:bold; font-size:16px;">OK</span>] для продолжения конфигурации. Во время процесса конфигурации Ваш компьютер может быть временно отключен от ZVMODELVZ.
-APSurvey_msg_connect_suggest3=Нажмите [<span style="font-weight:bold; font-size:16px;">Выход</span>] для отключения от страницы конфигурации ZVMODELVZ.
+APSurvey_msg_connect_suggest2=Нажмите [<span style='font-weight:bold; font-size:16px;'>OK</span>] для продолжения конфигурации. Во время процесса конфигурации Ваш компьютер может быть временно отключен от ZVMODELVZ.
+APSurvey_msg_connect_suggest3=Нажмите [<span style='font-weight:bold; font-size:16px;'>Выход</span>] для отключения от страницы конфигурации ZVMODELVZ.
 APSurvey_msg_renew_IP=Маршрутизатор обновляет IP-адрес. Пожалуйста подождите...
 APSurvey_msg_renew_fail=Ошибка получения IP-адреса от DHCP-сервера. Пожалуйста повторите снова.
 APSurvey_msg_renew_fail_hint0=Если Вы не можете установить беспроводное соединение, проверьте IP настройки Вашего компьютера. 
@@ -400,12 +400,12 @@ FTPClose=Общий доступ через FTP запрещен.
 FTPS_Help=Включает безопасное соединение с помощью SSL. В качестве RSA сертификата будет использоваться сертификат HTTPS веб-сервера: Администрирование -> Сервисы -> Сертификаты HTTPS веб-сервера.<br/><br/>В случае его отсутствия будет предложено выполнить генерацию непосредственно на этой странице.
 FTPS_Query=Сертификат HTTPS сервера не найден! Без него включение шифрования невозможно. Хотите сгенерировать его сейчас?
 FW_desc1=Следуйте инструкциям, приведенным ниже:
-FW_desc2=Проверьте наличие новой версии микропрограммы на <a href="ZVDWURLVZ" target="blank">веб-узле исходных кодов прошивок</a>.
+FW_desc2=Проверьте наличие новой версии микропрограммы на <a href='ZVDWURLVZ' target='blank'>веб-узле исходных кодов прошивок</a>.
 FW_desc3=Загрузите подходящую версию на свой локальный компьютер.
 FW_desc4=Укажите путь и имя загруженного файла в поле «Файл новой микропрограммы».
 FW_desc5=Нажмите «Загрузить», чтобы загрузить файл в маршрутизатор. Процесс загрузки может занять около 2-3 минут.
 FW_desc6=После получения правильного файла микропрограммы, маршрутизатор автоматически начнет процесс обновления. Система перезагрузится по завершении процесса обновления.
-FW_desc7=При обновлении появляется ошибка: "Образ прошивки поврежден! Проверьте свободное место в /tmp!". Решение: Нажмите кнопку «Увеличить /tmp», чтобы временно увеличить пространство раздела «/tmp», затем загрузите прошивку! 
+FW_desc7=При обновлении появляется ошибка: 'Образ прошивки поврежден! Проверьте свободное место в /tmp!'. Решение: Нажмите кнопку «Увеличить /tmp», чтобы временно увеличить пространство раздела «/tmp», затем загрузите прошивку! 
 FW_item1=Идентификатор изделия:
 FW_item2=Версия микропрограммы:
 FW_item3=Версия начального загрузчика:
@@ -527,7 +527,7 @@ HSDPAConfig_connection=Настройки подключения
 HSDPAConfig_country_itemdesc=Пожалуйста выберите местоположение Вашего провайдера.
 HSDPAConfig_dialnum_itemdesc=Пожалуйста введите набираемый номер.
 HSDPAConfig_hsdpa_enable_hint1=После включения USB-модем, Ваши настройки WAN будут отключены.
-HSDPAConfig_hsdpa_enable_hint2=Если Вы хотите создать тип подключения, перейдите на <a href="/Advanced_Modem_others.asp">USB-модем</a> для отключения USB-адаптера.
+HSDPAConfig_hsdpa_enable_hint2=Если Вы хотите создать тип подключения, перейдите на <a href='/Advanced_Modem_others.asp'>USB-модем</a> для отключения USB-адаптера.
 HSDPAConfig_hsdpa_enable_itemname=Включить USB-модем?
 HSDPAConfig_hsdpa_mode_Alwayshigh=Всегда высокий
 HSDPAConfig_hsdpa_mode_Alwayslow=Всегда низкий
@@ -797,7 +797,7 @@ LANHostConfig_display2_sectiondesc=Настройка LAN IP-адреса мар
 LANHostConfig_lanipaddr_changed_hint=При невозможности последующего возвращения на страницу настроек проверьте настройку IP-адреса на своем компьютере.
 LANHostConfig_x_DDNSEnable_itemname=Включить DDNS-клиент?
 LANHostConfig_x_DDNSEnable_sectiondesc2=ZVMODELVZ использует приватный WAN IP-адрес (192.168.x.x, 10.x.x.x или 172.16.x.x). Этот маршрутизатор находится в NAT окружении и служба DDNS будет использовать внешний IP провайдера!
-LANHostConfig_x_DDNSEnable_sectiondesc3=Имя узла успешно зарегистрировано. Используйте «[hostname].asuscomm.com» для удаленного доступа к Вашей сети. Перейдите на страницу <a href="../Advanced_VirtualServer_Content.asp" target="_blank" style="text-decoration: underline;">Переадресация портов</a> для конфигурации переадресации портов или DMZ чтобы разрешить другим WAN клиентам удаленный доступ к сети. Если Вы хотите настроить беспроводной маршрутизатор удаленно, перейдите на страницу <a href="../Advanced_BasicFirewall_Content.asp" target="_blank" style="text-decoration: underline;">Брандмауэр</a>.
+LANHostConfig_x_DDNSEnable_sectiondesc3=Имя узла успешно зарегистрировано. Используйте «[hostname].asuscomm.com» для удаленного доступа к Вашей сети. Перейдите на страницу <a href='../Advanced_VirtualServer_Content.asp' target='_blank' style='text-decoration: underline;'>Переадресация портов</a> для конфигурации переадресации портов или DMZ чтобы разрешить другим WAN клиентам удаленный доступ к сети. Если Вы хотите настроить беспроводной маршрутизатор удаленно, перейдите на страницу <a href='../Advanced_BasicFirewall_Content.asp' target='_blank' style='text-decoration: underline;'>Брандмауэр</a>.
 LANHostConfig_x_DDNSEnable_sectiondesc=Динамическая служба DNS (DDNS) позволяет назначать имя домена Интернета компьютеру с динамическим IP-адресом. В настоящее время в ZVMODELVZ встроено несколько служб DDNS.
 LANHostConfig_x_DDNSEnable_sectionname=Настройка DDNS
 LANHostConfig_x_DDNSHostNames_Note=Формат должен иметь вид «xxx.asuscomm.com», где «xxx» – имя хоста.
@@ -1808,6 +1808,25 @@ menu5_10_3=Интернет-детектор
 menu5_11=Беспроводная 2.4GHz
 menu5_12=Беспроводная 5GHz
 menu5_title=Дополнительные настройки
+menu5_19=KumaSocks
+menu5_19_1=Включить KumaSocks
+menu5_19_2=Адрес прослушивания
+menu5_19_3=Адрес сервера
+menu5_19_4=Данные аутентификации
+menu5_19_5=Уровень ведения журнала
+Kumasocks_title=KumaSocks
+Kumasocks_desc=KumaSocks перенаправляет TCP-трафик локальной сети на вышестоящий сервер SOCKS5 через REDIRECT.
+Kumasocks_enable=Включить KumaSocks
+Kumasocks_listen=Локальный порт прослушивания:
+Kumasocks_server=Адрес сервера SOCKS5:
+Kumasocks_server_desc=<b>Формат</b>: IP:порт, например 192.168.1.100:1080
+Kumasocks_auth=Данные для аутентификации
+Kumasocks_lan=Проксировать только LAN устройства:
+Kumasocks_lan_desc=Рекомендуется включить его, чтобы предотвратить перенаправление собственного трафика маршрутизатора.
+Kumasocks_log_lev=Уровень журналирования
+Kumasocks_addr_alert=Неверный формат адреса сервера SOCKS5
+Kumasocks_port_alert=Порт сервера SOCKS5 должен быть в диапазоне от 1 до 65535
+Kumasocks_list_port_alert=Локальный порт прослушивания должен быть в диапазоне от 1 до 65535
 menu6=VPN клиент
 mssid_customize=Настраиваемый
 mssid_guest=Гостевой
@@ -1934,7 +1953,7 @@ Service_Stubby_Mode_Menu3=Совместимый, DNS роутера
 Service_Stubby_RoundRobin=Циклический перебор резолверов
 Service_Stubby_Resolvers_Header=Список резолверов
 Service_Stubby_Alert_Empty=Список резолверов пуст, добавьте хотя бы один.
-Service_DoH_Info=DNS-over-HTTPS (DoH) является технологией, при которой DNS-запросы передаются через защищённый протокол HTTPS.<br/><br/>Большой публичный список резолверов можно найти <a href="https://github.com/curl/curl/wiki/DNS-over-HTTPS" target="_blank" rel="noopener noreferrer">в репозитории CURL</a>.
+Service_DoH_Info=DNS-over-HTTPS (DoH) является технологией, при которой DNS-запросы передаются через защищённый протокол HTTPS.<br/><br/>Большой публичный список резолверов можно найти <a href='https://github.com/curl/curl/wiki/DNS-over-HTTPS' target='_blank' rel='noopener noreferrer'>в репозитории CURL</a>.
 Service_DoH_BootstrapDNS=DNS начальной инициализации
 Service_DoH_Quic=Использование HTTP/3 (QUIC)
 Service_DNSCrypt_Info=DNSCrypt — это протокол, который шифрует DNS-запросы между пользователем и DNS-сервером, обеспечивая защиту от подмены, прослушивания и атак «man-in-the-middle».
@@ -1944,7 +1963,7 @@ Service_DNSCrypt_Mode_Menu1=DNS роутера
 ZapretIpsetLists=Списки IP-адресов/сетей
 ZapretIpsetCustomList=включения
 ZapretIpsetExclusionList=исключения
-Service_IPSet_Info=Управление наборами IP-адресов и сетей для фильтрации трафика и применения выборочной маршрутизации. Для автоматического обновления укажите интервал с момента запуска роутера. Либо добавьте задание в планировщик <a href="/Advanced_Services_Content.asp"><b>Cron</b></a>, например: <code>13 3 * * * restart_ipset</code> (для ежедневного запуска в&nbsp;3:13).
+Service_IPSet_Info=Управление наборами IP-адресов и сетей для фильтрации трафика и применения выборочной маршрутизации. Для автоматического обновления укажите интервал с момента запуска роутера. Либо добавьте задание в планировщик <a href='/Advanced_Services_Content.asp'><b>Cron</b></a>, например: <code>13 3 * * * restart_ipset</code> (для ежедневного запуска в&nbsp;3:13).
 Service_IPSet_Enable=Включить управление IPSet?
 Service_IPSet_Help=Наборы IP-адресов и сетей могут содержать как ссылки на удалённые файлы<br>(начинающиеся с «https://»), так и пути к локальным файлам роутера.
 Service_IPSet_Name=Название набора IPSet
