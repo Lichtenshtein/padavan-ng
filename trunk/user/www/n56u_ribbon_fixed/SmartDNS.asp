@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title><#Web_Title#> - <#SDNS_Menu#></title>
+<title><#Web_Title#> - <#SDNS_Title#></title>
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="-1">
@@ -54,7 +54,7 @@ function onToggleChange(){
 
 function initial(){
 	show_banner(2);
-	show_menu(5,12,1);
+	show_menu(5,7,10);
 	show_footer();
 	fill_status();
 	init_speed_preset();
@@ -120,6 +120,14 @@ function updateVisibility(){
 
 	var dsOn = document.form.sdns_dualstack_ip_selection[0].checked;
 	showhide_div('row_ds_thresh', dsOn ? 1 : 0);
+
+	// Hide sub-tabs when enable tumbler is off
+	var is_enabled = document.form.sdns_enable[0].checked; 
+	
+	var subtabs = document.getElementsByClassName("sdns-subtab");
+	for (var i = 0; i < subtabs.length; i++) {
+	    subtabs[i].style.display = is_enabled ? "" : "none";
+	}
 }
 
 function validNum(obj, minv, maxv){
@@ -177,6 +185,17 @@ function doQuickAction(act){
 	document.actForm.submit();
 }
 </script>
+
+<style>
+    .caption-bold {
+        font-weight: bold;
+    }
+    .nav-tabs > li > a {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+</style>
+
 </head>
 
 <body onload="initial();" onunLoad="return unload_body();">
@@ -224,6 +243,25 @@ function doQuickAction(act){
 						<div class="round_bottom">
 							<div class="row-fluid">
 								<div id="tabMenu" class="submenuBlock"></div>
+
+
+								<div>
+								    <ul class="nav nav-tabs" style="margin-bottom: 10px;">
+									<li class="active">
+									    <a href="SmartDNS.asp"><#SDNS_Tab_Basic#></a>
+									</li>
+									<li class="sdns-subtab">
+									    <a href="SmartDNS_servers.asp"><#SDNS_Tab_Servers#></a>
+									</li>
+									<li class="sdns-subtab">
+									    <a href="SmartDNS_rules.asp"><#SDNS_Tab_Rules#></a>
+									</li>
+									<li class="sdns-subtab">
+									    <a href="SmartDNS_log.asp"><#SDNS_Tab_Log#></a>
+									</li>
+								    </ul>
+								</div>
+
 								<div class="alert alert-info" style="margin: 10px;"><#SDNS_Desc#></div>
 
 								<table width="100%" cellpadding="4" cellspacing="0" class="table">

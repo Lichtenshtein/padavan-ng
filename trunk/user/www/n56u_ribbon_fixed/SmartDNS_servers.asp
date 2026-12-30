@@ -81,7 +81,7 @@ var PRESETS = {
 
 function initial(){
 	show_banner(2);
-	show_menu(5,12,2);
+	show_menu(5,7,10);
 	show_footer();
 	renderTable();
 }
@@ -282,6 +282,17 @@ function resetServers(){
 	document.saveForm.submit();
 }
 </script>
+
+<style>
+    .caption-bold {
+        font-weight: bold;
+    }
+    .nav-tabs > li > a {
+        padding-right: 8px;
+        padding-left: 8px;
+    }
+</style>
+
 </head>
 
 <body onload="initial();" onunLoad="return unload_body();">
@@ -315,6 +326,23 @@ function resetServers(){
 					<div class="round_bottom">
 						<div class="row-fluid">
 							<div id="tabMenu" class="submenuBlock"></div>
+
+							<div>
+							    <ul class="nav nav-tabs" style="margin-bottom: 10px;">
+							        <li class="sdns-subtab">
+							            <a href="SmartDNS.asp"><#SDNS_Tab_Basic#></a>
+							        </li>
+							        <li class="active">
+							            <a href="SmartDNS_servers.asp"><#SDNS_Tab_Servers#></a>
+							        </li>
+							        <li class="sdns-subtab">
+							            <a href="SmartDNS_rules.asp"><#SDNS_Tab_Rules#></a>
+							        </li>
+							        <li class="sdns-subtab">
+							            <a href="SmartDNS_log.asp"><#SDNS_Tab_Log#></a>
+							        </li>
+							    </ul>
+							</div>
 
 							<table width="100%" cellpadding="4" cellspacing="0" class="table">
 								<tr><th colspan="2" style="background-color: #E3E3E3;"><#SDNS_Srv_AddTitle#></th></tr>

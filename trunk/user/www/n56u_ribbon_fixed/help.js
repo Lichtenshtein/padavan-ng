@@ -72,7 +72,9 @@ helpcontent[7] = new Array("",
 				"<#hwnat_desc#>",
 				"<#vpn_passthrough_desc#>",
 				"<#vpn_passthrough_desc#>",
-				"<#vpn_passthrough_desc#>");
+				"<#vpn_passthrough_desc#>",
+				"<#WAN_RANDMAC_Times_Desc#>",
+				"<#WAN_RANDMAC_Desc#>");
 //Firewall
 helpcontent[8] = new Array("",
 				"<#FirewallConfig_WanLanLog_itemdesc#>",

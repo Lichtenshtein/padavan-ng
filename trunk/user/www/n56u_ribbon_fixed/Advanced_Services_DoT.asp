@@ -335,9 +335,6 @@ async function loadJSONToSelect(fileName, select) {
                                                 &nbsp;<span style="color:#888;">[ 1024..65535 ]</span>
                                             </td>
                                         </tr>
-                                        <tr>
-                                            <th colspan="2" style="background-color: #E3E3E3;"><#Service_Stubby_Resolvers_Header#></th>
-                                        </tr>
 
                                         <tr>
                                             <th><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 25, 9);"><#Service_Stubby_Port#></a>:</th>

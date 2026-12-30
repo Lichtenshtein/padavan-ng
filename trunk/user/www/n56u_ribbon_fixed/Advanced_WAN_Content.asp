@@ -1046,7 +1046,7 @@ function simplyMAC(fullMAC){
                                             <th colspan="2" style="background-color: #E3E3E3;"><#WAN_RANDMAC_Section#></th>
                                         </tr>
                                         <tr>
-                                            <th width="50%"><#WAN_RANDMAC_Enable#></th>
+                                            <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 7, 29);"><#WAN_RANDMAC_Enable#></a></th>
                                             <td>
                                                 <div class="main_itoggle">
                                                     <div id="wan_randmac_enable_on_of">
@@ -1060,7 +1060,7 @@ function simplyMAC(fullMAC){
                                             </td>
                                         </tr>
                                         <tr id="row_randmac_mode" style="display:none;">
-                                            <th style="border-top: 0 none; padding-left: 20px;"><#WAN_RANDMAC_Mode#></th>
+                                            <th style="border-top: 0 none;"><#WAN_RANDMAC_Mode#></th>
                                             <td style="border-top: 0 none;">
                                                 <select name="wan_randmac_mode" class="input" onchange="change_randmac();">
                                                     <option value="0" <% nvram_match_x("", "wan_randmac_mode", "0", "selected"); %>><#WAN_RANDMAC_Mode_Interval#></option>
@@ -1069,7 +1069,7 @@ function simplyMAC(fullMAC){
                                             </td>
                                         </tr>
                                         <tr id="row_randmac_interval" style="display:none;">
-                                            <th style="border-top: 0 none; padding-left: 36px;"><#WAN_RANDMAC_Interval#></th>
+                                            <th style="border-top: 0 none;"><#WAN_RANDMAC_Interval#></th>
                                             <td style="border-top: 0 none;">
                                                 <input type="text" name="wan_randmac_interval" class="input" maxlength="5" size="8" value="<% nvram_get_x("","wan_randmac_interval"); %>"/>
                                                 <select name="wan_randmac_unit" class="input">
@@ -1079,15 +1079,17 @@ function simplyMAC(fullMAC){
                                             </td>
                                         </tr>
                                         <tr id="row_randmac_times" style="display:none;">
-                                            <th style="border-top: 0 none; padding-left: 36px;"><#WAN_RANDMAC_Times#></th>
+                                            <th style="border-top: 0 none;"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this, 7, 28);"><#WAN_RANDMAC_Times#></a></th>
                                             <td style="border-top: 0 none;">
                                                 <input type="text" name="wan_randmac_times" class="input" maxlength="128" size="32" value="<% nvram_get_x("","wan_randmac_times"); %>"/>
-                                                <br/><span class="explain"><#WAN_RANDMAC_Times_Desc#></span>
+                                                <br/>
                                             </td>
                                         </tr>
-                                        <tr id="row_randmac_desc" style="display:none;">
-                                            <td colspan="2"><span class="explain"><#WAN_RANDMAC_Desc#></span></td>
+
+                                        <tr>
+                                            <th colspan="2" style="background-color: #E3E3E3;">TTL</th>
                                         </tr>
+
                                         <tr>
                                             <th><#WAN_TTL_Fix#></th>
                                             <td>
