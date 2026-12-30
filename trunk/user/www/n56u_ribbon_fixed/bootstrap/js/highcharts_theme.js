@@ -1,61 +1,55 @@
 /**
- * Created with JetBrains PhpStorm.
- * User: eagle23
- * Date: 30.06.12
- * Time: 16:54
- * To change this template use File | Settings | File Templates.
+ * Highcharts Theme for Padavan-NG
+ * Light base palette optimized for both standard rendering and browser dark-mode inversion
  */
 Highcharts.theme = {
     colors: ['#058DC7', '#50B432', '#ED561B', '#DDDF00', '#24CBE5', '#64E572', '#FF9655', '#FFF263', '#6AF9C4'],
     chart: {
-        backgroundColor: {
-            linearGradient: [0, 0, 500, 500],
-            stops: [
-                [0, 'rgb(255, 255, 255)'],
-                [1, 'rgb(240, 240, 255)']
-            ]
-        },
+        backgroundColor: '#FFFFFF',
+        borderColor: '#CCCCCC',
         borderRadius: 5,
         borderWidth: 1,
-        plotBackgroundColor: 'rgba(255, 255, 255, .9)',
-        plotShadow: true,
+        plotBackgroundColor: '#FAFAFA',
+        plotShadow: false,
+        plotBorderColor: '#DDDDDD',
         plotBorderWidth: 1
     },
     title: {
         style: {
-            color: '#000',
+            color: '#222222',
             fontFamily: '"Trebuchet MS", Verdana, sans-serif',
             fontWeight: 'bold',
-            fontSize: '16px'
+            fontSize: '15px'
         }
     },
     subtitle: {
         style: {
-            color: '#666',
+            color: '#666666',
             fontFamily: '"Trebuchet MS", Verdana, sans-serif',
             fontWeight: 'bold',
             fontSize: '12px'
         }
     },
     xAxis: {
-        gridLineWidth: 0,
-        lineWidth: 0,
-        lineColor: '#000',
+        gridLineWidth: 1,
+        gridLineColor: '#EEEEEE',
+        lineWidth: 1,
+        lineColor: '#CCCCCC',
         tickWidth: 1,
         tickLength: 4,
-        tickColor: '#999',
+        tickColor: '#CCCCCC',
         labels: {
             y: 15,
             autoRotation: false,
             style: {
-                color: '#888',
+                color: '#666666',
                 fontFamily: '"Trebuchet MS", Verdana, sans-serif',
                 fontSize: '11px'
             }
         },
         title: {
             style: {
-                color: '#6D869F',
+                color: '#555555',
                 fontFamily: '"Trebuchet MS", Verdana, sans-serif',
                 fontWeight: 'bold',
                 fontSize: '12px'
@@ -64,24 +58,23 @@ Highcharts.theme = {
     },
     yAxis: {
         gridLineWidth: 1,
+        gridLineColor: '#E6E6E6',
         minorGridLineWidth: 0,
         minorTickInterval: 'auto',
         lineWidth: 0,
-        lineColor: '#000',
         tickWidth: 0,
-        tickColor: '#999',
         labels: {
             x: 2,
             align: 'left',
             style: {
-                color: '#888',
+                color: '#666666',
                 fontFamily: '"Trebuchet MS", Verdana, sans-serif',
                 fontSize: '11px'
             }
         },
         title: {
             style: {
-                color: '#6D869F',
+                color: '#555555',
                 fontFamily: '"Trebuchet MS", Verdana, sans-serif',
                 fontWeight: 'bold',
                 fontSize: '12px'
@@ -94,21 +87,31 @@ Highcharts.theme = {
         }
     },
     tooltip: {
+        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+        borderColor: '#BBBBBB',
         borderWidth: 1,
         borderRadius: 3,
-        shadow: false
+        shadow: false,
+        style: {
+            color: '#222222'
+        }
     },
     legend: {
+        backgroundColor: '#FFFFFF',
+        borderColor: '#CCCCCC',
         borderWidth: 1,
         borderRadius: 3,
         itemStyle: {
-            color: '#333',
+            color: '#222222',
             fontFamily: '"Trebuchet MS", Verdana, sans-serif',
             fontWeight: 'normal',
             fontSize: '12px'
         },
         itemHoverStyle: {
-            color: 'gray'
+            color: '#000000'
+        },
+        itemHiddenStyle: {
+            color: '#AAAAAA'
         }
     },
     navigator: {
@@ -116,7 +119,7 @@ Highcharts.theme = {
     },
     labels: {
         style: {
-            color: '#99b'
+            color: '#666666'
         }
     }
 };
