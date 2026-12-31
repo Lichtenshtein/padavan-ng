@@ -37,6 +37,9 @@ NV_CLIENTS_LIST="$(nvram get vpnc_clients_allowed | tr -s ' ,' '\n')"
 NV_REMOTE_IPSET_LIST="$(nvram get vpnc_ipset_allowed | tr -s ' ,' '\n')"
 NV_EXCLUDE_IPSET_LIST="$(nvram get vpnc_ipset_exclude | tr -s ' ,' '\n')"
 
+TMP_DIR=/tmp/wireguard
+CLIENT_CONF=$TMP_DIR/client.conf
+
 TABLE=51
 FWMARK=51820
 PREF_WG=5182
@@ -100,6 +103,10 @@ prepare_wg()
     sysctl -q net.ipv4.conf.all.src_valid_mark=1
     sysctl -q net.ipv6.conf.all.disable_ipv6=0 2>/dev/null
     sysctl -q net.ipv6.conf.all.forwarding=1 2>/dev/null
+}
+
+cfg() {
+    nvram get "$1" 2>/dev/null
 }
 
 wg_setdns()
@@ -633,6 +640,158 @@ EOF
     [ $? -eq 0 ] || log "firewall rules update failed"
 }
 
+save_key() {
+        local new_key
+
+        new_key=$(cfg vpnc_wg_if_private | tr -d ' \r\n\t')
+        mkdir -p "$CONF_DIR" || return 1
+        umask 077
+
+        if [ -n "$new_key" ]; then
+                printf '%s\n' "$new_key" > "$KEY_FILE.tmp" || return 1
+                chmod 600 "$KEY_FILE.tmp"
+                mv -f "$KEY_FILE.tmp" "$KEY_FILE" || return 1
+                nvram set vpnc_wg_if_private=""
+        fi
+
+        if [ ! -s "$KEY_FILE" ]; then
+                have_cmd "$WG" || {
+                        log "wg is not executable: $WG"
+                        return 1
+                }
+                "$WG" genkey > "$KEY_FILE.tmp" || return 1
+                chmod 600 "$KEY_FILE.tmp"
+                mv -f "$KEY_FILE.tmp" "$KEY_FILE" || return 1
+        fi
+
+        chmod 600 "$KEY_FILE"
+        nvram set wireguard_has_key=1
+        nvram commit
+        return 0
+}
+
+update_public_key() {
+        local pub old
+
+        have_cmd "$WG" || {
+                log "wg is not executable: $WG"
+                return 1
+        }
+        pub=$("$WG" pubkey < "$KEY_FILE" 2>/dev/null | head -n1)
+        [ -n "$pub" ] || return 1
+        old=$(cfg vpns_wg_public)
+        if [ "$old" != "$pub" ]; then
+                nvram set vpns_wg_public="$pub"
+                nvram commit
+        fi
+        return 0
+}
+
+export_client() {
+        local endpoint client_address client_allowed dns port server_pub
+        local old_peer client_private client_public endpoint_host was_enabled
+
+        endpoint=$(cfg vpnc_wg_peer_endpoint | tr -d '[:space:]')
+        client_address=$(cfg vpnc_wg_if_addr)
+        client_allowed=$(cfg vpnc_wg_peer_allowedips | tr -d '\r\n')
+        dns=$(cfg vpnc_wg_if_dns | tr -d '\r\n')
+        port=$(cfg vpnc_wg_peer_port)
+        was_enabled=$(cfg vpnc_enable)
+
+        [ -n "$client_address" ] || client_address="10.10.0.2/32"
+        [ -n "$client_allowed" ] || client_allowed="$DEFAULT_CLIENT_ALLOWED"
+        [ -n "$port" ] || port=$DEFAULT_PORT
+
+        valid_endpoint "$endpoint" || {
+                log "invalid endpoint: $endpoint"
+                return 1
+        }
+        valid_address "$client_address" || {
+                log "invalid client address: $client_address"
+                return 1
+        }
+        valid_port "$port" || {
+                log "invalid listen port: $port"
+                return 1
+        }
+
+        command -v "$WG" >/dev/null 2>&1 || {
+                log "wg is not installed"
+                return 1
+        }
+
+        save_key || {
+                log "failed to prepare server key"
+                return 1
+        }
+        update_public_key || {
+                log "failed to derive server public key"
+                return 1
+        }
+        server_pub=$(cfg vpns_wg_public)
+        [ -n "$server_pub" ] || {
+                log "server public key is empty"
+                return 1
+        }
+
+        client_private=$("$WG" genkey 2>/dev/null) || {
+                log "failed to generate client key"
+                return 1
+        }
+        client_public=$(printf '%s\n' "$client_private" | "$WG" pubkey 2>/dev/null) || {
+                log "failed to derive client public key"
+                return 1
+        }
+        [ -n "$client_private" ] && [ -n "$client_public" ] || {
+                log "generated client key is empty"
+                return 1
+        }
+
+        mkdir -p "$TMP_DIR" || return 1
+        umask 077
+        case "$endpoint" in
+                \[*\]) endpoint_host="$endpoint" ;;
+                *:*) endpoint_host="[$endpoint]" ;;
+                *) endpoint_host="$endpoint" ;;
+        esac
+
+        {
+                echo "[Interface]"
+                echo "PrivateKey = $client_private"
+                echo "Address = $client_address"
+                [ -n "$dns" ] && echo "DNS = $dns"
+                echo
+                echo "[Peer]"
+                echo "PublicKey = $server_pub"
+                echo "Endpoint = $endpoint_host:$port"
+                echo "AllowedIPs = $client_allowed"
+                echo "PersistentKeepalive = 25"
+        } > "$CLIENT_CONF" || {
+                log "failed to write client config"
+                return 1
+        }
+        chmod 600 "$CLIENT_CONF"
+
+        old_peer=$(cfg vpnc_wg_if_public)
+        nvram set vpnc_wg_if_public="$client_public"
+        nvram commit
+
+        if [ "$was_enabled" = "1" ]; then
+                stop_wg
+                if ! start_wg; then
+                        rm -f "$CLIENT_CONF"
+                        nvram set vpnc_wg_if_public="$old_peer"
+                        nvram commit
+                        start_wg
+                        log "failed to apply generated client"
+                        return 1
+                fi
+        fi
+
+        log "client config generated"
+        return 0
+}
+
 case $1 in
     start)
         start_wg
@@ -645,6 +804,10 @@ case $1 in
     restart)
         stop_wg
         start_wg
+    ;;
+
+    export-client)
+        export_client
     ;;
 
     update)

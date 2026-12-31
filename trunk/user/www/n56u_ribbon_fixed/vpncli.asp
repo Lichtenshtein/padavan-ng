@@ -50,6 +50,21 @@ let ip6_service = '<% nvram_get_x("", "ip6_service"); %>';
 let vpnc_type = '<% nvram_get_x("", "vpnc_type"); %>';
 let IPSetList = [<% get_ipset_list_hook(); %>];
 
+function set_wireguard_client_status(pubkey){
+	var key = (pubkey || "").replace(/\s/g, "");
+	var saved = document.getElementById("wireguard_client_saved");
+	var empty = document.getElementById("wireguard_client_empty");
+	if (!saved || !empty)
+		return;
+	if (key != "") {
+		saved.style.display = "";
+		empty.style.display = "none";
+	} else {
+		saved.style.display = "none";
+		empty.style.display = "";
+	}
+}
+
 function initial(){
 	show_banner(0);
 	show_menu(5,7,9);
@@ -83,6 +98,58 @@ function initial(){
 	showTab(getHash());
 
 	load_body();
+ 
+	set_wireguard_client_status(document.form.vpnc_wg_if_public.value);
+}
+
+function generate_wireguard_client(){
+	var endpoint = document.form.vpnc_wg_peer_endpoint.value.replace(/\s/g, "");
+	if(endpoint == ""){
+		alert("<#Adm_Svc_wireguard_endpoint_required#>");
+		document.form.vpnc_wg_peer_endpoint.focus();
+		return;
+	}
+	if(document.form.vpnc_wg_peer_allowedips.value.replace(/\s/g, "") == ""){
+		alert("<#Adm_Svc_wireguard_allowed_required#>");
+		document.form.vpnc_wg_peer_allowedips.focus();
+		return;
+	}
+	if(!confirm("<#Adm_Svc_wireguard_generate_confirm#>"))
+		return;
+
+	var btn = document.getElementById("wireguard_gen_btn");
+	btn.disabled = true;
+	btn.value = "<#Adm_Svc_wireguard_generating#>";
+	$j.ajax({
+		type: "post",
+		url: "/apply.cgi",
+		data: { action_mode: " ExportConfWGClient " },
+		dataType: "json",
+		success: function(response) {
+			var sys_result = (response != null && typeof response === 'object' && "sys_result" in response)
+				? response.sys_result : -1;
+			if(sys_result == 0){
+				var pubkey = (response != null && typeof response === 'object' && response.client_public_key)
+					? response.client_public_key : "";
+				if(pubkey != ""){
+					document.form.vpnc_wg_if_public.value = pubkey;
+					set_wireguard_client_status(pubkey);
+				}
+				btn.disabled = false;
+				btn.value = "<#Adm_Svc_wireguard_generate#>";
+				location.href = "wireguard.conf";
+				return;
+			}
+			alert("<#Adm_Svc_wireguard_generate_failed#>");
+			btn.disabled = false;
+			btn.value = "<#Adm_Svc_wireguard_generate#>";
+		},
+		error: function() {
+			alert("<#Adm_Svc_wireguard_generate_failed#>");
+			btn.disabled = false;
+			btn.value = "<#Adm_Svc_wireguard_generate#>";
+		}
+	});
 }
 
 function update_vpnc_status(vpnc_state){
@@ -293,6 +360,9 @@ function change_vpnc_type() {
 	showhide_div('certs_hint', (is_ov && !openvpn_cli_cert_found()) ? 1 : 0);
 
 	textarea_ovpn_enabled(is_ov);
+
+	showhide_div('wireguard_generate_row', is_wg);
+	showhide_div('wireguard_client_status_row', is_wg);
 
 	showhide_div('row_vpnc_wg', is_wg);
 	showhide_div('vpnc_peer_row', !is_wg);
@@ -1033,6 +1103,20 @@ function vpnc_access_control() {
                                         <input style="width: 320px" type="file" id="ov_fileInput" accept=".txt,.conf,.ovpn" name="vpnc_ov_import" onChange="ov_conf_import();" onclick="this.value=''">
                                     </td>
                                 </tr>
+
+                                <tr id="wireguard_client_status_row">
+                                    <th><#Adm_Svc_wireguard_client_status#></th>
+                                    <td>
+                                        <span id="wireguard_client_saved" style="display:none"><#Adm_Svc_wireguard_client_saved#></span>
+                                        <span id="wireguard_client_empty" style="display:none"><#Adm_Svc_wireguard_client_empty#></span>
+                                    </td>
+                                </tr>
+
+                                <tr id="wireguard_generate_row">
+                                    <th width="50%"><#Adm_Svc_wireguard_export#></th>
+                                    <td><input type="button" id="wireguard_gen_btn" class="btn" style="width: 220px; outline:0" onclick="generate_wireguard_client();" value="<#Adm_Svc_wireguard_generate#>" /></td>
+                                </tr>
+
                                 <tr id="vpnc_peer_row">
                                     <th><#VPNC_Peer#></th>
                                     <td>
@@ -1317,7 +1401,7 @@ function vpnc_access_control() {
                                     <th colspan="2" style="background-color: #E3E3E3;"><#AmneziaWG_Params#></th>
                                 </tr>
                                 <tr>
-                                    <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,26,5);">Disable cookies</a>:</th>
+                                    <th width="50%"><a class="help_tooltip" href="javascript:void(0);" onmouseover="openTooltip(this,26,5);"><#Adm_Svc_wireguard_client_cookies#></a></th>
                                     <td>
                                         <select name="vpnc_awg_disablecookies" id="vpnc_awg_disablecookies" class="input">
                                             <option value="0" <% nvram_match_x("", "vpnc_awg_disablecookies", "0","selected"); %>><#CTL_Disabled#></option>

@@ -3733,6 +3733,19 @@ apply_cgi(const char *url, webs_t wp)
 		websWrite(wp, "{\"sys_result\": %d}", sys_result);
 		return 0;
 	}
+	else if (!strcmp(value, " ExportConfWGClient "))
+	{
+		int sys_result = 1;
+#if defined(APP_WIREGUARD) || defined(APP_AMNEZIAWG)
+		if (get_login_safe())
+			sys_result = doSystem("/usr/bin/wgc.sh export-client");
+		websWrite(wp, "{\"sys_result\": %d, \"client_public_key\": \"%s\"}",
+			sys_result, sys_result == 0 ? nvram_safe_get("vpnc_wg_if_public") : "");
+#else
+		websWrite(wp, "{\"sys_result\": %d}", sys_result);
+#endif
+		return 0;
+	}
 	else if (!strcmp(value, " CreateCertOVPNS "))
 	{
 		int sys_result = 1;
@@ -4276,6 +4289,25 @@ do_export_ovpn_client(const char *url, FILE *stream)
 }
 #endif
 
+#if defined(APP_WIREGUARD) || defined(APP_AMNEZIAWG)
+static void
+do_export_wireguard_client(const char *url, FILE *stream)
+{
+	const char *tmp_wg_conf = "/tmp/wireguard/client.conf";
+
+	if (!get_login_safe())
+		return;
+	if (f_exists(tmp_wg_conf))
+		do_file(tmp_wg_conf, stream);
+	unlink(tmp_wg_conf);
+}
+
+static char wireguard_conf_txt[] =
+"Content-Disposition: attachment;\r\n"
+"filename=wireguard-client.conf"
+;
+#endif
+
 static char syslog_txt[] =
 "Content-Disposition: attachment;\r\n"
 "filename=syslog.txt"
@@ -4338,7 +4370,9 @@ struct mime_handler mime_handlers[] = {
 #if defined(APP_OPENVPN)
 	{ "client.ovpn", "application/force-download", NULL, NULL, do_export_ovpn_client, 1 },
 #endif
-
+#if defined(APP_WIREGUARD) || defined(APP_AMNEZIAWG)
+	{ "wireguard.conf", "application/force-download", wireguard_conf_txt, NULL, do_export_wireguard_client, 1 },
+#endif
 	/* no-cached POST objects */
 	{ "update.cgi*", "text/javascript", no_cache_IE, do_html_apply_post, do_update_cgi, 1 },
 	{ "apply.cgi*", "text/html", no_cache_IE, do_html_apply_post, do_apply_cgi, 1 },
