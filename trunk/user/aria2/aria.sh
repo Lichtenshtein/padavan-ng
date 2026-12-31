@@ -29,7 +29,8 @@ func_start()
 	fi
 
 	DIR_CFG="${DIR_LINK}/config"
-	DIR_DL1="${DIR_LINK}/downloads"
+	DIR_DL1="`cd \"$DIR_LINK\"; dirname \"$(pwd -P)\"`/Downloads"
+	[ ! -d "$DIR_DL1" ] && DIR_DL1="${DIR_LINK}/downloads"
 
 	[ ! -d "$DIR_CFG" ] && mkdir -p "$DIR_CFG"
 
@@ -73,6 +74,7 @@ file-allocation=trunc
 no-file-allocation-limit=10M
 allow-overwrite=false
 auto-file-renaming=true
+allow-piece-length-change=true
 
 ### Bittorent
 bt-enable-lpd=false
@@ -101,6 +103,8 @@ min-split-size=1M
 
 ### HTTPS
 
+SSL_OPT=""
+	
 check-certificate=false
 
 ### Log
@@ -157,6 +161,17 @@ EOF
 	# aria2 needed home dir
 	export HOME="$DIR_CFG"
 
+	if [ "$(nvram get http_proto)" != "0" ]; then
+		CERT_FILE="/etc/storage/https/server.crt"
+		KEY_FILE="/etc/storage/https/server.key"
+		if [ -s "$CERT_FILE" ] && [ -s "$KEY_FILE" ]; then
+			SVC_ROOT=1
+			SSL_OPT="--rpc-secure=true --rpc-certificate=$CERT_FILE --rpc-private-key=$KEY_FILE"
+		else
+			logger -t "aria2" "HTTPS enabled, but server.crt or server.key missing/empty. Starting RPC without SSL."
+		fi
+	fi
+
 	svc_user=""
 
 	if [ $SVC_ROOT -eq 0 ]; then
@@ -165,9 +180,17 @@ EOF
 		svc_user=" -c nobody"
 	fi
 
-	start-stop-daemon -S -N $SVC_PRIORITY$svc_user -x $SVC_PATH -- \
-		-D --enable-rpc=true --conf-path="$FILE_CONF" --input-file="$FILE_LIST" --save-session="$FILE_LIST" \
-		--rpc-listen-port="$aria_rport" --listen-port="$aria_pport" --dht-listen-port="$aria_pport"
+	start-stop-daemon -S -N "$SVC_PRIORITY" $svc_user -x "$SVC_PATH" -- \
+		-D \
+		--enable-rpc=true \
+		--conf-path="$FILE_CONF" \
+		--input-file="$FILE_LIST" \
+		--save-session="$FILE_LIST" \
+		--rpc-listen-port="$aria_rport" \
+		--listen-port="$aria_pport" \
+		--dht-listen-port="$aria_pport" \
+		$SSL_OPT
+
 
 	if [ $? -eq 0 ]; then
 		echo "[  OK  ]"
