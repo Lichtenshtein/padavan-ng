@@ -44,7 +44,7 @@ extract_test:
 	fi
 
 config_xz:
-	@if [ -f ./config_xz_done ]; then \
+	@if [ -f ./config_xz_done ] && [ -f $(SRC_NAME2)/Makefile ] && grep -q "$$(pwd)" $(SRC_NAME2)/Makefile 2>/dev/null; then \
 		echo "the same configuration"; \
 	else \
 		$(MAKE) configure_xz && touch config_xz_done; \
