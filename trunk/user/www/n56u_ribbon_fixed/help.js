@@ -195,7 +195,12 @@ helpcontent[24] = new Array("",
 				"<#LANHostConfig_x_DDNSPassword_itemdesc#>",
 				"<#LANHostConfig_x_DDNSHostNames_itemdesc#>",
 				"<#LANHostConfig_x_DDNSWildcard_itemdesc#>",
-				"<#LANHostConfig_x_DDNSStatus_itemdesc#>");
+				"<#LANHostConfig_x_DDNSStatus_itemdesc#>",
+				"<#Adm_Svc_porkbun_domain_desc#>",
+				"<#Adm_Svc_porkbun_hosts_desc#>",
+				"<#Adm_Svc_porkbun_key_status_desc#>",
+				"<#Adm_Svc_porkbun_interval_desc#>",
+				"<#Adm_Svc_porkbun_types_desc#>");
 
 // Anonymity and content filtering
 helpcontent[25] = new Array("",

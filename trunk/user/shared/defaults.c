@@ -721,6 +721,20 @@ struct nvram_pair router_defaults[] = {
 	{ "kumasocks_auth", "" },
 	{ "kumasocks_loglvl", "2" },
 #endif
+#if defined(APP_PORKBUN_DDNS)
+	/* porkbun ddns */
+	{ "porkbun_enable", "0" },
+	{ "porkbun_apikey", "" },
+	{ "porkbun_secret", "" },
+	{ "porkbun_apikey_new", "" },
+	{ "porkbun_secret_new", "" },
+	{ "porkbun_has_key", "0" },
+	{ "porkbun_domain", "" },
+	{ "porkbun_hosts", "" },
+	{ "porkbun_type", "AAAA" },
+	{ "porkbun_types", "AAAA" },
+	{ "porkbun_interval", "5" },
+#endif
 #if defined (APP_DOH)
 	{ "doh_enable", "0" },
 	{ "doh_server0", "https://dns.google/dns-query" },

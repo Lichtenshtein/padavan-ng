@@ -603,6 +603,19 @@
 			{0,0,0,0}
 	};
 #endif
+#if defined (APP_PORKBUN_DDNS)
+			{"porkbun_enable", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_apikey", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_secret", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_apikey_new", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_secret_new", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_has_key", "", NULL, 0},
+			{"porkbun_domain", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_hosts", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_type", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_types", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_interval", "", NULL, EVM_RESTART_PORKBUN},
+#endif
 #if defined(APP_STUBBY)
 			{"stubby_enable", "", NULL, EVM_RESTART_STUBBY|EVM_RESTART_DHCPD},
 			{"stubby_server0", "", NULL, EVM_RESTART_STUBBY},

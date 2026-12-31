@@ -74,6 +74,7 @@
 #define RCN_RESTART_TRMD		"restart_trmd"
 #define RCN_RESTART_ARIA		"restart_aria"
 #define RCN_RESTART_SMARTDNS		"restart_smartdns"
+#define RCN_RESTART_PORKBUN		"restart_porkbun_ddns"
 #define RCN_RESTART_VLMCSD		"restart_vlmcsd"
 #define RCN_RESTART_KUMASOCKS		"restart_kumasocks"
 #define RCN_RESTART_IPERF3		"restart_iperf3"

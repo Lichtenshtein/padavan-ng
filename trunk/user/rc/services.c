@@ -476,6 +476,27 @@ void restart_kumasocks(void){
 }
 #endif
 
+#if defined(APP_PORKBUN_DDNS)
+void stop_porkbun_ddns(void){
+	logmessage("porkbun-ddns", "stopping");
+	eval("/usr/bin/porkbun-ddns.sh","stop");
+}
+
+void start_porkbun_ddns(void){
+	if (nvram_get_int("porkbun_enable") == 1) {
+		logmessage("porkbun-ddns", "starting");
+		eval("/usr/bin/porkbun-ddns.sh","start");
+	} else {
+		logmessage("porkbun-ddns", "disabled");
+	}
+}
+
+void restart_porkbun_ddns(void){
+	stop_porkbun_ddns();
+	start_porkbun_ddns();
+}
+#endif
+
 #if defined(APP_TOR)
 int is_tor_run(void){
 	if (check_if_file_exist("/usr/sbin/tor"))
@@ -875,6 +896,9 @@ stop_services(int stopall)
 #endif
 #if defined(APP_SMARTDNS)
 	stop_smartdns();
+#endif
+#if defined(APP_PORKBUN_DDNS)
+	stop_porkbun_ddns();
 #endif
 #if defined(APP_TOR)
 	stop_tor();

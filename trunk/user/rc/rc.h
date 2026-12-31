@@ -600,6 +600,11 @@ void stop_smartdns(void);
 void start_smartdns(void);
 void restart_smartdns(void);
 #endif
+#if defined(APP_PORKBUN_DDNS)
+void stop_porkbun_ddns(void);
+void start_porkbun_ddns(void);
+void restart_porkbun_ddns(void);
+#endif
 
 /* services_ex.c */
 int fill_dnsmasq_servers(void);

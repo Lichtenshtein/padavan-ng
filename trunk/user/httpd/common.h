@@ -99,6 +99,7 @@ typedef u_int8_t u8;
 #define EVM_FLUSH_IPSET_DHCPD		(1ULL << 54)
 #define EVM_RESTART_IPSET		(1ULL << 55)
 #define EVM_RESTART_SMARTDNS		(1ULL << 56)
+#define EVM_RESTART_PORKBUN		(1ULL << 57)
 
 #define EVM_RELOAD_FIREWALL		(1ULL << 60)
 #define EVM_RESTART_REBOOT		(1ULL << 62)
@@ -166,6 +167,7 @@ typedef u_int8_t u8;
 #define EVT_RESTART_IPERF3		1
 #define EVT_RESTART_IPSET		1
 #define EVT_RESTART_SMARTDNS		3
+#define EVT_RESTART_PORKBUN		1
 #define EVT_RESTART_REBOOT		40
 
 struct variable

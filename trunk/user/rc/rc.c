@@ -916,7 +916,12 @@ init_router(void)
 #if defined (APP_SMBD) || defined (APP_NMBD)
 	start_wins();
 #endif
-
+#if defined(APP_SMARTDNS)
+	start_smartdns();
+#endif
+#if defined(APP_PORKBUN_DDNS)
+	start_porkbun_ddns();
+#endif
 #if defined(APP_DOH)
 	start_doh();
 #endif
@@ -1310,6 +1315,12 @@ handle_notifications(void)
 		else if (strcmp(entry->d_name, RCN_RESTART_SMARTDNS) == 0)
 		{
 			restart_smartdns();
+		}
+#endif
+#if defined(APP_PORKBUN_DDNS)
+		else if (strcmp(entry->d_name, RCN_RESTART_PORKBUN) == 0)
+		{
+			restart_porkbun_ddns();
 		}
 #endif
 #if defined(APP_SMBD) || defined(APP_NMBD)
