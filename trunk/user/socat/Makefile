@@ -6,7 +6,7 @@ CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test
-	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) progs
 
 download_test:
 	( if [ ! -f $(SRC_NAME).tar.bz2 ]; then \
@@ -28,6 +28,7 @@ config_test:
 
 configure:
 	( cd $(SRC_NAME) ; \
+	touch doc/socat.1 doc/socat.html ; \
 	./configure \
 		--prefix=/usr \
 		--disable-openssl \
