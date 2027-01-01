@@ -1,0 +1,78 @@
+From 1f899d39783e1e54dc943b3ad18aece419169744 Mon Sep 17 00:00:00 2001
+From: Vlad Starodubtsev <v.starodubtsev@ndmsystems.com>
+Date: Wed, 27 Nov 2019 16:13:21 +0300
+Subject: [PATCH] transmission: libtransmission: fix errors when IPv6 disabled
+ in kernel.
+
+---
+ .../transmission-3.0X/libtransmission/net.c   | 22 +++++++++++++++++--
+ .../libtransmission/peer-mgr.c                |  9 +++++++-
+ 2 files changed, 28 insertions(+), 3 deletions(-)
+
+diff --git a/trunk/user/transmission/transmission-3.0X/libtransmission/net.c b/trunk/user/transmission/transmission-3.0X/libtransmission/net.c
+index 567de25e1d..1a98f370e8 100644
+--- a/trunk/user/transmission/transmission-3.0X/libtransmission/net.c
++++ b/trunk/user/transmission/transmission-3.0X/libtransmission/net.c
+@@ -21,6 +21,7 @@
+  *****************************************************************************/
+ 
+ #include <errno.h>
++#include <stdio.h>
+ #include <string.h>
+ 
+ #include <sys/types.h>
+@@ -496,6 +497,25 @@ bool tr_net_hasIPv6(tr_port port)
+     static bool alreadyDone = false;
+ 
+     if (!alreadyDone) {
++        alreadyDone = true;
++
++        char buf[2];
++        FILE* f;
++
++        f = fopen("/proc/sys/net/ipv6/conf/default/disable_ipv6", "r");
++        if (!f || !fgets(buf, sizeof(buf), f))
++        {
++            tr_logAddError("Couldn't read system configuration");
++            return false;
++        }
++
++        fclose(f);
++
++        if (!strcmp(buf, "1"))
++        {
++            return false;
++        }
++
+         int err;
+         tr_socket_t fd = tr_netBindTCPImpl(&tr_in6addr_any, port, true, &err);
+ 
+@@ -508,8 +528,6 @@ bool tr_net_hasIPv6(tr_port port)
+         if (fd != TR_BAD_SOCKET) {
+             tr_netCloseSocket(fd);
+         }
+-
+-        alreadyDone = true;
+     }
+ 
+     return result;
+diff --git a/trunk/user/transmission/transmission-3.0X/libtransmission/peer-mgr.c b/trunk/user/transmission/transmission-3.0X/libtransmission/peer-mgr.c
+index d1239cc16f..8faa91f043 100644
+--- a/trunk/user/transmission/transmission-3.0X/libtransmission/peer-mgr.c
++++ b/trunk/user/transmission/transmission-3.0X/libtransmission/peer-mgr.c
+@@ -2196,7 +2196,14 @@ void tr_peerMgrAddPex(tr_torrent* tor, uint8_t from, tr_pex const* pex, int8_t s
+ 
+         if (!tr_sessionIsAddressBlocked(s->manager->session, &pex->addr)) {
+             if (tr_address_is_valid_for_peers(&pex->addr, pex->port)) {
+-                ensureAtomExists(s, &pex->addr, pex->port, pex->flags, seedProbability, from);
++                if (pex->addr.type == TR_AF_INET6 && !tr_net_hasIPv6(pex->port))
++                {
++                    tr_logAddDebug("skip IPv6 peer \"%s\"", tr_address_to_string(&pex->addr));
++                }
++                else
++                {
++                    ensureAtomExists(s, &pex->addr, pex->port, pex->flags, seedProbability, from);
++                }
+             }
+         }
+ 

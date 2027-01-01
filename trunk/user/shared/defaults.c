@@ -404,14 +404,21 @@ struct nvram_pair router_defaults[] = {
 	{ "dlna_src2", "" },
 	{ "dlna_src3", "" },
 	{ "dlna_rescan", "0"},
+
+	/* Transmission stuff */
+	{ "trmd_opt", "-Y -L 90 -l 30 --no-utp -M -t -u" },
 	{ "trmd_enable", "0" },
 	{ "trmd_pport", "51413" },
 	{ "trmd_rport", "9091" },
 	{ "trmd_ropen", "0" },
+	{ "trmd_log_disk", "0" },
+
+	/* Aria2 stuff */
 	{ "aria_enable", "0" },
 	{ "aria_pport", "16888" },
 	{ "aria_rport", "6800" },
 	{ "aria_ropen", "0" },
+
 	{ "hdd_spindt", "0" },
 	{ "hdd_apmoff", "0" },
 
