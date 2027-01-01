@@ -31,6 +31,7 @@ $j(document).ready(function() {
 	init_itoggle('trmd_enable', change_trmd_enabled);
 	init_itoggle('trmd_log_disk');
 	init_itoggle('aria_enable', change_aria_enabled);
+	init_itoggle('aria_log_disk');
 });
 
 </script>
@@ -365,6 +366,8 @@ function change_aria_enabled(){
 	var v = document.form.aria_enable[0].checked;
 	showhide_div('row_aria_pport', v);
 	showhide_div('row_aria_rport', v);
+	showhide_div('row_aria_log_disk', v);
+	showhide_div('row_aria_config', v);
 }
 
 function applyRule(){
@@ -933,6 +936,33 @@ function done_validating(action){
                                                <a href="javascript:on_aria_link();" id="web_aria_link">Web control</a>
                                             </td>
                                         </tr>
+
+                                        <tr id="row_aria_log_disk">
+                                            <th>
+                                                <#StorageAriaLogDisk#>
+                                            </th>
+                                            <td colspan="2">
+                                                <div class="main_itoggle">
+                                                    <div id="aria_log_disk_on_of">
+                                                        <input type="checkbox" id="aria_log_disk_fake" <% nvram_match_x("", "aria_log_disk", "1", "value=1 checked"); %><% nvram_match_x("", "aria_log_disk", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" name="aria_log_disk" id="aria_log_disk_1" value="1" <% nvram_match_x("", "aria_log_disk", "1", "checked"); %>/><#checkbox_Yes#>
+                                                    <input type="radio" name="aria_log_disk" id="aria_log_disk_0" value="0" <% nvram_match_x("", "aria_log_disk", "0", "checked"); %>/><#checkbox_No#>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr id="row_aria_config">
+                                            <td colspan="3" style="padding-bottom: 0px;">
+                                                <a href="javascript:spoiler_toggle('script_aria')"><span><#StorageAriaConfig#></span></a>
+                                                <div id="script_aria" style="display:none;">
+                                                    <textarea rows="24" wrap="off" spellcheck="false" maxlength="32768" class="span12" name="aria.aria2.conf" style="font-family:'Courier New'; font-size:12px;"><% nvram_dump("aria.aria2.conf",""); %></textarea>
+                                                </div>
+                                            </td>
+                                        </tr>
+
                                     </table>
 
                                     <table width="100%" cellpadding="4" cellspacing="0" class="table">

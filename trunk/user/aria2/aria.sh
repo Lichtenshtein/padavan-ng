@@ -42,6 +42,7 @@ func_start()
 
 	aria_pport=`nvram get aria_pport`
 	aria_rport=`nvram get aria_rport`
+	aria_log_disk=`nvram get aria_log_disk`
 	aria_user=`nvram get http_username`
 	aria_pass=`nvram get http_passwd`
 	lan_ipaddr=`nvram get lan_ipaddr_t`
@@ -49,7 +50,7 @@ func_start()
 	[ -z "$aria_rport" ] && aria_rport="6800"
 	[ -z "$aria_pport" ] && aria_pport="16888"
 
-	if [ ! -f "$FILE_CONF" ]; then
+	if [ ! -s "$FILE_CONF" ] ; then
 		[ ! -d "$DIR_DL1" ] && mkdir -p "$DIR_DL1"
 		chmod -R 777 "$DIR_DL1"
 		cat > "$FILE_CONF" <<EOF
@@ -103,13 +104,11 @@ min-split-size=1M
 
 ### HTTPS
 
-SSL_OPT=""
-	
 check-certificate=false
 
 ### Log
-log=$DIR_CFG/aria2.log
-log-level=notice
+#log=$DIR_CFG/aria2.log
+#log-level=notice
 
 EOF
 	fi
@@ -162,6 +161,7 @@ EOF
 	export HOME="$DIR_CFG"
 
 	if [ "$(nvram get http_proto)" != "0" ]; then
+		SSL_OPT=""
 		CERT_FILE="/etc/storage/https/server.crt"
 		KEY_FILE="/etc/storage/https/server.key"
 		if [ -s "$CERT_FILE" ] && [ -s "$KEY_FILE" ]; then
@@ -169,7 +169,18 @@ EOF
 			SSL_OPT="--rpc-secure=true --rpc-certificate=$CERT_FILE --rpc-private-key=$KEY_FILE"
 		else
 			logger -t "aria2" "HTTPS enabled, but server.crt or server.key missing/empty. Starting RPC without SSL."
+			SSL_OPT=
 		fi
+	fi
+
+	if [ "$aria_log_disk" = "1" ] ; then
+		if ! grep -q "^[[:space:]]*log=" "$FILE_CONF" 2>/dev/null ; then
+			LOG_OPT="--log=$DIR_CFG/aria2.log --log-level=notice"
+		else
+			LOG_OPT=""
+		fi
+	else
+		LOG_OPT="--log="
 	fi
 
 	svc_user=""
@@ -189,8 +200,8 @@ EOF
 		--rpc-listen-port="$aria_rport" \
 		--listen-port="$aria_pport" \
 		--dht-listen-port="$aria_pport" \
-		$SSL_OPT
-
+		$SSL_OPT \
+		$LOG_OPT
 
 	if [ $? -eq 0 ]; then
 		echo "[  OK  ]"
