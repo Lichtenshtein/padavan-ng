@@ -1,11 +1,11 @@
-SRC_NAME=yaml-0.2.5
-SRC_URL=https://github.com/yaml/libyaml/releases/download/0.2.5/$(SRC_NAME).tar.gz
+SRC_VER=0.2.5
+SRC_NAME=yaml-$(SRC_VER)
+SRC_URL=https://github.com/yaml/libyaml/releases/download/$(SRC_VER)/$(SRC_NAME).tar.gz
 
 CFLAGS += -ffunction-sections -fdata-sections
 LDFLAGS += -Wl,--gc-sections
 
-#all: download_test extract_test config_test
-all: config_test
+all: download_test extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

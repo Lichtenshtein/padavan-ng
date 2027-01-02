@@ -6,7 +6,6 @@ CFLAGS += -ffunction-sections -fdata-sections
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test
-
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:
@@ -28,7 +27,7 @@ config_test:
 	( if [ -f ./config_done ]; then \
 		echo "the same configuration"; \
 	else \
-		make configure && touch config_done; \
+		$(MAKE) configure && touch config_done; \
 	fi )
 
 configure:

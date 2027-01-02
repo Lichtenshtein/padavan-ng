@@ -5,7 +5,6 @@ CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden -DTCPDUMP_MINI
 LDFLAGS += -Wl,--gc-sections
 
 all: download_test extract_test config_test
-
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME) TCPDUMP_MINI=1
 
 download_test:

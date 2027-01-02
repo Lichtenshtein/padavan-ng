@@ -9,7 +9,6 @@ CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS)) $(EXTRA_FLAGS)
 LDFLAGS  += -Wl,--gc-sections
 
 all: download_test extract_test config_test
-
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

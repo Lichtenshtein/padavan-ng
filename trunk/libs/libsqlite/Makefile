@@ -5,7 +5,6 @@ COPTS := $(if $(CONFIG_CC_OPTIMIZE_FOR_SIZE),-Os,-O2)
 CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS))
 
 all: download_test extract_test config_test
-
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 download_test:

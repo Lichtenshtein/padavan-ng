@@ -3,8 +3,18 @@ SRC_NAME=nfs-utils-2.6.1
 CFLAGS += -ffunction-sections -fdata-sections -fvisibility=hidden #`pkg-config --cflags uuid`
 LDFLAGS += -Wl,--gc-sections #`pkg-config --libs uuid`
 
-all: config_test
+all: extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+
+extract_test:
+	( if [ ! -d $(SRC_NAME) ]; then \
+		tar xJf $(SRC_NAME).tar.xz; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
+	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \
