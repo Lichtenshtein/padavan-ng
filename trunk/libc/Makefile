@@ -1,6 +1,6 @@
 # https://downloads.uclibc-ng.org/releases
 
-SRC_VER = 1.0.61
+SRC_VER = 1.0.57
 SRC_NAME = uClibc-ng-$(SRC_VER)
 SRC_URL = https://downloads.uclibc-ng.org/releases/$(SRC_VER)/$(SRC_NAME).tar.xz
 
