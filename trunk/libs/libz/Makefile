@@ -10,7 +10,6 @@ CFLAGS   := $(COPTS) $(filter-out -O%, $(CFLAGS))
 CXXFLAGS := $(COPTS) $(filter-out -O%, $(CXXFLAGS))
 
 all: download_test extract_test config_test
-
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)/build
 
 download_test:
@@ -31,28 +30,28 @@ config_test:
 	( if [ -f ./config_done ]; then \
 		echo "the same configuration"; \
 	else \
-		make configure && touch config_done; \
+		$(MAKE) configure && touch config_done; \
 	fi )
 
 configure:
 	( mkdir -p $(SRC_NAME)/build && cd $(SRC_NAME)/build ; \
 	cmake -DCMAKE_BUILD_TYPE=Release \
-	-DCMAKE_INSTALL_PREFIX=$(STAGEDIR) \
-	-DCMAKE_TOOLCHAIN_FILE=$(ROOTDIR)/include/cross-mipsel-linux.cmake \
-	-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
-	-DBUILD_SHARED_LIBS=ON \
-	-DZLIB_COMPAT=ON \
-	-DZLIB_ALIASES=ON \
-	-DBUILD_TESTING=OFF \
-	-DWITH_GTEST=OFF \
-	-DWITH_BENCHMARKS=OFF \
-	-DINSTALL_UTILS=OFF \
-	-DWITH_NEW_STRATEGIES=ON \
-	-DWITH_CRC32_CHORBA=ON \
-	-DWITH_OPTIM=ON \
-	-DWITH_NATIVE_INSTRUCTIONS=OFF \
-	-DWITH_RUNTIME_CPU_DETECTION=OFF \
-	.. \
+		-DCMAKE_INSTALL_PREFIX= \
+		-DCMAKE_TOOLCHAIN_FILE=$(ROOTDIR)/include/cross-mipsel-linux.cmake \
+		-DCMAKE_POSITION_INDEPENDENT_CODE=ON \
+		-DBUILD_SHARED_LIBS=ON \
+		-DZLIB_COMPAT=ON \
+		-DZLIB_ALIASES=ON \
+		-DBUILD_TESTING=OFF \
+		-DWITH_GTEST=OFF \
+		-DWITH_BENCHMARKS=OFF \
+		-DINSTALL_UTILS=OFF \
+		-DWITH_NEW_STRATEGIES=ON \
+		-DWITH_CRC32_CHORBA=ON \
+		-DWITH_OPTIM=ON \
+		-DWITH_NATIVE_INSTRUCTIONS=OFF \
+		-DWITH_RUNTIME_CPU_DETECTION=OFF \
+		.. \
 	)
 
 clean:
@@ -62,7 +61,7 @@ clean:
 	rm -f config_done
 
 install:
-	$(MAKE) -C $(SRC_NAME)/build install DESTDIR=""
+	$(MAKE) -C $(SRC_NAME)/build install DESTDIR=$(STAGEDIR)
 
 romfs:
 	cp -fP $(DESTDIR)/lib/libz.so* $(ROMFSDIR)/lib

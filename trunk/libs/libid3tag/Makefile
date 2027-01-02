@@ -1,7 +1,18 @@
-SRC_NAME=libid3tag-0.15.1b
+SRC_VER=0.15.1b
+SRC_NAME=libid3tag-$(SRC_VER)
 
 all: config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
+
+extract_test:
+	( if [ ! -d $(SRC_NAME) ]; then \
+		tar xJf  $(SRC_NAME).tar.xz ; \
+		if [ -d "$(shell pwd)"/patches ]; then \
+			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
+			  | sort -z \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME) -p1 -i; \
+		fi; \
+	fi )
 
 config_test:
 	( if [ -f ./config_done ]; then \
