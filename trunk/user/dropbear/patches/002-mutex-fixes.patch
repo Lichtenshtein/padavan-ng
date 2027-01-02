@@ -1,0 +1,25 @@
+From 03facc4de284682f582ef8525cac6072fe843b6e Mon Sep 17 00:00:00 2001
+From: Antigravity <antigravity@google.com>
+Date: Wed, 25 Nov 2026 22:50:24 +0800
+Subject: [PATCH] fix(security): mutex unlock fixes
+
+---
+ .../src/math/fp/ltc_ecc_fp_mulmod.c           |  4 ++-
+ 10 files changed, 71 insertions(+), 21 deletions(-)
+
+diff --git a/libtomcrypt/src/math/fp/ltc_ecc_fp_mulmod.c b/libtomcrypt/src/math/fp/ltc_ecc_fp_mulmod.c
+index 24ed019643b..81a736a4a4a 100644
+--- a/libtomcrypt/src/math/fp/ltc_ecc_fp_mulmod.c
++++ b/libtomcrypt/src/math/fp/ltc_ecc_fp_mulmod.c
+@@ -1432,8 +1432,10 @@ int ltc_ecc_fp_save_state(unsigned char **out, unsigned long *outlen)
+     * and the mu INTEGER
+     */
+    cache_entry = XCALLOC(FP_ENTRIES*(2*(1U<<FP_LUT)+4)+3, sizeof(ltc_asn1_list));
+-   if (cache_entry == NULL)
++   if (cache_entry == NULL) {
++      LTC_MUTEX_UNLOCK(&ltc_ecc_fp_lock);
+       return CRYPT_MEM;
++   }
+    j = 1;   /* handle the zero'th element later */
+ 
+    LTC_SET_ASN1(cache_entry, j++, LTC_ASN1_SHORT_INTEGER, &fp_entries, 1);

@@ -38,6 +38,7 @@ configure:
 		-DCARES_SHARED=OFF \
 		-DCARES_BUILD_TOOLS=OFF \
 		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
 		-DCMAKE_TOOLCHAIN_FILE=$(ROOTDIR)/include/cross-mipsel-linux.cmake .. \
 	)
 
