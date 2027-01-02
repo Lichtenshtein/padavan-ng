@@ -1,7 +1,7 @@
 SRC_VER=0.15.1b
 SRC_NAME=libid3tag-$(SRC_VER)
 
-all: config_test
+all: extract_test config_test
 	$(MAKE) -j$(HOST_NCPU) -C $(SRC_NAME)
 
 extract_test:
