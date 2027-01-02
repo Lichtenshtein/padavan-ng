@@ -6,9 +6,9 @@ all: extract_test config_test
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar xJf  $(SRC_NAME).tar.xz ; \
-		chmod +x $(SRC_NAME)/configure ; \
-		dos2unix $(SRC_NAME)/configure ; \
+		tar xJf $(SRC_NAME).tar.xz ; \
+		chmod +x $(SRC_NAME)/configure $(SRC_NAME)/config.sub $(SRC_NAME)/config.guess $(SRC_NAME)/install-sh $(SRC_NAME)/missing $(SRC_NAME)/mkinstalldirs ; \
+		sed -i 's/\r$$//' $(SRC_NAME)/configure $(SRC_NAME)/config.sub $(SRC_NAME)/config.guess $(SRC_NAME)/install-sh $(SRC_NAME)/missing $(SRC_NAME)/mkinstalldirs ; \
 		if [ -d "$(shell pwd)"/patches ]; then \
 			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
 			  | sort -z \
