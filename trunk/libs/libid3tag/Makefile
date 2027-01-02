@@ -7,6 +7,8 @@ all: extract_test config_test
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
 		tar xJf  $(SRC_NAME).tar.xz ; \
+		chmod +x $(SRC_NAME)/configure ; \
+		dos2unix $(SRC_NAME)/configure ; \
 		if [ -d "$(shell pwd)"/patches ]; then \
 			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
 			  | sort -z \
