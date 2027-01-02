@@ -52,7 +52,7 @@ config_xz:
 
 configure_xz:
 	( cd $(SRC_NAME2) && \
-	./autogen.sh && \
+	./autogen.sh --no-po4a && \
 	./configure \
 		--disable-doc \
 		--disable-shared \
