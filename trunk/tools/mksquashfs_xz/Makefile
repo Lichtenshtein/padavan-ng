@@ -31,7 +31,7 @@ extract_test:
 		if [ -d "$(THISDIR)/patches_squashfs" ]; then \
 			find "$(THISDIR)/patches_squashfs" -type f -name "*.patch" -print0 \
 			  | sort -z \
-			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME1) -p1 -i; \
+			  | xargs -r -t -0 -n 1 patch -d $(SRC_NAME1)/squashfs-tools -p1 -i; \
 		fi; \
 	fi
 	@if [ ! -d $(SRC_NAME2) ]; then \
