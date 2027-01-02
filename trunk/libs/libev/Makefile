@@ -14,7 +14,9 @@ download_test:
 
 extract_test:
 	( if [ ! -d $(SRC_NAME) ]; then \
-		tar zxf $(SRC_NAME).tar.gz; \
+		tar zxf $(SRC_NAME).tar.gz ; \
+		find $(SRC_NAME) -type f -exec sed -i 's/\r$$//' {} + ; \
+		chmod +x $(SRC_NAME)/configure $(SRC_NAME)/config.sub $(SRC_NAME)/config.guess $(SRC_NAME)/install-sh $(SRC_NAME)/missing $(SRC_NAME)/mkinstalldirs ; \
 		if [ -d "$(shell pwd)"/patches ]; then \
 			find "$(shell pwd)"/patches -type f -name "*.patch" -print0 \
 			  | sort -z \
